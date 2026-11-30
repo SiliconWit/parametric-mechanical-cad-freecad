@@ -1010,6 +1010,240 @@ Use this checklist to verify your design:
 
 :::
 
+## Engineering problems
+
+<InArticleAd />
+
+
+Each problem uses the formulas and the model of this lesson: $h = nL\sin\theta$, $x = L\cos\theta$ and $F = Wn/\tan\theta$. Check the heights by changing the base spread in the assembly and measuring the platform.
+
+### Problem 1: Height range of a two-stage lift table
+
+A lift table raises parts to the working height of a CNC machine. It has two stages with arms of 300 mm between the end pins, and works between 18° and 65°.
+
+```text
+        ●─────────────○      platform
+          ╲         ╱
+            ╲     ╱
+              ●            stage 2
+            ╱     ╲
+          ╱         ╲
+        ●─────────────○
+          ╲         ╱
+            ╲     ╱
+              ●            stage 1
+            ╱     ╲   θ
+          ╱         ╲
+        ●─────────────○ ◄─► base, actuator pulls here
+        │◄──── x ────►│
+```
+
+**Given:**
+- $n = 2$, $L = 300$ mm, $\theta$ from 18° to 65°
+- $h = nL\sin\theta$, $x = L\cos\theta$
+
+**Find:** the lowest and highest platform height, the travel of the platform, and the travel of the sliding base pin.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Lowest height.**
+
+   $$h_{18} = 2 \times 300 \times \sin 18° = 185.4 \text{ mm}$$ ✅
+
+2. **Highest height.**
+
+   $$h_{65} = 2 \times 300 \times \sin 65° = 543.8 \text{ mm}$$ ✅
+
+3. **Platform travel.**
+
+   $$543.8 - 185.4 = 358.4 \text{ mm}$$ ✅
+
+4. **Base pin travel.** $x_{18} = 300\cos 18° = 285.3$ mm and $x_{65} = 300\cos 65° = 126.8$ mm:
+
+   $$285.3 - 126.8 = 158.5 \text{ mm}$$ ✅
+
+5. **Answer and check.** <span data-check="185.4" data-unit="mm" data-label="Lowest height" /> <span data-check="543.8" data-unit="mm" data-label="Highest height" /> <span data-check="358.4" data-unit="mm" data-label="Platform travel" /> <span data-check="158.5" data-unit="mm" data-label="Base pin travel" /> The platform moves 358.4 mm for 158.5 mm of actuator travel, more than twice as far. That gain is paid for in force, which the next problem shows. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Actuator force and the lowest working angle
+
+The same two-stage table carries a load of 1500 N. The electric actuator at the base can pull at most 6000 N.
+
+```text
+            W = 1500 N
+               ▼
+        ●─────────────○
+           (2 stages)
+        ●─────────────○ ◄── F, actuator
+```
+
+**Given:**
+- $W = 1500$ N, $n = 2$, $L = 300$ mm
+- $F = Wn/\tan\theta$ (arms without weight, pins without friction)
+- $F_{\max} = 6000$ N
+
+**Find:** the actuator force at 18°, the lowest angle the actuator can start from, and the platform height at that angle.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Force at 18°.**
+
+   $$F = \frac{1500 \times 2}{\tan 18°} = 9233 \text{ N}$$ ✅
+
+   This is above 6000 N: the actuator cannot lift the load from 18°.
+
+2. **Lowest angle.**
+
+   $$\tan\theta = \frac{Wn}{F_{\max}} = \frac{3000}{6000} = 0.5, \qquad \theta = 26.57°$$ ✅
+
+3. **Height at that angle.**
+
+   $$h = 600 \times \sin 26.57° = 268.3 \text{ mm}$$ ✅
+
+4. **Answer and check.** <span data-check="9233" data-unit="N" data-label="Force at 18°" /> <span data-check="26.57" data-unit="°" data-label="Lowest starting angle" /> <span data-check="268.3" data-unit="mm" data-label="Platform height at that angle" /> Either the table starts at 268.3 mm, or it needs a stronger actuator, or a mechanical stop keeps the arms from going below 26.57°. Friction in the pins adds to the force, so a real design keeps a margin above this. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Base holes for a set start height
+
+A lift for a sensor test rig has one stage with 200 mm arms. The platform must start at 100 mm, so that a sensor mount fits under it. The holes in the base are placed symmetric about its center.
+
+```text
+              ●
+            ╱   ╲
+     L    ╱       ╲     h = 100
+        ╱    θ      ╲
+       ●─────────────○
+       │◄──── x ────►│
+          base center
+```
+
+**Given:**
+- $n = 1$, $L = 200$ mm, $h = 100$ mm at the start
+- $x = \sqrt{L^2 - h^2}$
+
+**Find:** the base spread, the arm angle at the start, and the distance of each base hole from the center of the base.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Base spread.**
+
+   $$x = \sqrt{200^2 - 100^2} = 173.2 \text{ mm}$$ ✅
+
+2. **Arm angle.**
+
+   $$\theta = \sin^{-1}\frac{100}{200} = 30.0°$$ ✅
+
+3. **Hole positions.** Half the spread on each side:
+
+   $$\frac{173.2}{2} = 86.6 \text{ mm}$$ ✅
+
+4. **Answer and check.** <span data-check="173.2" data-unit="mm" data-label="Base spread" /> <span data-check="30.0" data-unit="°" data-label="Arm angle" /> <span data-check="86.6" data-unit="mm" data-label="Hole from the base center" /> In the base sketch, write the distance as an expression, `sqrt(Spreadsheet.ArmLength^2 - Spreadsheet.StartHeight^2) / 2`, with a new alias `StartHeight`. Then a longer arm moves the holes by itself. The lesson's 160 mm spread gives 120 mm; a smaller start height needs a wider spread. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: Degrees of freedom in the arm sketch
+
+The arm sketch has a construction center line, three pin holes and a rectangle for the bar. You want to know where the solver should stand after each group of constraints.
+
+```text
+   ┌──────────────────────────────────────────┐
+   │  ●╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌●╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌●   │ 30
+   └──────────────────────────────────────────┘
+     ├─────── 100 ──────┼─────── 100 ──────┤
+   ├──────────────── 230 overall ─────────────┤
+```
+
+**Given:**
+- Geometry: one line (4), three circles (3 each), four rectangle lines (4 each)
+- Line: start on the origin (2), horizontal (1), length (1)
+- Middle hole symmetric about the line ends (2) and radius (1); each end hole on a line end (2) and radius (1)
+- Rectangle tool: 4 coincident corners (2 each) and 2 horizontal, 2 vertical (1 each); then corners symmetric about the middle hole (2) and the width (1)
+
+**Find:** the degrees of freedom of the free geometry, those left before the overall length is added, and those left after it.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Free geometry.**
+
+   $$4 + 3 \times 3 + 4 \times 4 = 29$$ ✅
+
+2. **Line and holes.**
+
+   $$4 + 3 + 3 + 3 = 13, \qquad 29 - 13 = 16$$ ✅
+
+3. **Rectangle.**
+
+   $$12 + 2 + 1 = 15, \qquad 16 - 15 = 1$$ ✅
+
+   The one left is the length of the bar, as the lesson's solver shows.
+
+4. **Answer and check.** <span data-check="29" data-unit="" data-tol="0" data-label="Degrees of freedom of the free geometry" /> <span data-check="1" data-unit="" data-tol="0" data-label="Left before the overall length" /> <span data-check="0" data-unit="" data-tol="0" data-label="Left after it" /> The length `Spreadsheet.ArmLength + Spreadsheet.ArmWidth` removes the last one: 230 mm with 15 mm of bar beyond each end hole. ✅
+
+</Steps>
+
+</details>
+
+### Problem 5: Mass of the arms
+
+The arms of the lesson's lift are cut from aluminium plate. The designer adds the weight of the arms to the load when sizing the actuator.
+
+```text
+   ┌──────────────────────────────────────────┐
+   │  ●╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌●╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌●   │  30 × 8 mm section
+   └──────────────────────────────────────────┘
+                230 mm, holes ⌀8
+```
+
+**Given:**
+- Arm $230 \times 30 \times 8$ mm with three holes of 8 mm diameter
+- Aluminium 2.70 g/cm³, $g = 9.81$ m/s²
+- One stage has two arms
+
+**Find:** the volume and mass of one arm, and the weight of the two arms of a stage.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Volume.**
+
+   $$V = 230 \times 30 \times 8 - 3 \times \pi \times 4^2 \times 8 = 55\,200 - 1206 = 53\,994 \text{ mm}^3$$ ✅
+
+2. **Mass of one arm.**
+
+   $$m = 53\,994 \times 0.00270 = 145.8 \text{ g}$$ ✅
+
+3. **Weight of two arms.**
+
+   $$2 \times 0.1458 \times 9.81 = 2.86 \text{ N}$$ ✅
+
+4. **Answer and check.** <span data-check="53994" data-unit="mm³" data-label="Volume of one arm" /> <span data-check="145.8" data-unit="g" data-label="Mass of one arm" /> <span data-check="2.86" data-unit="N" data-label="Weight of two arms" /> FreeCAD reads the same volume from `Arm.Shape.Volume`. The arms weigh under 3 N, small against a load of hundreds of newtons, so the formula without arm weight is close enough here. On a steel lift with long arms the arms can weigh as much as the load, and then they count. ✅
+
+</Steps>
+
+</details>
+
 ## Extension Challenges
 
 <InArticleAd />
