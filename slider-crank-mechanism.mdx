@@ -824,6 +824,240 @@ The test of a parametric model is to change a value and see what breaks. Before 
   </TabItem>
 </Tabs>
 
+## Engineering problems
+
+<InArticleAd />
+
+
+Each problem uses the model of this lesson. You can check most answers in FreeCAD: the solver message for the degrees of freedom, **Tools → Measure** for lengths, and the mass and center of mass of a solid.
+
+### Problem 1: Crank and rod for a dosing pump
+
+A dosing pump on a water treatment skid pushes its piston 80 mm on every turn of the motor shaft. The maker wants the rod at least 3.5 times the crank radius, to keep the side push on the piston low.
+
+```text
+        crank pin
+           ●
+          ╱ ╲
+       r ╱   ╲  l, the rod
+        ╱     ╲
+   ────O───────■───────── line of travel
+     pivot     piston pin
+               │◄─ stroke S ─►│
+```
+
+**Given:**
+- Stroke $S = 80$ mm
+- Rod rule $l/r \geq 3.5$; choose the shortest rod that meets it
+- $S = 2r$, $\sin\phi_{\max} = r/l$
+
+**Find:** the crank radius, the rod length, the largest rod angle, and the nearest and farthest positions of the piston pin from the pivot.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Crank radius from the stroke.**
+
+   $$r = \frac{S}{2} = \frac{80}{2} = 40 \text{ mm}$$ ✅
+
+2. **Shortest rod that meets the rule.**
+
+   $$l = 3.5 \times 40 = 140 \text{ mm}$$ ✅
+
+3. **Largest rod angle,** with the crank at 90° to the line of travel:
+
+   $$\phi_{\max} = \sin^{-1}\frac{40}{140} = 16.60°$$ ✅
+
+4. **Pin positions.** Nearest $l - r = 140 - 40 = 100$ mm, farthest $l + r = 140 + 40 = 180$ mm. ✅
+
+5. **Answer and check.** <span data-check="40" data-unit="mm" data-label="Crank radius" /> <span data-check="140" data-unit="mm" data-label="Rod length" /> <span data-check="16.60" data-unit="°" data-label="Largest rod angle" /> <span data-check="100" data-unit="mm" data-label="Nearest pin position" /> <span data-check="180" data-unit="mm" data-label="Farthest pin position" /> Check: $180 - 100 = 80$ mm, the stroke. Type 40 and 140 into the spreadsheet, recompute, and measure the slider pin at both ends of its travel. The angle is below the 19.5° of the 3 to 1 rule, as it should be for a longer rod. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Degrees of freedom in the slider sketch
+
+You draw the slider outline with the rectangle tool and want to know how many constraints are still missing before you add any.
+
+```text
+   ┌────────────────────┐
+   │                    │
+   │         +          │  30 mm
+   │       origin       │
+   └────────────────────┘
+          40 mm
+```
+
+**Given:**
+- A line in a sketch has 4 degrees of freedom (two end points, 2 each)
+- The rectangle tool adds 4 coincident corners (2 each), 2 horizontal and 2 vertical constraints (1 each)
+- You then add: symmetric about the origin (removes 2), the length 40 mm (1), the height 30 mm (1)
+
+**Find:** the degrees of freedom of the four lines, the degrees of freedom left after the rectangle tool, and those left at the end.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Four free lines.**
+
+   $$4 \times 4 = 16$$ ✅
+
+2. **What the rectangle tool removes.**
+
+   $$4 \times 2 + 2 + 2 = 12, \qquad 16 - 12 = 4$$ ✅
+
+   The four left are where the rectangle sits (2) and its two sizes (2).
+
+3. **What you add.**
+
+   $$2 + 1 + 1 = 4, \qquad 4 - 4 = 0$$ ✅
+
+4. **Answer and check.** <span data-check="16" data-unit="" data-tol="0" data-label="Degrees of freedom of the four lines" /> <span data-check="4" data-unit="" data-tol="0" data-label="Left after the rectangle tool" /> <span data-check="0" data-unit="" data-tol="0" data-label="Left at the end" /> The solver shows "4 DoF" after the rectangle tool, and "Fully constrained" after the last dimension. A fifth dimension, for example on the top edge, is redundant: FreeCAD marks it and refuses it. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: A pin hole for a printed crank
+
+A test rig for a small air compressor uses a crank printed in PETG, driven through a steel pin of 10 mm diameter. A second crank, machined from aluminium, uses the same pin with an ISO 286 running fit, 10 H8/f7.
+
+```text
+         printed crank            machined crank
+        ┌───────────────┐        ┌───────────────┐
+        │    ╭─────╮    │        │    ╭─────╮    │
+        │    │ ●pin│    │        │    │ ●pin│    │
+        │    ╰─────╯    │        │    ╰─────╯    │
+        └───────────────┘        └───────────────┘
+        hole = pin + gap         hole H8, pin f7
+        + printer error
+```
+
+**Given:**
+- Pin diameter 10 mm; a running gap of 0.3 mm wanted in the printed part
+- This printer makes holes 0.2 mm smaller than drawn
+- ISO 286, over 6 up to 10 mm: H8 is 0 to +22 µm, f7 is −28 to −13 µm
+
+**Find:** the hole diameter to draw for the printed crank, and the smallest and largest clearance of the 10 H8/f7 fit.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Printed hole.** Add the gap and the printer error to the pin:
+
+   $$d = 10 + 0.3 + 0.2 = 10.5 \text{ mm}$$ ✅
+
+   In the crank sketch this is a radius of 5.25 mm.
+
+2. **Smallest clearance,** the smallest hole on the largest pin:
+
+   $$10.000 - 9.987 = 0.013 \text{ mm}$$ ✅
+
+3. **Largest clearance,** the largest hole on the smallest pin:
+
+   $$10.022 - 9.972 = 0.050 \text{ mm}$$ ✅
+
+4. **Answer and check.** <span data-check="10.5" data-unit="mm" data-label="Hole to draw for the printed crank" /> <span data-check="0.013" data-unit="mm" data-tol="0.001" data-label="Smallest clearance" /> <span data-check="0.050" data-unit="mm" data-tol="0.001" data-label="Largest clearance" /> The machined fit holds the pin within 0.050 mm; the printed hole cannot be held that close, which is why it gets a larger gap. Put the 0.3 and 0.2 mm in the spreadsheet as `PinGap` and `PrintError`, so a new printer means one new value. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: A longer stroke that still clears the slider
+
+A customer wants a 90 mm stroke from the same model. The crank disc radius is the expression `Spreadsheet.CrankRadius + 10`, the slider is 40 mm long, and the guide bar starts 15 mm behind the pivot.
+
+```text
+   disc, radius r + 10          slider, 40 long
+      ╭───────╮                ┌──────────┐
+      │   O   │◄── must not ──►│    ■     │
+      ╰───────╯     touch      └──────────┘
+   ├15┤◄──────────── bar length ──────────────────►│
+```
+
+**Given:**
+- $S = 90$ mm, so $r = 45$ mm
+- The disc clears the slider when $l - r - 20 > r + 10$, that is $l > 2r + 30$
+- Rod rule $l \geq 3r$
+- The far end of the slider is at $l + r + 20$ from the pivot; keep 10 mm of bar beyond it
+
+**Find:** the shortest rod that meets both rules, and the length of the guide bar.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Rod for clearance.**
+
+   $$l > 2 \times 45 + 30 = 120 \text{ mm}$$ ✅
+
+2. **Rod for the side push.**
+
+   $$l \geq 3 \times 45 = 135 \text{ mm}$$ ✅
+
+   The larger of the two governs: $l = 135$ mm.
+
+3. **Bar length.** Far end of the slider $135 + 45 + 20 = 200$ mm, plus 10 mm, plus the 15 mm behind the pivot:
+
+   $$L = 200 + 10 + 15 = 225 \text{ mm}$$ ✅
+
+4. **Answer and check.** <span data-check="135" data-unit="mm" data-label="Shortest rod" /> <span data-check="225" data-unit="mm" data-label="Guide bar length" /> As an expression, the bar length is `Spreadsheet.RodLength + Spreadsheet.CrankRadius + 45`, which gives 175 mm for the lesson's 30 and 100. Drag the crank through a full turn: the disc passes 15 mm from the slider at the nearest point ($135 - 45 - 20 - 55$). ✅
+
+</Steps>
+
+</details>
+
+### Problem 5: Mass and balance of a steel crank
+
+The crank of this lesson is made in steel for a small engine trainer. The pin hole takes material away on one side, so the center of mass is not on the shaft axis, and the crank shakes the frame a little at speed.
+
+```text
+          ╭──────────────────────╮
+         ╱                        ╲
+        │     (S)          (P)     │   S  shaft hole, radius 8, at O
+        │      O◄──── 30 ───►      │   P  pin hole, radius 5
+         ╲                        ╱
+          ╰──────────────────────╯
+            disc radius 40, 10 thick
+```
+
+**Given:**
+- Disc radius 40 mm, thickness 10 mm; shaft hole radius 8 mm at the center; pin hole radius 5 mm at 30 mm
+- Steel, density 7.85 g/cm³ (0.00785 g/mm³)
+
+**Find:** the volume, the mass, and the distance of the center of mass from the shaft axis.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Volume.** The disc less the two holes:
+
+   $$V = \pi (40^2 - 8^2 - 5^2) \times 10 = \pi \times 1511 \times 10 = 47\,469 \text{ mm}^3$$ ✅
+
+2. **Mass.**
+
+   $$m = 47\,469 \times 0.00785 = 372.6 \text{ g}$$ ✅
+
+3. **Center of mass.** The full disc and the shaft hole are centered on O. Only the pin hole is off center, and removing it moves the center of mass the other way:
+
+   $$x_c = -\frac{\pi \times 5^2 \times 10 \times 30}{47\,469} = -\frac{23\,562}{47\,469} = -0.496 \text{ mm}$$ ✅
+
+4. **Answer and check.** <span data-check="47469" data-unit="mm³" data-label="Volume" /> <span data-check="372.6" data-unit="g" data-label="Mass" /> <span data-check="0.496" data-unit="mm" data-label="Distance of the center of mass from the axis" /> The center of mass is 0.496 mm from the axis, on the side away from the pin. In FreeCAD, select the solid and read its volume and center of mass in the Python console (`Crank.Shape.Volume`, `Crank.Shape.CenterOfMass`). The rod and the pin add mass on the pin side, so a real crank is balanced with a counterweight on the far side. ✅
+
+</Steps>
+
+</details>
+
 ## Extension Challenges
 
 <InArticleAd />
