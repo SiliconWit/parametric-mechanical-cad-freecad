@@ -784,6 +784,244 @@ With Link3 = 150 and the crank at 30°, the loop cannot close. The end of the cr
 The CAD model predicts how the output rocker swings for a given crank angle; instrument the built linkage to check it. Put a rotary encoder (a magnetic AS5600) on the input crank and another on the output joint, and the measured angle relationship is the real coupler motion, complete with the play your model leaves out. An [ESP32 or STM32](/education/sensor-actuator-interfacing-stm32/) reads both encoders, and the live input-versus-output trace can sit beside the predicted curve so wear and a loose joint show up as the two drifting apart.
 :::
 
+## Engineering problems
+
+<InArticleAd />
+
+
+Each problem uses the model of this lesson. Check the counts with the solver message of the master sketch, and the motion by dragging the crank in the assembly or in the [Four-Bar Linkage Simulator](/product-development/four-bar-linkage-simulator/).
+
+### Problem 1: Degrees of freedom in the master sketch
+
+Before you add constraints to the master sketch, you want to know how many each step removes, so that you can find a missing one from the solver message.
+
+```text
+                         D
+                        ●
+              link 3  ╱  │
+                    ╱    │ link 4
+               C  ╱      │
+              ●          │
+      link 2 ╱           │
+           ╱             │
+        A ●──────────────● B
+              link 1 (ground)
+```
+
+**Given:**
+- Four lines, 4 degrees of freedom each
+- Four coincident joints A, B, C, D (2 each); A on the origin (2); link 1 horizontal (1)
+- Four lengths from the spreadsheet (1 each); then an angle of 30° on link 2 (1)
+
+**Find:** the degrees of freedom of the four free lines, those left before the angle, and those left after it.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Free lines.**
+
+   $$4 \times 4 = 16$$ ✅
+
+2. **Joints, origin and level ground.**
+
+   $$4 \times 2 + 2 + 1 = 11, \qquad 16 - 11 = 5$$ ✅
+
+3. **Four lengths.**
+
+   $$5 - 4 = 1$$ ✅
+
+   The one left is the crank angle: the sketch moves like the real linkage.
+
+4. **The angle.** $1 - 1 = 0$, fully constrained. ✅
+
+5. **Answer and check.** <span data-check="16" data-unit="" data-tol="0" data-label="Degrees of freedom of the free lines" /> <span data-check="1" data-unit="" data-tol="0" data-label="Left before the angle" /> <span data-check="0" data-unit="" data-tol="0" data-label="Left after the angle" /> The Kutzbach count gives the same 1: $3(4 - 1) - 2 \times 4 = 1$. With the angle the solver puts D at (97.14, 69.94). If the solver says 2 before the angle, one joint is not coincident. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: How far the follower swings
+
+A wiper drive uses the lesson's lengths. The follower stops at its two limits when the crank and the coupler lie on one line: stretched out, and folded back.
+
+```text
+   stretched: A, C, D in line          folded: C, A, D in line
+   AD = l3 + l2                         AD = l3 − l2
+
+               D                                  D
+              ╱│                                 ╱│
+             ╱ │                                ╱ │ l4
+            ● C│ l4                            ╱  │
+           ╱   │                            A ●───● B
+          ╱    │                             ╱
+       A ●─────● B                          ● C
+```
+
+**Given:**
+- $l_1 = 100$, $l_2 = 40$, $l_3 = 80$, $l_4 = 70$ mm
+- At each limit, the triangle A B D has sides $l_1$, $l_4$ and $AD$; the angle at B is $\cos\theta = (l_1^2 + l_4^2 - AD^2)/(2 l_1 l_4)$
+- Transmission angle $\mu$ between coupler and follower: $\cos\mu = (l_3^2 + l_4^2 - BC^2)/(2 l_3 l_4)$, extreme when the crank lies on the ground line, $BC = l_1 \mp l_2$
+
+**Find:** the follower angle at B at both limits, the swing, and the smallest and largest transmission angle.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Stretched limit,** $AD = 120$ mm:
+
+   $$\theta_1 = \cos^{-1}\frac{100^2 + 70^2 - 120^2}{2 \times 100 \times 70} = 87.95°$$ ✅
+
+2. **Folded limit,** $AD = 40$ mm:
+
+   $$\theta_2 = \cos^{-1}\frac{100^2 + 70^2 - 40^2}{2 \times 100 \times 70} = 18.19°$$ ✅
+
+3. **Swing.**
+
+   $$87.95 - 18.19 = 69.76°$$ ✅
+
+4. **Transmission angle.** $BC = 60$ mm and $BC = 140$ mm:
+
+   $$\mu_{\min} = \cos^{-1}\frac{80^2 + 70^2 - 60^2}{2 \times 80 \times 70} = 46.57°, \qquad \mu_{\max} = \cos^{-1}\frac{80^2 + 70^2 - 140^2}{2 \times 80 \times 70} = 137.82°$$ ✅
+
+5. **Answer and check.** <span data-check="87.95" data-unit="°" data-label="Follower angle, stretched" /> <span data-check="18.19" data-unit="°" data-label="Follower angle, folded" /> <span data-check="69.76" data-unit="°" data-label="Swing" /> <span data-check="46.57" data-unit="°" data-label="Smallest transmission angle" /> <span data-check="137.82" data-unit="°" data-label="Largest transmission angle" /> The swing matches the 69.8° of the assembly test. Both transmission angles stay inside 40° to 140°, a common limit for a linkage that pushes well. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: A larger wiper, and how long the crank may be
+
+A bus wiper needs a longer blade arm. The new lengths are ground 120 mm, crank 35 mm, coupler 110 mm and follower 60 mm. A later version may use a longer crank for a wider sweep.
+
+```text
+   S = shortest      L = longest       P, Q = the other two
+
+   crank-rocker when  S + L ≤ P + Q  and the crank is S
+```
+
+**Given:**
+- $l_1 = 120$, $l_2 = 35$, $l_3 = 110$, $l_4 = 60$ mm
+- Grashof: $S + L \leq P + Q$
+- The swing uses the method of the previous problem
+
+**Find:** the two Grashof sums, the follower swing, and the longest crank that still lets the crank turn fully.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Grashof sums.**
+
+   $$S + L = 35 + 120 = 155, \qquad P + Q = 110 + 60 = 170$$ ✅
+
+   $155 \leq 170$ and the crank is shortest: a crank-rocker.
+
+2. **Follower limits.** $AD = 145$ mm and $AD = 75$ mm:
+
+   $$\theta_1 = \cos^{-1}\frac{120^2 + 60^2 - 145^2}{2 \times 120 \times 60} = 102.13°, \qquad \theta_2 = \cos^{-1}\frac{120^2 + 60^2 - 75^2}{2 \times 120 \times 60} = 30.75°$$ ✅
+
+3. **Swing.**
+
+   $$102.13 - 30.75 = 71.37°$$ ✅
+
+4. **Longest crank.** The ground stays the longest link:
+
+   $$l_2 + 120 \leq 110 + 60 \;\Rightarrow\; l_2 \leq 50 \text{ mm}$$ ✅
+
+5. **Answer and check.** <span data-check="155" data-unit="mm" data-label="S + L" /> <span data-check="170" data-unit="mm" data-label="P + Q" /> <span data-check="71.37" data-unit="°" data-label="Follower swing" /> <span data-check="50" data-unit="mm" data-label="Longest crank" /> At 50 mm the sums are equal: the links lie in one line at one position, and the linkage can jam there. Keep a margin, as the lesson does. Type the four values into the spreadsheet and drag the crank: it turns fully and the follower swings about 71°. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: A coupler that solves but does not turn
+
+A designer tries longer couplers in the spreadsheet, with the crank at 30°. The master sketch solves up to one length, but the assembly jams below that length.
+
+```text
+                      D ?
+                    ╱ ╲
+            l3    ╱     ╲   l4 = 70
+                ╱         ╲
+      C ●─────── BC ────────● B
+       ╱
+  A  ●
+```
+
+**Given:**
+- $l_1 = 100$, $l_2 = 40$, $l_4 = 70$ mm, crank at 30°: $C = (34.64, 20.00)$, $B = (100, 0)$
+- The sketch closes when $l_3 \leq BC + l_4$
+- Full turn of the crank (crank-rocker, coupler the longest): $40 + l_3 \leq 100 + 70$
+
+**Find:** the distance BC, the longest coupler the sketch accepts at 30°, and the longest coupler that lets the crank turn fully.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Distance BC.**
+
+   $$BC = \sqrt{(100 - 34.64)^2 + 20.00^2} = 68.35 \text{ mm}$$ ✅
+
+2. **Longest coupler in the sketch.**
+
+   $$l_3 \leq 68.35 + 70 = 138.35 \text{ mm}$$ ✅
+
+3. **Longest coupler for a full turn.**
+
+   $$l_3 \leq 170 - 40 = 130 \text{ mm}$$ ✅
+
+4. **Answer and check.** <span data-check="68.35" data-unit="mm" data-label="Distance BC" /> <span data-check="138.35" data-unit="mm" data-label="Longest coupler for the sketch" /> <span data-check="130" data-unit="mm" data-label="Longest coupler for a full turn" /> A coupler between 130 and 138.35 mm gives a sketch that solves, a model that looks right, and a crank that stops part way round. A solved sketch proves only one position; the Grashof test covers the whole turn. ✅
+
+</Steps>
+
+</details>
+
+### Problem 5: Pins and plate mass for link 3
+
+Link 3 is cut from 8 mm aluminium plate and turns on steel pins of 8 mm diameter. The pins must slide in by hand but not rattle, so the drawing calls for 8 H7/g6.
+
+```text
+   hole ⌀8 H7                     hole ⌀8 H7
+      ●──────────── 80 ────────────●
+   ├──────────────── 100 ─────────────┤
+   plate 20 wide, 8 thick, aluminium
+```
+
+**Given:**
+- Plate $(l_3 + 20) \times 20 \times 8$ mm with two holes of 8 mm diameter
+- Aluminium 2.70 g/cm³
+- ISO 286, over 6 up to 10 mm: H7 is 0 to +15 µm, g6 is −14 to −5 µm
+
+**Find:** the plate volume and mass, and the smallest and largest clearance of the pin fit.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Volume.**
+
+   $$V = 100 \times 20 \times 8 - 2 \times \pi \times 4^2 \times 8 = 16\,000 - 804.2 = 15\,196 \text{ mm}^3$$ ✅
+
+2. **Mass.**
+
+   $$m = 15\,196 \times 0.00270 = 41.03 \text{ g}$$ ✅
+
+3. **Clearance.** Smallest: $8.000 - 7.995 = 0.005$ mm. Largest: $8.015 - 7.986 = 0.029$ mm. ✅
+
+4. **Answer and check.** <span data-check="15196" data-unit="mm³" data-label="Volume" /> <span data-check="41.03" data-unit="g" data-label="Mass" /> <span data-check="0.005" data-unit="mm" data-tol="0.001" data-label="Smallest clearance" /> <span data-check="0.029" data-unit="mm" data-tol="0.001" data-label="Largest clearance" /> FreeCAD gives the same volume: select the Link3 body and read `Shape.Volume` in the Python console. The clearance is never zero, so the pin always slides; in the drawing write `⌀8 H7` at the holes and `⌀8 g6` on the pin. ✅
+
+</Steps>
+
+</details>
+
 ## Extension Challenges
 
 <InArticleAd />
