@@ -1562,6 +1562,237 @@ Use this checklist to verify your cam design:
 
 :::
 
+## Engineering problems
+
+<InArticleAd />
+
+
+Each problem uses the lesson's harmonic rise, $s(\theta) = \tfrac{L}{2}\left[1 - \cos(\pi\theta/\beta)\right]$, where $\beta$ is the rise angle. Check the motion in the [Cam and Follower Mechanism Simulator](/product-development/cam-follower-mechanism-simulator/) and the profile in the cam sketch.
+
+### Problem 1: Dwell time for a labelling press
+
+A labelling machine presses each label for a set time while the cam holds the follower at full lift. The cam shaft turns at 60 rpm. The press needs 0.25 s at the top, and the rise and return are equal at 90° each.
+
+```text
+   lift
+      │        ┌─────────────┐
+      │       ╱               ╲
+      │      ╱                 ╲
+      │─────┘                   └──────────────
+      └──────────────────────────────────────────── cam angle
+          rise   high dwell   return   low dwell
+```
+
+**Given:**
+- 60 rpm, so one turn takes 1 s
+- High dwell 0.25 s; rise 90°, return 90°
+- The four angles sum to 360°
+
+**Find:** the time per degree of cam turn, the high dwell angle, and the low dwell angle.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Time per degree.**
+
+   $$\frac{1 \text{ s}}{360°} = 0.00278 \text{ s per degree}$$ ✅
+
+2. **High dwell angle.**
+
+   $$\frac{0.25}{0.00278} = 90°$$ ✅
+
+3. **Low dwell angle.**
+
+   $$360 - 90 - 90 - 90 = 90°$$ ✅
+
+4. **Answer and check.** <span data-check="0.00278" data-unit="s" data-label="Time per degree" /> <span data-check="90" data-unit="°" data-label="High dwell angle" /> <span data-check="90" data-unit="°" data-label="Low dwell angle" /> The timing is 90, 90, 90, 90, the first beginner challenge of this lesson. Type these four angles in the spreadsheet: the dwell arcs must then span 90° each in the sketch. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Points for the rise spline of a smaller cam
+
+A sorting gate uses a smaller cam: base circle 35 mm, lift 15 mm, harmonic rise over 90°. The rise starts on the +x axis and runs counterclockwise. You place the points for **B-Spline From Knots** every 22.5°.
+
+```text
+              y
+              │      ● 67.5°
+              │   ●  45°
+              │ ●    22.5°
+              │╱
+     ─────────O──────●──── x
+                     0°, R = 35
+```
+
+**Given:**
+- $R_b = 35$ mm, $L = 15$ mm, $\beta = 90°$
+- $R(\theta) = R_b + s(\theta)$; a point is at $(R\cos\theta, R\sin\theta)$
+
+**Find:** the radius at 22.5°, 45° and 67.5°, and the x and y of the 45° point.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **At 22.5°.**
+
+   $$s = 7.5\,(1 - \cos 45°) = 2.197, \qquad R = 37.20 \text{ mm}$$ ✅
+
+2. **At 45°,** halfway through the rise:
+
+   $$s = 7.5\,(1 - \cos 90°) = 7.50, \qquad R = 42.50 \text{ mm}$$ ✅
+
+3. **At 67.5°.**
+
+   $$s = 7.5\,(1 - \cos 135°) = 12.80, \qquad R = 47.80 \text{ mm}$$ ✅
+
+4. **The 45° point.**
+
+   $$x = y = 42.50 \times \cos 45° = 30.05 \text{ mm}$$ ✅
+
+5. **Answer and check.** <span data-check="37.20" data-unit="mm" data-label="Radius at 22.5°" /> <span data-check="42.50" data-unit="mm" data-label="Radius at 45°" /> <span data-check="47.80" data-unit="mm" data-label="Radius at 67.5°" /> <span data-check="30.05" data-unit="mm" data-label="x and y of the 45° point" /> The rise is symmetric about its middle: $2.197 + 12.80 = 15.0$, the lift. Constrain each point by its distance from the origin and its angle, as in the lesson's rise spline. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Follower speed at two machine speeds
+
+The lesson's cam (lift 20 mm, rise 120°) drives a small press. It runs at 60 rpm in testing and at 300 rpm in production. For a harmonic rise, the peak velocity and acceleration are $v_{\max} = \pi L\omega/(2\beta)$ and $a_{\max} = \pi^2 L\omega^2/(2\beta^2)$.
+
+**Given:**
+- $L = 20$ mm, $\beta = 120° = 2.094$ rad
+- 60 rpm: $\omega = 6.283$ rad/s; 300 rpm: $\omega = 31.42$ rad/s
+
+**Find:** the peak velocity and the peak acceleration at 60 rpm, and the peak acceleration at 300 rpm.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Peak velocity at 60 rpm.**
+
+   $$v_{\max} = \frac{\pi \times 20 \times 6.283}{2 \times 2.094} = 94.25 \text{ mm/s}$$ ✅
+
+2. **Peak acceleration at 60 rpm.**
+
+   $$a_{\max} = \frac{\pi^2 \times 20 \times 6.283^2}{2 \times 2.094^2} = 888.3 \text{ mm/s}^2 = 0.888 \text{ m/s}^2$$ ✅
+
+3. **At 300 rpm.** Acceleration grows with $\omega^2$, so $5^2 = 25$ times:
+
+   $$a_{\max} = 25 \times 0.888 = 22.21 \text{ m/s}^2$$ ✅
+
+4. **Answer and check.** <span data-check="94.25" data-unit="mm/s" data-label="Peak velocity at 60 rpm" /> <span data-check="0.888" data-unit="m/s²" data-label="Peak acceleration at 60 rpm" /> <span data-check="22.21" data-unit="m/s²" data-label="Peak acceleration at 300 rpm" /> At 300 rpm the follower accelerates at more than twice $g$, so a spring that only holds the follower's weight lets it leave the cam. Enter the same cam in the simulator and read the peaks. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: Pressure angle of a faster rise
+
+A designer wants a 60° rise in place of 120°, with the same lift of 20 mm, the same 40 mm base circle and the 10 mm roller. A quick estimate of the pressure angle at mid-rise, where it is close to its largest, is $\tan\alpha = (ds/d\theta)/(R_b + R_r + s)$, with $ds/d\theta = \pi L/(2\beta)$ there.
+
+```text
+          line of the follower
+                 ▲   ╱ push of the cam,
+                 │α ╱  normal to its surface
+                 │ ╱
+                 ●   roller center, R_b + R_r + s from O
+                 │
+                 O   cam center
+```
+
+**Given:**
+- $L = 20$ mm, $R_b = 40$ mm, $R_r = 10$ mm, $s = 10$ mm at mid-rise
+- $\beta = 120° = 2.094$ rad, or $\beta = 60° = 1.047$ rad
+- Limit: about 30°
+
+**Find:** the pressure angle at mid-rise for the 120° rise and for the 60° rise, and the smallest base circle that keeps the 60° rise at 30°.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **120° rise.**
+
+   $$\frac{ds}{d\theta} = \frac{\pi \times 20}{2 \times 2.094} = 15.0 \text{ mm/rad}, \qquad \alpha = \tan^{-1}\frac{15.0}{60} = 14.04°$$ ✅
+
+2. **60° rise.**
+
+   $$\frac{ds}{d\theta} = 30.0 \text{ mm/rad}, \qquad \alpha = \tan^{-1}\frac{30.0}{60} = 26.57°$$ ✅
+
+3. **Smallest base circle for 30°.**
+
+   $$R_b + 10 + 10 = \frac{30.0}{\tan 30°} = 51.96 \quad\Rightarrow\quad R_b = 31.96 \text{ mm}$$ ✅
+
+4. **Answer and check.** <span data-check="14.04" data-unit="°" data-label="Pressure angle, 120° rise" /> <span data-check="26.57" data-unit="°" data-label="Pressure angle, 60° rise" /> <span data-check="31.96" data-unit="mm" data-label="Smallest base circle for 30°" /> Halving the rise angle doubles the slope. The lesson's 40 mm base circle keeps the 60° rise below 30°. The exact peak comes a little before mid-rise and is 26.9°, so keep a margin above the 31.96 mm estimate. The simulator plots the whole pressure angle curve. ✅
+
+</Steps>
+
+</details>
+
+### Problem 5: A macro for the rise spline
+
+Five points give a spline within 0.28 mm of the motion law. For a cam that runs fast you want a point every 7.5° and do not want to type them. Write a short FreeCAD macro that adds the rise as one B-spline to the cam sketch.
+
+```text
+   0°            52.5°                     120°
+   ●───●───●───●───●───●───●── ... ───●───●
+   R = 40                                  R = 60
+```
+
+**Given:**
+- $R_b = 40$ mm, $L = 20$ mm, $\beta = 120°$, a point every 7.5°
+- `Part.BSplineCurve().interpolate(points)` makes a curve through the points
+
+**Find:** the number of points, the radius at 52.5°, and the macro.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Number of points.** $120 / 7.5 = 16$ steps, so 17 points with both ends. ✅
+
+2. **Radius at 52.5°.**
+
+   $$R = 40 + 10\left[1 - \cos\left(\frac{180 \times 52.5}{120}\right)°\right] = 40 + 10\,(1 - \cos 78.75°) = 48.05 \text{ mm}$$ ✅
+
+3. **The macro.** Run it with the cam sketch named `Sketch`:
+
+   ```python
+   import math
+   import FreeCAD as App, Part
+
+   Rb, L, beta, step = 40.0, 20.0, 120.0, 7.5
+   pts = []
+   for i in range(int(beta / step) + 1):
+       t = i * step
+       s = L * (1 - math.cos(math.pi * t / beta)) / 2
+       r = Rb + s
+       pts.append(App.Vector(r * math.cos(math.radians(t)),
+                             r * math.sin(math.radians(t)), 0))
+
+   bs = Part.BSplineCurve()
+   bs.interpolate(pts)
+   App.ActiveDocument.getObject("Sketch").addGeometry(bs)
+   App.ActiveDocument.recompute()
+   ```
+
+   ✅
+
+4. **Answer and check.** <span data-check="17" data-unit="" data-tol="0" data-label="Number of points" /> <span data-check="48.05" data-unit="mm" data-label="Radius at 52.5°" /> In FreeCAD 1.1 this curve stays within 0.002 mm of $R_b + s(\theta)$ over the whole rise. To make it follow the spreadsheet, read the values with `float(App.ActiveDocument.Spreadsheet.BaseCircleRadius)` in place of the typed numbers, and run the macro again after a change. ✅
+
+</Steps>
+
+</details>
+
 ## Extension Challenges
 
 <InArticleAd />
