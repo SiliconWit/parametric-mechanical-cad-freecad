@@ -720,6 +720,208 @@ So in the last few degrees the same push on the handle gives about 17 times the 
 
 ---
 
+## Engineering problems
+
+<InArticleAd />
+
+
+Each problem uses the lesson's clamp: O and Q 40 mm apart, handle O to C 120 mm, main link C to P 80 mm, Q to P 30 mm, pad 100 mm from Q. Check the angles by setting the handle angle in the assembly and measuring.
+
+### Problem 1: Dead center of a larger clamp
+
+A welding jig needs a larger clamp. The pivots are 50 mm apart, the handle is 150 mm, the main link 100 mm, and hole P is 35 mm from Q. The handle must lock 5° past dead center.
+
+```text
+                 P
+               ╱   ╲
+         OP  ╱       ╲  QP = 35
+           ╱  θdc      ╲
+         O ●────────────● Q
+              OQ = 50
+   at dead center P lies on the handle line: OP = 150 − 100
+```
+
+**Given:**
+- $OQ = 50$ mm, $QP = 35$ mm, handle 150 mm, main link 100 mm
+- At dead center $OP = 150 - 100 = 50$ mm
+- $\cos\theta_{dc} = (OP^2 + OQ^2 - QP^2)/(2 \times OP \times OQ)$
+
+**Find:** the handle angle at dead center, and the value to type for `HandleAngleClosed`.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Distance OP at dead center.** $150 - 100 = 50$ mm. ✅
+
+2. **Cosine rule.**
+
+   $$\cos\theta_{dc} = \frac{50^2 + 50^2 - 35^2}{2 \times 50 \times 50} = \frac{3775}{5000} = 0.755, \qquad \theta_{dc} = 40.97°$$ ✅
+
+3. **Closed angle.** The handle moves down, so the angle is negative, and 5° more:
+
+   $$-40.97 - 5 = -45.97°$$ ✅
+
+4. **Answer and check.** <span data-check="40.97" data-unit="°" data-label="Dead center angle" /> <span data-check="-45.97" data-unit="°" data-label="HandleAngleClosed" data-tol="0.1" /> The lesson's clamp gives 44.0°; here OP and OQ are larger against QP, so the angle is smaller. Type `-46` for the closed angle and check in the assembly that the handle and the main link have crossed their line. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: The clamp with the handle level
+
+With the handle level (0°), hole C lies on the line through O and Q. This position can be solved by hand, and it is a good check of the assembly.
+
+```text
+                 handle 120
+   O ●──────────● Q ─────────────────● C
+                │                 ╱
+         QP=30  │           ╱  CP = 80
+                │      ╱
+                ● P
+```
+
+**Given:**
+- $O = (0, 0)$, $Q = (40, 0)$, $C = (120, 0)$
+- $QP = 30$ mm, $CP = 80$ mm, so $QC = 80$ mm
+- Torque ratio $T_{arm}/T_{handle} = c\sin\mu / (a\sin\nu)$, with $a = 120$ mm and $c = 30$ mm; $\nu$ is the angle between the handle line and the main link, $\mu$ the angle between the main link and the clamp arm
+
+**Find:** the angle of the clamp arm below the line OQ, the angles $\nu$ and $\mu$, and the torque ratio.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Triangle Q C P.** Sides 30, 80 and 80: it is isosceles, so the angles at Q and at P are equal:
+
+   $$\cos\angle Q = \frac{30^2 + 80^2 - 80^2}{2 \times 30 \times 80} = 0.1875, \qquad \angle Q = 79.19°$$ ✅
+
+   The clamp arm points 79.19° below the line OQ.
+
+2. **Angle at P.** $\mu = 79.19°$, the same as at Q. ✅
+
+3. **Angle at C.** The handle lies along QC, so $\nu$ is the angle of the triangle at C:
+
+   $$\nu = 180 - 2 \times 79.19 = 21.62°$$ ✅
+
+4. **Torque ratio.**
+
+   $$\frac{30 \times \sin 79.19°}{120 \times \sin 21.62°} = \frac{29.47}{44.21} = 0.667$$ ✅
+
+5. **Answer and check.** <span data-check="79.19" data-unit="°" data-label="Clamp arm below OQ" /> <span data-check="21.62" data-unit="°" data-label="Angle ν" /> <span data-check="79.19" data-unit="°" data-label="Angle μ" /> <span data-check="0.667" data-unit="" data-label="Torque ratio" /> The ratio lies between the 0.41 at 45° and the 6.9 at −40°, as it should: it rises as the handle nears dead center. In the assembly, set the handle to 0° and measure the arm: it reads −79.2°. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Clamping force on a drill jig
+
+An operator closes the clamp on a part in a drilling jig, with the handle at −40°, and pushes 150 N at the end of the handle.
+
+```text
+   hand, 150 N                                   pad
+       ▼                                           ▼ F
+       ●════════════════● O           Q ●══════════●
+       │◄───── 120 ────►│               │◄── 100 ─►│
+            handle         torque ratio 6.916   clamp arm
+```
+
+**Given:**
+- Torque ratio at −40°: 6.916 (from the lesson's table)
+- Hand force 150 N at 120 mm from O; pad 100 mm from Q
+
+**Find:** the force ratio and the force of the pad on the part.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Force ratio.** Each torque divided by the distance to its force:
+
+   $$\frac{F_{pad}}{F_{hand}} = 6.916 \times \frac{120}{100} = 8.30$$ ✅
+
+2. **Pad force.**
+
+   $$F_{pad} = 8.30 \times 150 = 1245 \text{ N}$$ ✅
+
+3. **Answer and check.** <span data-check="8.30" data-unit="" data-label="Force ratio" /> <span data-check="1245" data-unit="N" data-label="Pad force" /> A 150 N push gives about 1.2 kN at the pad. In the open position the ratio is $0.41 \times 1.2 = 0.49$, so the pad then pushes less than the hand: the clamp is fast when open and strong when nearly closed. Past dead center the work pushes the handle against its stop, so the force stays after the hand lets go. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: Fits for the pivot pins
+
+The pivot pins must stay in the base, but the handle and the clamp arm must turn on them. The drawing uses two ISO 286 fits on the 8 mm pins: 8 H7/k6 in the base and 8 H8/f7 in the moving links.
+
+```text
+      base, H7          link, H8         base, H7
+   ┌──────────┐     ┌──────────┐     ┌──────────┐
+   │▓▓▓▓▓▓▓▓▓▓│     │          │     │▓▓▓▓▓▓▓▓▓▓│
+   ├══════════╪═════╪══════════╪═════╪══════════┤  pin ⌀8
+   │▓▓▓▓▓▓▓▓▓▓│     │          │     │▓▓▓▓▓▓▓▓▓▓│
+   └──────────┘     └──────────┘     └──────────┘
+      k6 here           f7 here          k6 here
+```
+
+**Given:**
+- ISO 286, over 6 up to 10 mm: H7 0 to +15 µm, H8 0 to +22 µm, k6 +1 to +10 µm, f7 −28 to −13 µm
+- Clearance = hole − pin; a negative value is interference
+
+**Find:** the smallest and largest clearance of 8 H7/k6, and of 8 H8/f7.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **H7/k6, smallest.** Smallest hole on the largest pin: $8.000 - 8.010 = -0.010$ mm, an interference. ✅
+
+2. **H7/k6, largest.** Largest hole on the smallest pin: $8.015 - 8.001 = +0.014$ mm. ✅
+
+3. **H8/f7.** Smallest $8.000 - 7.987 = 0.013$ mm, largest $8.022 - 7.972 = 0.050$ mm. ✅
+
+4. **Answer and check.** <span data-check="-0.010" data-unit="mm" data-tol="0.001" data-label="H7/k6 smallest clearance" /> <span data-check="0.014" data-unit="mm" data-tol="0.001" data-label="H7/k6 largest clearance" /> <span data-check="0.013" data-unit="mm" data-tol="0.001" data-label="H8/f7 smallest clearance" /> <span data-check="0.050" data-unit="mm" data-tol="0.001" data-label="H8/f7 largest clearance" /> H7/k6 is a transition fit: a pair may be tight or slightly loose, so the pin is pressed in by hand or tapped in, and a retaining ring keeps it. H8/f7 always leaves a gap, so the links turn freely. The model stays at 8 mm; the fits go on the drawing as `⌀8 H7` and `⌀8 H8`. ✅
+
+</Steps>
+
+</details>
+
+### Problem 5: Freedom of the clamp, open and clamped
+
+You want to know why the assembly moves freely when open but holds still when the pad is on the part.
+
+**Given:**
+- $M = 3(n - 1) - 2j_1 - j_2$, with $n$ links (the base counts), $j_1$ pins and $j_2$ contacts where a part can slide or roll
+- Open: $n = 4$, $j_1 = 4$, $j_2 = 0$
+- Clamped: the pad touches the part, a contact that removes one more freedom ($j_2 = 1$)
+
+**Find:** the mobility open and clamped.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Open.**
+
+   $$M = 3(4 - 1) - 2 \times 4 - 0 = 1$$ ✅
+
+   One input, the handle, moves the whole clamp.
+
+2. **Clamped.**
+
+   $$M = 3(4 - 1) - 2 \times 4 - 1 = 0$$ ✅
+
+3. **Answer and check.** <span data-check="1" data-unit="" data-tol="0" data-label="Mobility, open" /> <span data-check="0" data-unit="" data-tol="0" data-label="Mobility, clamped" /> With the pad on the part, the clamp is a structure and nothing can move. Past dead center the handle also rests on its stop, so even a pull from the part cannot open it. In the assembly, the handle is the only part you can drag, which is the same count. ✅
+
+</Steps>
+
+</details>
+
 ## Challenges for Further Practice
 
 <InArticleAd />
