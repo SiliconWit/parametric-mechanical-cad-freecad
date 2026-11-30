@@ -736,6 +736,196 @@ Install Python packages in FreeCAD's Python environment:
 </TabItem>
 </Tabs>
 
+## Engineering problems
+
+<InArticleAd />
+
+
+Each problem uses `create_involute_gear()` from this lesson. Run your answer in the FreeCAD Python console and compare what it prints with your numbers.
+
+### Problem 1: What the script computes for a small pinion
+
+A conveyor drive needs the 18-tooth gear of the usage examples, module 2. Before you run the script, you work out the radii it will use and the half angle of one tooth at the base circle.
+
+```text
+              tooth
+            ┌──────┐            tip circle, r_a
+           ╱        ╲
+   ───────╱──────────╲───────   pitch circle, r
+         ╱            ╲
+   ╌╌╌╌╌╱╌╌╌╌╌╌╌╌╌╌╌╌╌╌╲╌╌╌╌╌   base circle, r_b
+   ────┘                └────   root circle, r_f
+```
+
+**Given:**
+- $m = 2$ mm, $z = 18$, $\alpha = 20°$
+- From the script: `pitch_radius = m z / 2`, `base_radius = pitch_radius × cos α`, `outer_radius = pitch_radius + m`, `root_radius = pitch_radius − 1.25 m`
+- `half_tooth_angle = π / (2 z) + (tan α − α)`
+
+**Find:** the pitch, base, tip and root radii, and the half tooth angle in degrees.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Pitch and base radii.**
+
+   $$r = \frac{2 \times 18}{2} = 18.00 \text{ mm}, \qquad r_b = 18 \times \cos 20° = 16.91 \text{ mm}$$ ✅
+
+2. **Tip and root radii.**
+
+   $$r_a = 18 + 2 = 20.00 \text{ mm}, \qquad r_f = 18 - 2.5 = 15.50 \text{ mm}$$ ✅
+
+3. **Half tooth angle.** $\tan 20° - 0.3491 = 0.01490$ rad, the involute function:
+
+   $$\frac{\pi}{36} + 0.01490 = 0.1022 \text{ rad} = 5.854°$$ ✅
+
+4. **Answer and check.** <span data-check="18.00" data-unit="mm" data-label="Pitch radius" /> <span data-check="16.91" data-unit="mm" data-label="Base radius" /> <span data-check="20.00" data-unit="mm" data-label="Tip radius" /> <span data-check="15.50" data-unit="mm" data-label="Root radius" /> <span data-check="5.854" data-unit="°" data-label="Half tooth angle" /> The root circle (15.50) is inside the base circle (16.91), so the script draws the radial line below the base circle on this gear. Add `print(base_radius, root_radius)` in the function to see both values. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Which gears of the batch are undercut
+
+The batch loop makes gears of 12, 18, 24, 30 and 36 teeth. A gear cut by a rack has no undercut when $z \geq 2/\sin^2\alpha$. Some old machines use 14.5° gears in place of 20°.
+
+```text
+   rack cutter tooth
+        ╲    ╱
+         ╲  ╱   cuts into the flank
+          ╲╱    of a small gear: undercut
+   ───────●─────── gear base circle
+```
+
+**Given:**
+- $\alpha = 20°$, or $\alpha = 14.5°$
+- $z_{\min} = 2/\sin^2\alpha$
+
+**Find:** the smallest tooth count without undercut at 20° and at 14.5°, and how many gears of the batch are undercut at 20°.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **At 20°.**
+
+   $$\frac{2}{\sin^2 20°} = \frac{2}{0.1170} = 17.10, \quad \text{so } z_{\min} = 18$$ ✅
+
+   In practice 17 teeth is accepted, as the lesson says: the undercut there is very small.
+
+2. **At 14.5°.**
+
+   $$\frac{2}{\sin^2 14.5°} = \frac{2}{0.0627} = 31.90, \quad \text{so } z_{\min} = 32$$ ✅
+
+3. **The batch at 20°.** Only the 12-tooth gear is below 17. ✅
+
+4. **Answer and check.** <span data-check="18" data-unit="" data-tol="0" data-label="Smallest count at 20°" /> <span data-check="32" data-unit="" data-tol="0" data-label="Smallest count at 14.5°" /> <span data-check="1" data-unit="" data-tol="0" data-label="Gears of the batch undercut at 20°" /> The script does not cut the undercut, so its 12-tooth gear is stronger in the model than a real cut gear would be. A guard at the top of the function warns the user:
+
+   ```python
+   if num_teeth < 17:
+       print(f"Warning: {num_teeth} teeth at {pressure_angle} deg will be undercut")
+   ```
+
+   ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Place a meshing pair with code
+
+A feeder needs an 18-tooth pinion and a 45-tooth gear, module 2, side by side and meshing in the model. The script puts tooth 0 of every gear on the +x axis. Write the lines that make both gears and place the second so that the teeth do not overlap.
+
+```text
+      pinion, 18 T              gear, z2 teeth
+        ( + )──────── a ──────────( + )
+        tooth 0 points             a space must point
+        toward the gear            back at the pinion
+```
+
+**Given:**
+- $m = 2$ mm, $z_1 = 18$, $z_2 = 45$
+- $a = m(z_1 + z_2)/2$
+- The gear's teeth are at $k \times 360°/z_2$. For an even $z_2$ one tooth points back at the pinion; for an odd $z_2$ a space does
+
+**Find:** the center distance, the turn to give the gear for $z_2 = 45$ and for $z_2 = 44$, and the code.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Center distance.**
+
+   $$a = \frac{2 \times (18 + 45)}{2} = 63.0 \text{ mm}$$ ✅
+
+2. **Turn of the gear.** For $z_2 = 45$, 180° is $22.5$ tooth pitches, a space: no turn. For $z_2 = 44$, 180° is 22 pitches, a tooth: turn by half a pitch, $180°/44 = 4.091°$. ✅
+
+3. **The code.**
+
+   ```python
+   m, z1, z2 = 2.0, 18, 45
+   a = m * (z1 + z2) / 2
+   g1 = create_involute_gear(m, z1, thickness=8)
+   g2 = create_involute_gear(m, z2, thickness=8)
+   turn = 180.0 / z2 if z2 % 2 == 0 else 0.0
+   g2.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), turn)
+   g2.translate(App.Vector(a, 0, 0))
+   Part.show(g1, "Pinion")
+   Part.show(g2, "Gear")
+   print("overlap:", g1.common(g2).Volume, "mm3")
+   ```
+
+   ✅
+
+4. **Answer and check.** <span data-check="63.0" data-unit="mm" data-label="Center distance" /> <span data-check="0" data-unit="°" data-tol="0.01" data-label="Turn for 45 teeth" /> <span data-check="4.091" data-unit="°" data-label="Turn for 44 teeth" /> In FreeCAD 1.1 the overlap prints 0.0 for both tooth counts. With the wrong turn the teeth sit inside each other, and the overlap is about 155 mm³. Rotate before you translate: a turn after the move swings the gear about the pinion's axis. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: Mass of a printed gear from its volume
+
+The 24-tooth gear of the full script (module 2.5, 10 mm thick) is to be printed solid in nylon for a robot joint. You read the volume from the shape and work out the mass before you print.
+
+**Given:**
+- `gear.Volume` gives 27 740 mm³ in FreeCAD 1.1
+- Nylon (PA6) 1.14 g/cm³
+- A plain disc of the pitch diameter, 60 mm, and 10 mm thick, as a rough check
+
+**Find:** the mass of the gear, and the volume of the pitch-diameter disc.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Mass.**
+
+   $$m = 27\,740 \times 0.00114 = 31.62 \text{ g}$$ ✅
+
+2. **The rough check.**
+
+   $$V_{disc} = \pi \times 30^2 \times 10 = 28\,274 \text{ mm}^3$$ ✅
+
+3. **The code,** to print both from the console:
+
+   ```python
+   gear = create_involute_gear(module=2.5, num_teeth=24, thickness=10)
+   print(round(gear.Volume), "mm3,", round(gear.Volume * 1.14e-3, 2), "g")
+   ```
+
+   ✅
+
+4. **Answer and check.** <span data-check="31.62" data-unit="g" data-label="Mass of the gear" /> <span data-check="28274" data-unit="mm³" data-label="Volume of the pitch-diameter disc" /> The gear's volume is within 2% of the disc: the teeth above the pitch circle make up for the spaces below it. The gear has no shaft hole yet; subtract `Part.makeCylinder(4, 10)` with `gear.cut(...)` for an 8 mm shaft, and read the volume again. ✅
+
+</Steps>
+
+</details>
+
 ## What You've Learned
 
 <InArticleAd />
