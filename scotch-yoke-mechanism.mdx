@@ -1609,6 +1609,188 @@ Where:
 </TabItem>
 </Tabs>
 
+## Engineering problems
+
+<InArticleAd />
+
+
+Each problem uses the lesson's motion, $x = r\sin\theta$, $v = r\omega\cos\theta$, $a = -r\omega^2\sin\theta$, and its spreadsheet rules. Check sizes in the spreadsheet and the stroke by turning the crank in the assembly.
+
+### Problem 1: A vibration table for sensor tests
+
+A test bench shakes accelerometers back and forth with a Scotch yoke. The table must move 60 mm from end to end, at 120 rpm. The yoke and the table together have a mass of 1.2 kg.
+
+```text
+   ┌──────────────────┐   ▲
+   │ table + sensors  │   │
+   ├──────────────────┤   │  x = r sin θ,
+   │ ════════●═══════ │   │  up and down
+   └──────────────────┘   ▼
+      yoke, slot across       1.2 kg in all
+      the motion
+             ╱ r
+            O  crank, 120 rpm
+```
+
+**Given:**
+- Stroke 60 mm, so $r = 30$ mm
+- 120 rpm: $\omega = 2\pi \times 120/60 = 12.57$ rad/s
+- $m = 1.2$ kg
+
+**Find:** the peak velocity, the peak acceleration, and the peak force the pin must give to accelerate the table.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Peak velocity,** at the middle of the stroke:
+
+   $$v_{\max} = r\omega = 30 \times 12.57 = 377.0 \text{ mm/s}$$ ✅
+
+2. **Peak acceleration,** at the ends of the stroke:
+
+   $$a_{\max} = r\omega^2 = 30 \times 12.57^2 = 4737 \text{ mm/s}^2 = 4.737 \text{ m/s}^2$$ ✅
+
+3. **Peak force.**
+
+   $$F = m\,a_{\max} = 1.2 \times 4.737 = 5.68 \text{ N}$$ ✅
+
+4. **Answer and check.** <span data-check="377.0" data-unit="mm/s" data-label="Peak velocity" /> <span data-check="4.737" data-unit="m/s²" data-label="Peak acceleration" /> <span data-check="5.68" data-unit="N" data-label="Peak force" /> The table shakes at about half of $g$, a pure sine at 2 Hz, which is why a Scotch yoke is used for this test: the sensor sees one frequency only. Set CrankRadius to 30 in the spreadsheet and measure the yoke at both ends: 60 mm apart. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Slot and yoke for a larger crank
+
+A pump drive uses the lesson's model with a 50 mm crank and a 16 mm pin. You check what the spreadsheet formulas give, and how much room the pin has at each end of the slot.
+
+```text
+   ┌──────────────────────────────────────────┐
+   │      ┌────────────────────────────┐      │
+   │      │ ●  pin travel 2r + d    ●  │      │  SlotWidth
+   │      └────────────────────────────┘      │
+   │      │◄─────── SlotLength ───────►│      │
+   └──────────────────────────────────────────┘
+   │◄─────────────── YokeWidth ──────────────►│
+```
+
+**Given:**
+- `SlotWidth = PinDiameter + 2`, `SlotLength = 2 × CrankRadius + 30`, `YokeWidth = SlotLength + 30`, `CrankDiskRadius = CrankRadius + 20`
+- $r = 50$ mm, pin diameter $d = 16$ mm
+- Along the slot the pin needs $2r + d$
+
+**Find:** SlotWidth, SlotLength, YokeWidth, the length the pin needs, and the room left at each end of the slot.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Slot.**
+
+   $$\text{SlotWidth} = 16 + 2 = 18 \text{ mm}, \qquad \text{SlotLength} = 2 \times 50 + 30 = 130 \text{ mm}$$ ✅
+
+2. **Yoke.**
+
+   $$\text{YokeWidth} = 130 + 30 = 160 \text{ mm}$$ ✅
+
+3. **Length the pin needs.**
+
+   $$2 \times 50 + 16 = 116 \text{ mm}$$ ✅
+
+4. **Room at each end.**
+
+   $$\frac{130 - 116}{2} = 7 \text{ mm}$$ ✅
+
+5. **Answer and check.** <span data-check="18" data-unit="mm" data-label="SlotWidth" /> <span data-check="130" data-unit="mm" data-label="SlotLength" /> <span data-check="160" data-unit="mm" data-label="YokeWidth" /> <span data-check="116" data-unit="mm" data-label="Length the pin needs" /> <span data-check="7" data-unit="mm" data-label="Room at each end" /> The room is $(30 - d)/2$, so it does not depend on the crank, only on the pin. A pin of 30 mm or more would strike the slot ends; write the rule as `2 × CrankRadius + PinDiameter + 14` if large pins are likely. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Scotch yoke or slider crank for a fast press
+
+A small press runs at 300 rpm with an 80 mm stroke. The designer compares the Scotch yoke with a slider crank of the same stroke and a 120 mm rod. The slider crank's peak acceleration, at the end of the stroke nearest the crank, is close to $r\omega^2(1 + r/l)$.
+
+```text
+   Scotch yoke:   a_max = r ω²
+   slider crank:  a_max ≈ r ω² (1 + r/l)
+
+   O ●── r ──●═══ yoke            O ●── r ──●───── l ─────■ slider
+```
+
+**Given:**
+- $r = 40$ mm, $l = 120$ mm
+- 300 rpm: $\omega = 31.42$ rad/s
+
+**Find:** the peak acceleration of the yoke, the peak acceleration of the slider, and their ratio.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Yoke.**
+
+   $$a = 40 \times 31.42^2 = 39\,478 \text{ mm/s}^2 = 39.48 \text{ m/s}^2$$ ✅
+
+2. **Slider crank.**
+
+   $$a \approx 39.48 \times \left(1 + \frac{40}{120}\right) = 52.64 \text{ m/s}^2$$ ✅
+
+3. **Ratio.** $52.64 / 39.48 = 1.333$. ✅
+
+4. **Answer and check.** <span data-check="39.48" data-unit="m/s²" data-label="Peak acceleration, yoke" /> <span data-check="52.64" data-unit="m/s²" data-label="Peak acceleration, slider crank" /> <span data-check="1.333" data-unit="" data-label="Ratio" /> The yoke's peak is a third lower, so its inertia forces are lower too; but the pin slides in the slot under load, which wears. The slider crank uses only pins, which last longer. A longer rod brings the slider crank closer to the yoke. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: Mass of the yoke and the force on the pin
+
+The yoke of the lesson is milled from aluminium. At 300 rpm the pin must accelerate it at each end of the stroke.
+
+```text
+   ┌──────────────────────────────────────┐
+   │     ┌──────────────────────────┐     │  80
+   │     │      slot 110 × 14       │     │
+   │     └──────────────────────────┘     │
+   └──────────────────────────────────────┘
+                   140, 20 thick
+```
+
+**Given:**
+- Block $140 \times 80 \times 20$ mm with a through slot $110 \times 14$ mm
+- Aluminium 2.70 g/cm³
+- Peak acceleration 39.48 m/s² (the yoke of the previous problem)
+
+**Find:** the volume, the mass, and the peak inertia force of the yoke.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Volume.**
+
+   $$V = 140 \times 80 \times 20 - 110 \times 14 \times 20 = 224\,000 - 30\,800 = 193\,200 \text{ mm}^3$$ ✅
+
+2. **Mass.**
+
+   $$m = 193\,200 \times 0.00270 = 521.6 \text{ g}$$ ✅
+
+3. **Inertia force.**
+
+   $$F = 0.5216 \times 39.48 = 20.59 \text{ N}$$ ✅
+
+4. **Answer and check.** <span data-check="193200" data-unit="mm³" data-label="Volume" /> <span data-check="521.6" data-unit="g" data-label="Mass" /> <span data-check="20.59" data-unit="N" data-label="Peak inertia force" /> FreeCAD gives the same volume from `Yoke.Shape.Volume` for the slot with square ends of the main steps. The pin carries this force across the slot faces, so it is the load to check for wear of the slot. The guide rods and any tool on the yoke add to the mass. ✅
+
+</Steps>
+
+</details>
+
 ## Extension Challenges
 
 <InArticleAd />
