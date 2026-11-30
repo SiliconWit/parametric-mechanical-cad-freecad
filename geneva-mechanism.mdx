@@ -1158,6 +1158,181 @@ $$\text{Index} = 180° - \frac{360°}{n}$$
 
 ---
 
+## Engineering problems
+
+<InArticleAd />
+
+
+Each problem uses the lesson's formulas: $R_d = C\sin(180°/n)$, $R_g = C\cos(180°/n)$, index $180° - 360°/n$ and dwell $180° + 360°/n$ of driver turn. Check the sizes in the spreadsheet after you change NumSlots, and the timing by turning the driver in the assembly.
+
+### Problem 1: Timing of a capping turret
+
+A bottle capping machine turns its turret one station at a time with an 8-slot Geneva. The driver turns at 30 rpm. The capping head works only while the turret stands still.
+
+```text
+     driver, 30 rpm               turret, 8 slots
+            ● pin                    ╲   │   ╱
+           ╱                       ───── ● ─────
+        O ●                          ╱   │   ╲
+          │◄────────── C ────────────────►│
+```
+
+**Given:**
+- $n = 8$, driver at 30 rpm, so one driver turn takes 2 s
+- One station per driver turn
+
+**Find:** the turret step angle, the driver angle during the index and during the dwell, the time the capping head has, and the stations per minute.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Step angle.**
+
+   $$\frac{360°}{8} = 45°$$ ✅
+
+2. **Index and dwell, in driver angle.**
+
+   $$180° - 45° = 135°, \qquad 180° + 45° = 225°$$ ✅
+
+3. **Dwell time.**
+
+   $$\frac{225}{360} \times 2 \text{ s} = 1.25 \text{ s}$$ ✅
+
+   The index takes the other 0.75 s.
+
+4. **Stations per minute.** One station per driver turn: 30. ✅
+
+5. **Answer and check.** <span data-check="45" data-unit="°" data-label="Step angle" /> <span data-check="135" data-unit="°" data-label="Driver angle, index" /> <span data-check="225" data-unit="°" data-label="Driver angle, dwell" /> <span data-check="1.25" data-unit="s" data-label="Time for the capping head" /> <span data-check="30" data-unit="" data-tol="0" data-label="Stations per minute" /> The dwell is 62.5% of the turn, as in the lesson's table for 8 slots. For more time at each station, the driver must turn slower; the slot count changes the split only a little. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: The spreadsheet after a change to 8 slots
+
+You set NumSlots to 8 in the lesson's model (center distance 80 mm, pin 10 mm) and want to check that every formula cell gives a sensible value before you recompute the parts.
+
+```text
+          C = 80
+   O ●──────────────────────● O'
+      ╲ R_d              ╱
+        ╲              ╱  R_g
+          ╲          ╱
+            ●  pin enters the slot,
+               crank at 90° to the slot
+```
+
+**Given:**
+- $C = 80$ mm, $n = 8$, pin radius 5 mm
+- `LockRadius = 0.75 × DriverRadius`, `HollowRadius = LockRadius + 0.5`, `ReliefRadius = DrivenRadius + 1.5`
+- Slot inner end from the wheel center: $C - R_d - 5 - 2$
+
+**Find:** DriverRadius, DrivenRadius, LockRadius, ReliefRadius, and the distance of the slot's inner end from the wheel center.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Driver radius.**
+
+   $$R_d = 80 \sin 22.5° = 30.61 \text{ mm}$$ ✅
+
+2. **Wheel radius.**
+
+   $$R_g = 30.61 / \tan 22.5° = 73.91 \text{ mm}$$ ✅
+
+3. **Locking disc and relief.**
+
+   $$0.75 \times 30.61 = 22.96 \text{ mm}, \qquad 73.91 + 1.5 = 75.41 \text{ mm}$$ ✅
+
+4. **Slot inner end.**
+
+   $$80 - 30.61 - 5 - 2 = 42.39 \text{ mm}$$ ✅
+
+5. **Answer and check.** <span data-check="30.61" data-unit="mm" data-label="DriverRadius" /> <span data-check="73.91" data-unit="mm" data-label="DrivenRadius" /> <span data-check="22.96" data-unit="mm" data-label="LockRadius" /> <span data-check="75.41" data-unit="mm" data-label="ReliefRadius" /> <span data-check="42.39" data-unit="mm" data-label="Slot inner end" /> Check: $30.61^2 + 73.91^2 = 6400 = 80^2$, so the crank is at 90° to the slot at entry. With more slots the pin circle shrinks and the slots get shorter, so their inner ends move out from 33 mm to 42.39 mm. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Peak speed of the wheel
+
+A 4-slot and a 6-slot Geneva are both driven at 60 rpm, with the same center distance. The wheel turns fastest at mid-index, when the pin is on the line of centers, $C - R_d$ from the wheel center.
+
+```text
+     O ●───── R_d ─────●───── C − R_d ─────● O'
+     driver         pin, speed ω_d R_d     wheel
+```
+
+**Given:**
+- Driver $\omega_d = 2\pi$ rad/s (60 rpm)
+- At mid-index $\omega_{w,\max} = \omega_d R_d/(C - R_d)$
+- 4 slots: $R_d = C\sin 45°$; 6 slots: $R_d = C\sin 30°$
+
+**Find:** the ratio $R_d/(C - R_d)$ and the peak wheel speed for 4 slots and for 6 slots.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **4 slots.** $R_d = 0.7071\,C$:
+
+   $$\frac{0.7071}{1 - 0.7071} = 2.414, \qquad \omega_{w,\max} = 2.414 \times 6.283 = 15.17 \text{ rad/s}$$ ✅
+
+2. **6 slots.** $R_d = 0.5\,C$:
+
+   $$\frac{0.5}{1 - 0.5} = 1.000, \qquad \omega_{w,\max} = 6.283 \text{ rad/s}$$ ✅
+
+3. **Answer and check.** <span data-check="2.414" data-unit="" data-label="Ratio for 4 slots" /> <span data-check="15.17" data-unit="rad/s" data-label="Peak wheel speed, 4 slots" /> <span data-check="1.000" data-unit="" data-label="Ratio for 6 slots" /> <span data-check="6.283" data-unit="rad/s" data-label="Peak wheel speed, 6 slots" /> The 4-slot wheel peaks at 2.4 times the driver speed, and it reaches that speed in a shorter time, so its loads on the pin are much larger. This is why fast indexers use 6 or 8 slots. The ratio does not depend on C, only on n. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: A 4-slot wheel and its slot depth
+
+A film transport needs a 4-slot Geneva with the shafts 100 mm apart and a 10 mm pin. The slot must be deep enough that the pin never strikes its inner end, with 2 mm to spare.
+
+```text
+   wheel center O'
+        ●───────────────[ slot ]──────── rim, R_g
+        │◄ inner end ►│
+                       ◄── pin comes to C − R_d from O'
+```
+
+**Given:**
+- $C = 100$ mm, $n = 4$, pin radius 5 mm, 2 mm to spare
+- Inner end of the slot $= C - R_d - 5 - 2$ from the wheel center
+
+**Find:** the driver radius, the wheel radius, the inner end of the slot, and the slot depth from the rim.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Radii.**
+
+   $$R_d = 100 \sin 45° = 70.71 \text{ mm}, \qquad R_g = 100 \cos 45° = 70.71 \text{ mm}$$ ✅
+
+2. **Inner end of the slot.**
+
+   $$100 - 70.71 - 5 - 2 = 22.29 \text{ mm}$$ ✅
+
+3. **Depth from the rim.**
+
+   $$70.71 - 22.29 = 48.42 \text{ mm}$$ ✅
+
+4. **Answer and check.** <span data-check="70.71" data-unit="mm" data-label="Driver radius" /> <span data-check="70.71" data-unit="mm" data-label="Wheel radius" /> <span data-check="22.29" data-unit="mm" data-label="Slot inner end" /> <span data-check="48.42" data-unit="mm" data-label="Slot depth" /> The slot reaches more than two thirds of the way to the center, so little material is left between slots near the hub. The lesson's expression for the inner end gives this by itself; a typed depth that suits 6 slots would let the 4-slot pin hit the end. Set NumSlots to 4 and DriverCenterDistance to 100 and measure. ✅
+
+</Steps>
+
+</details>
+
 ## Challenges for Further Practice
 
 <InArticleAd />
