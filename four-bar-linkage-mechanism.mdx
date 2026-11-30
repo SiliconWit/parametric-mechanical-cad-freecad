@@ -781,7 +781,7 @@ With Link3 = 150 and the crank at 30°, the loop cannot close. The end of the cr
 </Tabs>
 
 :::tip[Instrument it]
-The CAD model predicts how the output rocker swings for a given crank angle; instrument the built linkage to check it. Put a rotary encoder (a magnetic AS5600) on the input crank and another on the output joint, and the measured angle relationship is the real coupler motion, complete with the play your model leaves out. An [ESP32 or STM32](/education/sensor-actuator-interfacing-stm32/) reads both encoders, and the live input-versus-output trace can sit beside the predicted curve so wear and a loose joint show up as the two drifting apart.
+The CAD model predicts how the output rocker swings for each crank angle; instrument the built linkage to check it. Put an AS5600 magnetic encoder on the input crank pivot and another on the output joint, and the measured angle relationship is the real motion, including the play your model leaves out. Plot it beside the predicted curve: wear and a loose joint show as the two curves drifting apart. The [four-bar linkage experiments](/education/mechanism-design-simulation/four-bar-linkage-experiments/) lesson sets up this test.
 :::
 
 ## Engineering problems
