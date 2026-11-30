@@ -1415,6 +1415,181 @@ Test this in your assembly!
 
 ---
 
+## Engineering problems
+
+<InArticleAd />
+
+
+Each problem uses the lesson's rule, $OA = AI = BQ = L$ and $OB = AQ = BP = kL$, with the pen on the line from O through the stylus. Check positions by hovering over points in the master sketch.
+
+### Problem 1: Links for a sign enlarger
+
+A sign maker traces a 120 × 80 mm logo with the stylus and wants the pen to draw it 2.5 times larger on a panel. The short links are to be 80 mm.
+
+```text
+                                   P  pen
+                                 ╱
+         A ───── I ──────────── Q
+        ╱  L     stylus        ╱
+   L   ╱                     ╱  kL
+      O ─────────────────── B
+               kL
+```
+
+**Given:**
+- $k = 2.5$, $L = 80$ mm
+- $OA = AI = BQ = L$, $OB = AQ = BP = kL$
+- Logo 120 × 80 mm at the stylus
+
+**Find:** the length of the long links, the distance from I to Q along the input arm, and the size of the drawn logo.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Long links.**
+
+   $$kL = 2.5 \times 80 = 200 \text{ mm}$$ ✅
+
+   OB, AQ and BP are 200 mm; OA, AI and BQ are 80 mm.
+
+2. **I to Q.** I lies on AQ, 80 mm from A:
+
+   $$IQ = 200 - 80 = 120 \text{ mm}$$ ✅
+
+3. **Drawn logo.**
+
+   $$2.5 \times 120 = 300 \text{ mm}, \qquad 2.5 \times 80 = 200 \text{ mm}$$ ✅
+
+4. **Answer and check.** <span data-check="200" data-unit="mm" data-label="Long links" /> <span data-check="120" data-unit="mm" data-label="I to Q" /> <span data-check="300" data-unit="mm" data-label="Drawn width" /> <span data-check="200" data-unit="mm" data-label="Drawn height" /> Set ScalingRatio to 2.5 and BaseLength to 80, recompute, and measure OB in the master sketch: 200 mm. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Where the pen is
+
+The lesson's pantograph ($L = 100$ mm, $k = 2$) stands with link OA at 60° and link OB at 15° from the horizontal. You want the stylus and pen positions before you drag the assembly there.
+
+```text
+          A
+         ╱
+   100  ╱ 60°
+       ╱                    B
+      ╱      200 at 15°   ●
+     O ─────────────────────────► x
+```
+
+**Given:**
+- $O = (0, 0)$, $OA = 100$ mm at 60°, $OB = 200$ mm at 15°
+- $\vec{OI} = \vec{OA} + \tfrac{1}{k}\vec{OB}$, $\vec{OP} = \vec{OB} + k\,\vec{OA}$
+
+**Find:** the coordinates of I and P, and the ratio OP/OI.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Points A and B.**
+
+   $$A = (100\cos 60°,\ 100\sin 60°) = (50.00,\ 86.60), \qquad B = (200\cos 15°,\ 200\sin 15°) = (193.19,\ 51.76)$$ ✅
+
+2. **Stylus I.**
+
+   $$I = (50.00 + 96.59,\ 86.60 + 25.88) = (146.59,\ 112.48)$$ ✅
+
+3. **Pen P.**
+
+   $$P = (193.19 + 100.00,\ 51.76 + 173.21) = (293.19,\ 224.97)$$ ✅
+
+4. **Ratio.** $OI = 184.78$ mm and $OP = 369.55$ mm, so $OP/OI = 2.000$. ✅
+
+5. **Answer and check.** <span data-check="146.59" data-unit="mm" data-label="x of I" /> <span data-check="112.48" data-unit="mm" data-label="y of I" /> <span data-check="293.19" data-unit="mm" data-label="x of P" /> <span data-check="224.97" data-unit="mm" data-label="y of P" /> <span data-check="2.000" data-unit="" data-label="OP / OI" /> Both points are at 37.5° from O, so they lie on one line through O, and P is exactly twice as far. Set the two angles in the master sketch and hover over I and P to read the same values. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Links long enough to reach the work
+
+A copy tool must trace points up to 180 mm from the fixed pivot. Near a straight line, OA and OB almost line up and the pantograph becomes hard to steer, so the angle AOB must stay at 30° or more.
+
+```text
+         A ─────── I
+        ╱         ╱      OA = AI = L, AI parallel to OB
+       ╱ φ       ╱       φ = angle AOB ≥ 30°
+      O ───────────────────── B
+```
+
+**Given:**
+- Reach of the stylus $OI = 2L\cos(\varphi/2)$, largest when $\varphi$ is smallest
+- $\varphi \geq 30°$, required reach 180 mm, $k = 2$
+
+**Find:** the shortest base length L, and the reach of the pen with that L.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Reach factor at 30°.**
+
+   $$2\cos 15° = 1.932$$ ✅
+
+2. **Shortest L.**
+
+   $$L = \frac{180}{1.932} = 93.17 \text{ mm}$$ ✅
+
+3. **Pen reach.**
+
+   $$OP = k \times OI = 2 \times 180 = 360 \text{ mm}$$ ✅
+
+4. **Answer and check.** <span data-check="93.17" data-unit="mm" data-label="Shortest base length" /> <span data-check="360" data-unit="mm" data-label="Pen reach" /> Round up to 95 mm for the spreadsheet. Check with the lesson's model: at $\varphi = 45°$ and $L = 100$ the stylus is 184.78 mm from O, which is $2 \times 100 \times \cos 22.5°$. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: One pantograph to enlarge and to reduce
+
+A workshop wants one pantograph to copy a 70 mm part outline onto a 175 mm template, and to bring a 400 mm drawing down to fit a 160 mm board. With the stylus at P and the pen at I, the same pantograph reduces by $1/k$.
+
+```text
+   enlarge:  stylus at I ──► pen at P     ratio k
+   reduce:   stylus at P ──► pen at I     ratio 1/k
+```
+
+**Given:**
+- Enlarge 70 mm to 175 mm
+- Reduce 400 mm to 160 mm
+
+**Find:** the ratio k for each job, and the length of the long links for $L = 100$ mm.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Enlarging.**
+
+   $$k = \frac{175}{70} = 2.5$$ ✅
+
+2. **Reducing.**
+
+   $$\frac{1}{k} = \frac{160}{400} = 0.4, \qquad k = 2.5$$ ✅
+
+   Both jobs need the same $k$, so one pantograph does both.
+
+3. **Long links.** $kL = 2.5 \times 100 = 250$ mm. ✅
+
+4. **Answer and check.** <span data-check="2.5" data-unit="" data-label="k for enlarging" /> <span data-check="2.5" data-unit="" data-label="k for reducing" /> <span data-check="250" data-unit="mm" data-label="Long links" /> Make the holes at I and P the same size, so the stylus and the pen can change places. A ratio of exactly 1 is not possible, because I, Q and P become one point. ✅
+
+</Steps>
+
+</details>
+
 ## Challenges for Further Practice
 
 <InArticleAd />
