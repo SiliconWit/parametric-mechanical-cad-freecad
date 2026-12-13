@@ -122,7 +122,7 @@ A complete 360° turn usually has four phases:
 - **Low dwell:** the follower stays at the base position, ready for the next cycle.
 
 :::tip[Engineering Insight]
-Choose the motion law of the rise and return with care: sudden changes of velocity cause vibration and wear. Harmonic, cycloidal or polynomial curves keep the acceleration smooth.
+Choose the motion law of the rise and return with care: sudden changes of velocity cause vibration and wear. Harmonic motion keeps the velocity smooth, but its acceleration jumps where it meets a dwell; cycloidal and suitable polynomial curves keep the acceleration smooth as well.
 :::
 
 </TabItem>
@@ -447,7 +447,7 @@ For a roller follower, the exact method designs the pitch curve, the path of the
 
 **Simple Harmonic Motion Rise:**
 
-For smooth acceleration during rise, we use simple harmonic motion:
+For a smooth velocity during rise, we use simple harmonic motion. It is simple to model; at high speed a cycloidal law is better, because harmonic motion has a step in acceleration at each end of the rise:
 
 $$
 s(\theta) = L \times \left[1 - \cos\left(\frac{\pi \times \theta}{\theta_{\text{rise}}}\right)\right] / 2
