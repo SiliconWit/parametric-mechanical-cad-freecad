@@ -1441,7 +1441,7 @@ A sign maker traces a 120 × 80 mm logo with the stylus and wants the pen to dra
 - $OA = AI = BQ = L$, $OB = AQ = BP = kL$
 - Logo 120 × 80 mm at the stylus
 
-**Find:** the length of the long links, the distance from I to Q along the input arm, and the size of the drawn logo.
+**Find:** the length of the long links, the distance from I to Q along the input arm, the size of the drawn logo, and how many times larger the rectangle around it is in area: 2.5 or more?
 
 <details>
 <summary>**Solution**</summary>
@@ -1462,7 +1462,13 @@ A sign maker traces a 120 × 80 mm logo with the stylus and wants the pen to dra
 
    $$2.5 \times 120 = 300 \text{ mm}, \qquad 2.5 \times 80 = 200 \text{ mm}$$ ✅
 
-4. **Answer and check.** <span data-check="200" data-unit="mm" data-label="Long links" /> <span data-check="120" data-unit="mm" data-label="I to Q" /> <span data-check="300" data-unit="mm" data-label="Drawn width" /> <span data-check="200" data-unit="mm" data-label="Drawn height" /> Set ScalingRatio to 2.5 and BaseLength to 80, recompute, and measure OB in the master sketch: 200 mm. ✅
+4. **Area of the rectangle around the logo.** Both sides grow 2.5 times, so the area grows $2.5^2$ times, not 2.5:
+
+   $$120 \times 80 = 9{,}600 \text{ mm}^2 \;\rightarrow\; 300 \times 200 = 60{,}000 \text{ mm}^2, \qquad \frac{60{,}000}{9{,}600} = 6.25$$ ✅
+
+   A panel, a sheet of vinyl or a coat of paint for the enlarged sign is sized by $k^2$. Lengths scale by $k$, areas by $k^2$.
+
+5. **Answer and check.** <span data-check="200" data-unit="mm" data-label="Long links" /> <span data-check="120" data-unit="mm" data-label="I to Q" /> <span data-check="300" data-unit="mm" data-label="Drawn width" /> <span data-check="200" data-unit="mm" data-label="Drawn height" /> <span data-check="6.25" data-unit="" data-label="Area factor" /> Set ScalingRatio to 2.5 and BaseLength to 80, recompute, and measure OB in the master sketch: 200 mm. ✅
 
 </Steps>
 
