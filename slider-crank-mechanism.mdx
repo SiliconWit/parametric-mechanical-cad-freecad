@@ -13,8 +13,6 @@ import TawkWidget from '../../../../components/TawkWidget.astro';
 import UniversalContentContributors from '../../../../components/UniversalContentContributors.astro';
 import InArticleAd from '../../../../components/InArticleAd.astro';
 import Copyright from '../../../../components/Copyright.astro';
-import BionicText from '../../../../components/BionicText.astro';
-import TailwindWrapper from '../../../../components/TailwindWrapper.jsx';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/starlight/components';
 
@@ -24,10 +22,9 @@ import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/sta
 
 
 
-import YouTube from '../../../../components/YouTube.jsx';
 import LessonAudio from '../../../../components/LessonAudio.astro';
 
-A pump piston that stops short of the end of its cylinder delivers less water on every turn, and a connecting rod that is too short pushes the piston sideways until the cylinder wall wears out. Two lengths decide both faults: the crank radius and the rod length. If you draw the parts with typed numbers, a change to either length means drawing four parts again. In this lesson you model a slider crank in FreeCAD so that two values in a table drive every part. On the way you learn the FreeCAD basics: sketches, constraints, solid parts, an assembly and a drawing. #FreeCAD #SliderCrank #ReciprocatingMotion #KinematicDesign
+A pump piston that stops short of the end of its cylinder delivers less water on every turn, and a connecting rod that is too short pushes the piston sideways until the cylinder wall wears out. Two lengths decide both faults: the crank radius and the rod length. If you draw the parts with typed numbers, a change to either length means drawing every part again. In this lesson you model a slider crank in FreeCAD so that two values in a table drive every part. On the way you learn the FreeCAD basics: sketches, constraints, solid parts, an assembly and a drawing. #FreeCAD #SliderCrank #ReciprocatingMotion #KinematicDesign
 
 <LessonAudio src="/media/lesson-audio/parametric-mechanical-cad-freecad/slider-crank-mechanism-2951a8e8.mp3" minutes={4} />
 
@@ -42,8 +39,8 @@ By the end of this lesson, you will be able to:
 1. Navigate the FreeCAD interface and understand workbenches
 2. Create fully constrained 2D sketches with geometric and dimensional constraints
 3. Build parametric 3D parts controlled by spreadsheet parameters
-4. Assemble multi-part mechanisms with motion constraints
-5. Generate professional technical drawings for documentation
+4. Join eight parts with joints that leave one motion, and run it
+5. Make an assembly drawing with a section, fits and an item list
 
 ## Engineering Context: Why This Mechanism Matters
 
@@ -51,8 +48,6 @@ By the end of this lesson, you will be able to:
 
 
 A slider crank turns rotation into straight motion that goes back and forth, or the reverse. Engine pistons, compressors, hand pumps and sewing machine needles use it.
-
-<YouTube videoId="ulr2Bykphto" title="Slider Crank Mechanism Design in FreeCAD" />
 
 ### The Engineering Problem
 
@@ -116,7 +111,15 @@ Only these two values, 30 and 100, set the motion. Every other dimension (a hole
 <InArticleAd />
 
 
-Four parts, an assembly that moves when you drag the crank, and a drawing of one part, all driven by two values in a spreadsheet.
+Eight parts, an assembly that turns, and a drawing a workshop can build from, all driven by two values in a spreadsheet.
+
+| Part | Job |
+|---|---|
+| Crank, rod, slider | The moving links |
+| Base, guide | The frame: a plate with the pivot, and a channel bolted to it |
+| Three pins | The crank turns on one, the rod on the other two |
+
+Each moving part sits in its own layer, 0.5 mm clear of the next, so nothing rubs.
 
 ## Part 1: Getting Started with FreeCAD
 
@@ -127,13 +130,13 @@ Four parts, an assembly that moves when you drag the crank, and a drawing of one
 
 <Steps>
 
-1. **Download FreeCAD 1.0 or later**
+1. **Download FreeCAD 26.3**
 
-   The link is in [Software Requirements and Download](/education/parametric-mechanical-cad-freecad/#software-requirements). These steps were checked in FreeCAD 1.1, which has its own Assembly workbench. Version 0.21 has none: you add one from **Tools → Addon manager**, and its tools have other names.
+   The link is in [Software Requirements and Download](/education/parametric-mechanical-cad-freecad/#software-requirements). Every step below was followed by hand in this version.
 
-2. **Install and launch**
+2. **Install and start it**
 
-   You should see the Start Page with recent files and examples
+   The Start page opens, with your recent files and some examples
 
 </Steps>
 
@@ -188,70 +191,37 @@ The spreadsheet comes first because the sketches refer to it. A sketch cannot us
 
 <Steps>
 
-1. **Create a new document**
+1. **Make a new document and save it.** **File → New** (`Ctrl+N`), then **File → Save** (`Ctrl+S`), name `SliderCrank`.
 
-   ```
-   File → New (or Ctrl+N)
-   ```
+   Save before you open a table: while a table is in front, Save is grey.
 
-   Save it as `SliderCrank.FCStd`
+2. **Switch to the Spreadsheet workbench,** in the list on the toolbar.
 
-   ```
-   File → Save As... → SliderCrank.FCStd
-   ``` 
-
-2. **Switch to Spreadsheet workbench**
-
-3. **Create a spreadsheet**
-
-   ```
-   Spreadsheet → Create Spreadsheet
-   ```
-
-   A "Spreadsheet" object appears in the left tree
-
-   <div style={{ display: 'flex', justifyContent: 'center', width: '100%', margin: '1rem 0' }}>
-     <TailwindWrapper>
-       ![FreeCAD with Spreadsheet chosen in the workbench selector, the Spreadsheet menu in the menu bar, and a new Spreadsheet object in the model tree under the SliderCrank document](./images/crank-slider/freecad-spreadsheet-workbench.png)
-     </TailwindWrapper>
-   </div>
-
-4. **Double-click "Spreadsheet" in the tree to open it**
+3. **Spreadsheet → New Spreadsheet.** A Spreadsheet object appears in the tree, and the table opens.
 
 </Steps>
 
 ### Entering Parameters
 
-<Tabs>
-  <TabItem label="Setup">
+Type these nine cells. The two values are the ones calculated above: 30 mm from the stroke and 100 mm from the rod rule. Columns A and C are notes for the reader. FreeCAD does not use them.
 
-    Type these nine cells. The two values are the ones calculated above: 30 mm from the stroke and 100 mm from the rod rule. Columns A and C are notes for the reader, and FreeCAD does not use them.
+| | A | B | C |
+|---|---|---|---|
+| **1** | Parameter | Value | Unit |
+| **2** | CrankRadius | 30 | mm |
+| **3** | RodLength | 100 | mm |
 
-    | | A | B | C |
-    |---|---|---|---|
-    | **1** | Parameter | Value | Unit |
-    | **2** | CrankRadius | 30 | mm |
-    | **3** | RodLength | 100 | mm |
+FreeCAD knows the cell that holds 30 only as B2. The text in A2 is a label for you, and a sketch cannot use it. An **alias** gives the cell itself a name:
 
-  </TabItem>
-  <TabItem label="Creating Aliases">
+<Steps>
 
-    FreeCAD knows the cell that holds 30 only as B2. The text in cell A2 is a label for you, and a sketch cannot use it. An **alias** gives the cell itself a name. Without it, the formula you type in the crank sketch fails.
+1. Click cell **B2**. In the **Alias** box at the top right type `CrankRadius` and press **Enter**. The cell turns blue.
 
-    <Steps>
+2. Click cell **B3**. Alias `RodLength`, **Enter**.
 
-    1. Click cell **B2**
-    2. Right-click → **Properties**
-    3. In "Alias" field, type: `CrankRadius`
-    4. Click **OK**
-    5. Repeat for cell **B3** with the alias `RodLength`
+</Steps>
 
-    </Steps>
-
-  </TabItem>
-</Tabs>
-
-Press `Ctrl+S` to save, then close the spreadsheet.
+Click the tab **SliderCrank : 1** at the bottom to go back to the 3D view, then an empty place in it, so that the table is no longer selected. Now `Ctrl+S` works again.
 
 ## Part 4: Creating the Crank
 
@@ -260,7 +230,12 @@ Press `Ctrl+S` to save, then close the spreadsheet.
 
 ### Design Intent
 
-The crank is a disc with a center hole for the shaft and a pin hole for the connecting rod. One dimension sets the motion: the distance from the center to the pin hole, `Spreadsheet.CrankRadius`. The rest are chosen for fit: a shaft hole of radius 8 mm (the same as the pivot hole of the frame), a pin hole of radius 5 mm, and a disc of radius 40 mm, which leaves 5 mm of material outside the pin hole (30 + 5 = 35 mm).
+The crank is a disc 10 mm thick with two holes. One size sets the motion: the distance from the center to the pin hole, `Spreadsheet.CrankRadius`. The others are for fit:
+
+- **Center hole ⌀8.4:** the 8 mm pivot pin passes with 0.2 mm to spare all round, so the crank turns on it.
+- **Pin hole ⌀8:** the crank pin is pressed in and turns with the crank.
+- **Disc ⌀ 2 × CrankRadius + 20:** 10 mm of metal outside the pin center, at any crank radius.
+- **Counterbore ⌀14, 3 deep:** a wider, shallow hole that sinks the head of the pivot pin, because the rod passes over it.
 
 ### Step-by-Step: Crank Part
 
@@ -268,137 +243,84 @@ The crank is a disc with a center hole for the shaft and a pin hole for the conn
 
 1. **Create a Body**
 
-   A Body is the container for one solid part.
-
-   - Switch to **Part Design workbench**
-   - Click **New Body** (Create body in 0.21)
-   - Right-click the new "Body" in the tree → Rename → type `Crank`
+   A Body is the container for one solid part. Switch to the **Part Design** workbench and click **New Body**. Click it in the tree, press **F2** and type `Crank`.
 
 2. **Create a Sketch**
 
-   A sketch is a flat outline. It needs a plane to lie on.
-
-   - Select the "Crank" body in tree
-   - Click **New Sketch** (Create sketch in 0.21)
-   - When the dialog asks for a plane, select **XY_Plane**
-
-   FreeCAD changes to the **Sketcher workbench** by itself.
+   A sketch is a flat outline, and it needs a plane to lie on. Click **New Sketch**, click the **XY-plane** in the 3D view, then **OK**. The **Sketcher** opens, and you look straight down on the red X axis and the green Y axis.
 
 </Steps>
 
 ### Understanding the Sketcher
 
-What you click in a sketch is only a rough shape. Constraints make it exact. A **geometric constraint** is a rule with no number: two points are coincident (they share one position), a line is horizontal, a line is tangent to a circle. A **dimensional constraint** has a number: a radius, a distance, an angle.
+What you click in a sketch is only a rough shape. Constraints make it exact. A **geometric constraint** is a rule with no number: two points are coincident (they share one position), a line is horizontal, a line is tangent to a circle. A **dimensional constraint** has a number: a diameter, a distance, an angle.
 
-Think of a tent. Each peg removes one way in which the tent can move, and a tent with one peg missing stands well until the wind comes. In a sketch the wind is a changed value. FreeCAD counts the ways in which the sketch can still move, calls them **degrees of freedom**, and shows the count in the Solver messages panel. One circle has 3: its center can move in two directions, and its radius can change. The crank sketch has three circles, so it starts with 9.
-
-Apply the geometric constraints first. A dimension typed onto a rough shape can turn the shape inside out.
+Think of a tent. Each peg removes one way in which the tent can move, and a tent with one peg missing stands well until the wind comes. In a sketch the wind is a changed value. FreeCAD counts the ways in which the sketch can still move, calls them **degrees of freedom**, and shows the count at the top of the panel on the side. One circle has 3: its center can move in two directions, and its size can change. The crank sketch has three circles, so it starts with 9.
 
 ### Drawing the Crank Profile
 
 <Steps>
 
-1. **Draw the outer circle**
+1. **The disc.** **Circle** (press **G**, then **C**). Click the **origin**, move out, click again.
 
-   - **Circle by Center** (press **G**, then **C**)
-   - Click at the **origin**, move outward, click again, press **Escape**
+2. **The center hole.** The tool is still on. Click the **origin** again and draw a smaller circle inside.
 
-2. **Draw the shaft hole**
+3. **The pin hole.** Click on the **red axis**, to the right of the center, and draw a small circle. Right-click to end the tool.
 
-   **Circle tool** again: click at the **origin**, draw a smaller circle inside, press **Escape**
-
-3. **Draw the rod pin hole**
-
-   **Circle tool** again: click to the **right** of center, on the horizontal line through the origin, draw a small circle, press **Escape**
-
-   You now have 3 circles of rough size. Nothing fixes their radii yet, and the pin hole can slide.
+   You now have three circles of rough size.
 
 </Steps>
 
 ### Adding Geometric Constraints
 
-If you clicked exactly on the origin and on the horizontal line, FreeCAD added these constraints by itself. If not, add them now:
+You clicked on the origin and on the red axis, so FreeCAD added three rules by itself: the disc and the center hole share the origin, and the pin hole stays on the axis. The panel says 4 degrees of freedom: three sizes and one distance.
 
-<Steps>
-
-1. **Both centers on the origin:** click the **center** of the outer circle, then the **origin point**, and press **C** (coincident). Do the same for the **center** of the inner circle
-
-2. **Pin hole level with the center:** click the **Horizontal constraint** tool, the **center** of the offset circle, then the **origin**. The pin hole can now move only along the horizontal line through the center
-
-</Steps>
+If it says more, a click missed. Drag each center: the one that moves is free. Click it, then the origin, and press **C** (coincident).
 
 ### Adding Dimensions (The Parametric Part!)
 
-<Tabs>
-  <TabItem label="Three Radii">
+One tool gives every size: **Dimension** (**D**). Start with the disc, the largest: the first number you type scales the whole sketch.
 
-    These three sizes are for fit, so you type them.
+<Steps>
 
-    <Steps>
-    1. Click the **outer circle**, press **K**, then **R** (Constrain Radius), type `40` and click **OK**.
-    2. Click the **inner circle**, press **K, R**, type `8` and press **Enter**.
-    3. Click the **offset circle**, press **K, R**, type `5` and press **Enter**.
-    </Steps>
+1. **Disc.** Press **D**, click the outer circle, click a free place. In the box type `=2 * Spreadsheet.CrankRadius + 20`, **OK**. It shows 80. The `=` tells FreeCAD that a formula follows.
 
-  </TabItem>
-  <TabItem label="Parametric Distance">
+2. **Pin distance.** Click the origin, then the center of the pin hole, then a free place. Type `=Spreadsheet.CrankRadius`. It shows 30. This one size sets the motion of the whole machine.
 
-    This dimension sets the motion, so it must come from the spreadsheet and not from the keyboard.
+3. **Center hole.** Click its circle: `8.4`.
 
-    <Steps>
-    1. Click the **origin point**, then the **center of the pin hole**.
-    2. Press **L** (horizontal distance). Do not type a number.
-    3. Click the small **ƒx** button. Type *Spreadsh...* and pick `<<Spreadsheet>>`, then a dot, then *Crank...* and pick `CrankRadius`.
-    4. The editor shows the result, 30 mm. Click **OK**, then **OK** again.
-    </Steps>
+4. **Pin hole.** Click its circle: `8`.
 
-    The dimension shows 30 mm and now follows cell B2.
+</Steps>
 
-  </TabItem>
-</Tabs>
+:::caution[A circle gets a diameter]
+On a full circle this tool gives the diameter. Type a radius, and the hole comes out half size, with no warning.
+:::
 
-Count what you removed: 2 for each of the two centers on the origin, 1 for the pin hole level with the origin, 3 for the radii and 1 for the distance. That is $2 + 2 + 1 + 3 + 1 = 9$, all the degrees of freedom of the three circles.
+Count what you removed: 2 for each of the two centers on the origin, 1 for the pin hole on the axis, 3 for the diameters and 1 for the distance. That is $2 + 2 + 1 + 3 + 1 = 9$, all the degrees of freedom of the three circles.
 
 ### Finalizing the Sketch
 
-<Steps>
-
-1. **Check the solver**
-
-   Look at "Solver Messages" panel (left side):
-   - It must say **"Fully constrained"**
-   - If it says "X degrees of freedom", compare your sketch with the count above to find the missing constraint
-
-2. **Close the sketch**
-
-   Click the **Close** button in the toolbar
-
-   The sketch is now a flat outline in the 3D view
-
-</Steps>
+The panel must say **Fully constrained**, and the lines turn green. If a number of degrees is left, compare with the count above. Then click **OK**.
 
 ### Creating 3D: Pad Operation
 
-**Pad** pushes a flat sketch out at a right angle to its plane and makes a solid. The two inner circles become holes.
+**Pad** pushes a flat sketch out at a right angle to its plane and makes a solid. The two inner circles become holes. Click **Pad**, **Length** `10` mm, **OK**.
+
+### Counterbore for the pivot pin head
 
 <Steps>
 
-1. **Select the sketch** in the tree (under Crank body)
+1. Click the top face of the disc, then **New Sketch**. It opens on that face.
 
-2. Click **Pad** tool in Part Design toolbar
+2. **Circle** on the origin, **Dimension** `14`. **OK**.
 
-3. In the Pad panel (left side):
-   - Type: **Dimension**
-   - Length: `10` mm (crank thickness)
-
-4. Click **OK**
+3. **Pocket**, **Length** `3` mm, **OK**. Pocket is Pad the other way round: it cuts.
 
 </Steps>
 
-Press **V** then **F** to fit the view. You see a disc 10 mm thick with two holes.
-
 :::tip[Check it]
-The tree shows `Crank` with its sketch inside `Pad`, with no red or yellow mark, and **Tools → Measure** on the outer edge reads radius 40 mm. The common mistake: the 30 mm distance is typed. It then shows no **ƒx**, and the tests at the end leave the crank as it was.
+Select `Crank` and click **Mass Properties** (the weight). It says **48.91 ml**; 1 ml is 1000 mm³. The center of gravity is at X = −0.31 mm and not at 0: the pin hole took metal from one side. Problem 5 calculates it.
 :::
 
 ## Part 5: Creating the Connecting Rod
@@ -406,336 +328,333 @@ The tree shows `Crank` with its sketch inside `Pad`, with no red or yellow mark,
 <InArticleAd />
 
 
-### Design Intent
+### Rod: design intent
 
-The connecting rod is a flat bar with a pin hole at each end. Only the distance between the holes sets the motion: `Spreadsheet.RodLength`. The outline is two circles joined by two lines that are tangent to both, so it follows the holes when the rod length changes and needs no width dimension.
+A flat bar 8 mm thick with round ends of radius 10 mm and a ⌀8.4 hole in each, `RodLength` apart. A straight edge that touches a round end is **tangent** to it: no corner, so no place where a crack likes to start.
 
-### Creating the Rod
+### Rod: steps
+
+The **Slot** tool draws exactly this shape, with the tangents and the equal ends already in it.
 
 <Steps>
 
-1. **Create new Body**
+1. Click `Crank` in the tree and press **Space** to hide it. **New Body**, **F2**, `ConnectingRod`. **New Sketch** on the **XY-plane**.
 
-   - Part Design workbench, **New Body**, rename it `ConnectingRod`
-   - Select `Crank` and press **Space** to hide it, so it is not in the way
+2. **Slot**: click the **origin**, then a point on the **red axis** to the right, then move up a little and click for the width. 2 degrees of freedom are left: the length and the radius.
 
-2. **Create Sketch**
+3. **Dimension**, the length first: click the two end centers, `=Spreadsheet.RodLength`. Then click one round end: radius `10`.
 
-   - Select ConnectingRod body, **New Sketch** → XY_Plane
+4. **Circle**: one on each end center, smaller than the end. Press **Escape** once.
+
+5. Click both circles, then **Equal** (the **=** button). **Dimension** on one of them: `8.4`. Check: **Fully constrained**.
+
+6. **OK**. **Pad** `8` mm.
 
 </Steps>
 
-### Drawing the Rod Profile 
-
-<Tabs>
-  <TabItem label="Outer Circles">
-
-    <Steps>
-    1. **Circle tool** (press **G, C**)
-    2. Click **anywhere on the left side** of the sketch area and draw the first circle
-    3. Draw a second circle **to the right** of the first, at any distance
-    4. Press **Escape**
-    5. Select the **left circle**, press **K, R**, type `10` mm, then Enter
-    6. Select the **right circle**, press **K, R**, type `8` mm, then Enter
-    </Steps>
-
-  </TabItem>
-
-  <TabItem label="Top & Bottom Lines">
-
-    <Steps>
-    1. **Line tool** (press **G, L**)
-    2. Draw a **long horizontal line above** both circles. Start **well before** the left circle and end **well after** the right circle
-    3. Draw a **second horizontal line below** both circles in the same way
-    4. Press **Escape**
-    </Steps>
-
-  </TabItem>
-
-  <TabItem label="Tangent Constraints & Trim">
-
-    <Steps>
-    1. **Apply tangent constraints**:
-       - Click **top line**, then **left circle arc**, press **T**
-       - Repeat for top line and right circle, bottom line and left circle, bottom line and right circle *(4 tangents total)*
-
-    2. **Trim excess geometry**:
-       - Trim tool (**G, T**)
-       - Trim the **overextended ends** of the top and bottom lines (4 trims)
-       - Trim the **inner arcs** of both circles between the lines
-    3. Press **Escape**
-    </Steps>
-
-    Tangency now fixes the outline: each line must touch both circles.
-
-  </TabItem>
-
-  <TabItem label="Alignment & Length">
-
-    The two circles can still drift apart, tilt, and move as a pair. Three constraints stop that, and the second is the link to the spreadsheet:
-
-    <Steps>
-    1. **Level:** click the **left circle center**, then the **right circle center**, and press **H**
-    2. **Length:** click the same two centers, press **L** (horizontal distance), click **ƒx**, enter `Spreadsheet.RodLength`, then OK
-    3. **Position:** click the **left circle center**, then the **origin**, and press **C** (coincident)
-    </Steps>
-
-  </TabItem>
-</Tabs>
-
-<Tabs>
-  <TabItem label="Check & Pad">
-
-    The solver must report **"Fully constrained"**. If it does not, look for a missing tangent, centers that are not level, or a left circle that is not on the origin.
-
-    <Steps>
-    1. Confirm **Fully constrained**
-    2. **Close sketch**
-    3. **Pad** → Length = `8` mm
-    4. OK
-    </Steps>
-
-  </TabItem>
-
-  <TabItem label="Inner Holes">
-
-    <Steps>
-    1. Click the **top face** of the rod
-    2. **New Sketch**
-
-    3. **Left inner hole**:
-       - **G, C**
-       - Click the **origin**
-       - **K, R** → Radius = `8` mm
-       - OK
-
-    4. **Right inner hole**:
-       - Enable **external geometry** (**G, X**)
-       - Click the **right outer arc**
-       - **G, C**
-       - Click the arc center
-       - **K, R** → Radius = `6` mm
-       - OK
-    </Steps>
-
-    External geometry lets a sketch use an edge that already exists. The hole takes its center from the arc of the rod end, so it stays in the middle of that end when RodLength changes.
-
-    :::caution[Check the pin sizes]
-    The left hole (radius 8 mm) meets the pin hole of the crank (radius 5 mm). The assembly only lines up the two axes, so it still works, but one real pin cannot fit both. For a rod you intend to make, use 5 mm here.
-    :::
-
-  </TabItem>
-
-  <TabItem label="Hole Feature & Finish">
-
-    <Steps>
-    1. Close sketch
-    2. Select the hole sketch (if hidden, click the **eye icon**)
-    3. Click **Pocket**, set Type: **Through all**, then OK
-    4. Press **V, F** to fit the view, then **Ctrl + S** to save
-    </Steps>
-
-    Not the Hole tool: it gives every circle of a sketch the one diameter you type. Pocket cuts each circle at its own radius.
-
-    **Check it:** one solid, 118 mm over the ends (10 + 100 + 8), holes of 16 and 12 mm diameter 100 mm apart. A right hole off center in its end was not made coincident with the external arc.
-
-  </TabItem>
-</Tabs>
+:::tip[Check it]
+**Mass Properties:** 17.63 ml, center of gravity at X = 50.00, the middle of the rod. If it is 50.01, one hole has another size: the Equal rule is missing.
+:::
 
 ## Part 6: Creating the Slider
 
 <InArticleAd />
 
 
-### Design Intent
+### Slider: design intent
 
-The slider is a block 40 mm long, 30 mm high and 20 mm thick. It is drawn symmetric about the origin, so its pin hole is in the middle: 20 mm from each end and 15 mm above the bottom face. The frame needs these two numbers.
+A block 40 × 30 mm and 20 mm tall that runs in the guide. The wrist pin is pressed into a ⌀8 hole in its middle. A small chamfer (a cut edge) at the bottom helps it into the channel.
 
-### Quick Creation Steps
+### Slider: steps
 
 <Steps>
 
-1. Hide the `ConnectingRod` by clicking the eye
-2. **Body:** **New Body**, rename it `Slider`
+1. Hide the rod. **New Body**, `Slider`. **New Sketch** on the **XY-plane**.
 
-3. **Sketch on XY_Plane:**
+2. **Rectangle** (**G**, **R**) round the origin.
 
-   - **Sketch:** select `Slider`, **New Sketch**, **XY_Plane**
-   - **Rectangle:** press **G, R**, draw a rectangle anywhere, **Escape**
-   - **Symmetric:** click the **top right corner**, the **bottom left corner**, then the **origin**, and press **S**: the rectangle is centered on the origin
-   - **Length:** bottom left corner, bottom right corner, **L**, `40` mm
-   - **Height:** bottom left corner, top left corner, **I**, `30` mm
+3. Click one corner, the opposite corner, then the origin, and press **Symmetric** (**S**). The block is now centered: 2 degrees of freedom left.
 
-4. **Check:** Fully constrained, then **close** the sketch
+4. **Dimension**: top edge `40`, right edge `30`.
 
-5. **Pad:** Length = `20` mm
+5. **Circle** on the origin, `8`. Check: **Fully constrained**. **OK**.
 
-6. **Circle:** At origin for pin hole
+6. **Pad** `20` mm. One pad gives the block and its hole.
 
-   - Select the top face of the pad, **New Sketch**
-   - **G, C**: a circle from the **origin**, **Escape**; **K, R**, radius `10` mm (any radius inside the block will do), close the sketch
-   - **Hole tool**: depth **Through all**, diameter `12 mm`, **OK**. The circle only marks the center; 12 mm matches the right hole of the rod
-   - **Ctrl + S** to save
+7. Press **5** to look from below. Click one outer edge, hold **Ctrl** and click the other three. **Chamfer**, **Size** `0.8` mm, **OK**. Press **0** for the corner view.
 
 </Steps>
+
+:::tip[Check it]
+**Mass Properties:** 22.95 ml.
+:::
 
 ## Part 7: Creating the Frame
 
 <InArticleAd />
 
 
-### Design Intent
+### Frame: design intent
 
-The frame is the fixed link. Each of its dimensions has a reason:
+The frame is two parts: a **base** plate with a boss (a raised round pad) for the pivot, and a **guide** with two walls, bolted on. Three pins join the moving parts. Heights follow one rule: each moving layer clears the next by 0.5 mm.
 
-- Pivot hole: radius 8 mm at the origin, the same as the shaft hole of the crank.
-- Guide surface: the slider pin is 15 mm above the bottom face of the slider, so the surface must be 15 mm below the origin. At any other height the slider leaves the line through the pivot, and the stroke is no longer exactly $2r$.
-- Length: the far end of the slider reaches $l + r + 20 = 100 + 30 + 20 = 150 \text{ mm}$ from the pivot, so 160 mm leaves 10 mm to spare.
+| Layer | Height above the table (mm) |
+|---|---|
+| Base plate, boss | 0 to 8, boss to 22 |
+| Guide floor, walls | 8 to 12, walls to 22 |
+| Slider, on the floor | 12 to 32 |
+| Crank, on the boss | 22 to 32 |
+| Rod, 0.5 above both | 32.5 to 40.5 |
 
-### Creating the Frame
+The lengths follow the table too. A longer stroke needs a longer guide, and a guide that does not grow lets the slider run off its end. So the guide and the base get formulas and not numbers.
+
+### Base
 
 <Steps>
 
-1. **Body:** `Frame`
+1. Hide the slider. **New Body**, `Base`. **New Sketch** on the **XY-plane**. **Rectangle** round the origin, more of it to the right.
 
-2. **Guide bar,** sketch on XY_Plane: rectangle 175 × 20 mm, top edge 15 mm below the origin (**I** from the origin to a top corner), left end 15 mm left of it (**L**). **Pad** `15` mm.
+2. **Dimension**, the plate:
+   - top edge `=Spreadsheet.RodLength + 2 * Spreadsheet.CrankRadius + 55` (215)
+   - right edge `80`
+   - origin to the left edge `=Spreadsheet.CrankRadius + 10` (40)
+   - origin to the bottom edge `40`
 
-3. **Pivot post,** second sketch on XY_Plane: rectangle 30 × 50 mm, left side 15 mm left of the origin, top 15 mm above it, bottom 35 mm below it. **Pad** `15` mm. It overlaps the bar, so the pads join into one solid.
+   **OK**. **Pad** `8` mm.
 
-4. **Pivot hole:** sketch on the front face of the post, circle at the origin, radius `8` mm, **Pocket** Through all.
+3. **The boss.** Click the plate's top face, **New Sketch**. **Circle** on the origin, `28`. **OK**. **Pad** `14` mm.
+
+4. **The bore for the pivot pin.** Click the top of the boss, **New Sketch**, a circle on the origin, any size, **OK**. The circle only says where: the tool gives the size. **Hole**: **Diameter** `8`, **Depth type** Dimension, **Depth** `12`. Clear the tick at **Drill angle**: a flat floor for the pin to stand on. **OK**.
+
+5. **Four places for the bolts.** Click the plate's top face, **New Sketch**. Press **G**, **N**: construction lines, which guide you and do not become metal. Draw a **Rectangle** to the right of the boss, across the red axis. **Dimension**:
+   - top edge `=2 * Spreadsheet.CrankRadius + 40` (100)
+   - right edge `54`
+   - origin to the left edge `=Spreadsheet.RodLength - Spreadsheet.CrankRadius - 20` (50)
+   - origin to the bottom edge `27`
+
+   Press **G**, **N** again for normal lines. Draw a **Circle** on each corner. 4 degrees of freedom stay, the four sizes. That is right here: the Hole tool sets them. **OK**.
+
+6. **Hole**: **Diameter** `3.4`, **Depth type** Through all, **OK**. An M4 thread is cut into a 3.4 mm hole.
 
 </Steps>
 
-:::caution[Join the pivot hole to the guide]
-A circle drawn in the same sketch as a rectangle it does not touch is not a hole. FreeCAD 1.1 pads it as a separate solid disc, with no error message (0.21 refuses the Pad). The post joins the pivot to the guide.
+One rectangle places four holes with four sizes in place of eight, and all four move with the table.
+
+### Guide
+
+<Steps>
+
+1. Hide the base. **New Body**, `Guide`. **New Sketch** on the **XY-plane**. **Rectangle** to the right of the origin, across the red axis. **Dimension**, the floor:
+   - top edge `=2 * Spreadsheet.CrankRadius + 60` (120)
+   - right edge `65`
+   - origin to the left edge `=Spreadsheet.RodLength - Spreadsheet.CrankRadius - 30` (40)
+   - origin to the bottom edge `32.5`
+
+2. **The bolt holes,** in the same sketch. **G**, **N**, then a **Rectangle** inside the first one. **Dimension** from its edges to the floor's edges: `10` at the left and at the right, `5.5` at the top and at the bottom.
+
+3. **G**, **N** again. A **Circle** on each corner. Click all four, **Equal**, then one **Dimension**: `4.5`, so that an M4 screw passes through. Check: **Fully constrained**. **OK**. **Pad** `4` mm.
+
+4. **One wall.** Click the floor's top face, **New Sketch**. **Rectangle** above the red axis. Make its length and its left edge the same as the floor's, with the same two formulas. **Dimension**: thickness `6`, origin to its lower edge `15.5`. **OK**. **Pad** `10` mm.
+
+5. **The other wall.** Click this pad in the tree, then **Mirror**. **Plane**: Base XZ-plane. **OK**. The two walls are now always the same, 31 mm apart, for a 30 mm slider.
+
+</Steps>
+
+:::tip[Check it]
+**Mass Properties:** the base is 145.33 ml and the guide 45.35 ml. The guide's center of gravity is at X = 100.00, exactly the rod length. That is the middle of the stroke, so the guide is centered on the motion.
 :::
 
-**Check it:** one `Frame` body, two pads and a pocket. **Tools → Measure:** the top edge of the bar from the post to the end is 145 mm, the bottom edge 175 mm.
+:::note[The panel says "redundant constraints"]
+Two rules say the same thing. Click the **orange number** in the panel: FreeCAD selects the extra rule. Press **Delete**. Rectangle adds Horizontal and Vertical rules by itself, so the extra one is often a rule you added after it.
+:::
+
+### Pins
+
+A pin is made here as it is on a lathe: a round bar, then a head, an edge, a groove. Give each its own **New Body**, start each on the **XY-plane** with a circle on the origin, and hide it when it is done.
+
+**PivotPin.** The crank turns on it.
+
+<Steps>
+
+1. Circle `8`, **Pad** `19.2` mm.
+
+2. Click the bottom edge, **Chamfer** `0.4` mm: the pin finds its hole and does not scrape it.
+
+3. Click the top face, **New Sketch**, circle `13`, **Pad** `2.3` mm: the head that holds the crank down.
+
+</Steps>
+
+**CrankPin.** The rod turns on it, and you turn the machine by its knob.
+
+<Steps>
+
+1. Circle `8`, **Pad** `19` mm. Bottom edge, **Chamfer** `0.4` mm.
+
+2. Top face, **New Sketch**, circle `16`, **Pad** `12` mm: the knob.
+
+3. Its top edge, **Fillet** `2` mm. No sharp edge for the hand.
+
+</Steps>
+
+**WristPin.** It joins the rod to the slider. An e-clip, a small spring ring, snaps into its groove and holds the rod on.
+
+<Steps>
+
+1. Circle `8`, **Pad** `31.5` mm. **Chamfer** `0.4` mm on both ends: click one edge, then hold **Ctrl** and click the other.
+
+2. **New Sketch**. The planes are inside the pin, so open **Origin** in the tree and click **XZ-plane**. Click **View Section**: it cuts the pin open, and you see what you draw.
+
+3. A small **Rectangle** at the right edge, near the top. **Dimension**: `1` wide, `0.8` high, `3.4` from the green axis to its left edge, `29` from the red axis to its bottom edge. **OK**.
+
+4. **Groove**: the axis and the angle, 360°, are already right. **OK**. A groove is a cut that goes round.
+
+</Steps>
+
+:::tip[Check it]
+**Mass Properties:** PivotPin 1.27 ml, CrankPin 3.33 ml, WristPin 1.57 ml. Eight bodies in the tree, none with a red mark.
+:::
 
 ## Part 8: Assembly
 
 <InArticleAd />
 
 
-The four parts now lie on top of each other at the origin. An assembly joins them with constraints between parts: this hole shares an axis with that hole, this face lies on that face. Then you can drag the crank and see whether the slider moves as calculated.
+The parts lie on top of each other at the origin. An assembly puts each in its place and says how it may move. Then you turn the crank and see whether the slider moves as calculated.
 
-:::caution[Which Assembly workbench these steps use]
-These steps use the Assembly workbench built into FreeCAD 1.0 and later, run in 1.1. In 0.21 you install an add-on (A2plus or Assembly3), where a Revolute joint is axisCoincident or Axial Alignment, and a Distance joint of 0 on two faces is planeCoincident.
-:::
+### Count before you click
 
-### Assembly Strategy
+A free part can move in 6 ways: along three directions, and round three. Each joint takes some away. The panel of the joint shows how many are left, so you can check the count at every step. The machine must end with **1**: the crank angle.
 
-A pin joint must leave one motion free: rotation about the pin. So at each pin you line up two hole axes, and you do not fix one part to the other. Count the freedoms in the plane: three moving parts have 3 each, 9 in all. Three pin joints remove 2 each, and the guide removes 2 (the slider cannot leave the surface and cannot turn). That leaves $9 - 6 - 2 = 1$: the crank angle. If your assembly cannot move, a constraint removes too much.
+| Joint | Takes away | Used for |
+|---|---|---|
+| Fixed | 6 | A pin pressed in, a guide bolted on |
+| Revolute | 5 | The crank on its pivot |
+| Distance, face to face | 3 | The slider on the guide floor |
+| Distance, face to edge | 2 | The slider along the wall |
+| Ball | 3 | The rod on the wrist pin |
+| Cylindrical | 4 | The rod on the crank pin |
 
-In 3D a Revolute joint also holds its two parts flat against each other, so in a closed loop the last pin repeats what the other joints hold, and the solver can fail or tilt a part. Make the last pin of the loop a **Cylindrical** joint, which also lets the pin slide along its axis.
+The rod turns on two pins, and two Revolute joints look right. They take 10 from a rod that has 6. In a closed loop the solver then has rules that say the same thing twice, and it stops with **Over-constrained**. Ball and Cylindrical take 7: the rod's own 6, and one of the two ways the crank and the slider still have.
 
-### Creating the Assembly
+### How to pick
 
-<Tabs>
-  <TabItem label="Setup">
+- Keep the eight bodies **hidden**. The assembly makes its own copies.
+- Bring in **one part at a time**, drag it clear, then join it.
+- Click the **edge** of a hole. Small axes show where the joint will sit: they must stand in the middle of the hole. The list in the panel must say **Edge** or **Face**. If it says Vertex, you hit a point on the rim: **Cancel**, and click another part of the rim.
+- **5** looks from below, **2** from above, **0** from the corner. The panel stays open while you turn the view.
 
-    <Steps>
+### Assembly steps
 
-    1. **Switch to Assembly workbench**
+<Steps>
 
-       Use workbench dropdown
+1. **Base.** Workbench **Assembly**, **New Assembly** (**A**), **Insert Component** (**I**). Click `Base` in the list. FreeCAD asks whether to ground it: **Yes**. It is the frame, and everything is placed from it. **OK**.
 
-    2. **Create new assembly**
+2. **Guide.** Insert it. **Fixed**: the top edge of a bolt hole in the base, then, from below, the bottom edge of the same hole in the guide. **OK**. The guide sits on the plate.
 
-       Assembly → **New Assembly**
+3. **Pivot pin.** Insert it. **Fixed**: from above, the **middle** of the bore's flat floor; from below, the **middle** of the pin's flat end.
 
-    3. **Add parts**
+4. **Crank and its pin.** Insert both. Join them first, while they are free, as you would at the bench. **Fixed**: from below, the edge of the crank's small hole, then the pin's flat end. The knob stands above the crank.
 
-       **Insert Component** (**I**): pick Frame, Crank, ConnectingRod and Slider, click OK, and click in the 3D view to place each one apart
+5. **Crank on its pivot.** **Revolute**: the top rim of the boss, then the large lower rim of the crank. The panel says **1** degree of freedom.
 
-    4. **Ground the frame**
+6. **Slider and its pin.** Insert both, drag the slider clear. **Fixed**: from below, the edge of the slider's hole, then the pin's flat end.
 
-       Select **Frame** and click **Toggle Grounded** (**G**), or answer yes when FreeCAD asks to ground the first part. All motion is measured from the frame
+7. **Slider on the floor.** **Distance**: the top face of the guide floor, then the slider's bottom face. `0` mm.
 
-    </Steps>
+8. **Slider along the wall.** Drag it close to the back wall and zoom in. **Distance**: the inner **face** of the wall, then the long top **edge** at the front of the slider. `-30.5` mm: its 30 mm and a gap of 0.5. If it jumps to the wrong side, change the sign. The panel says **2**: the crank turns, the slider slides.
 
-  </TabItem>
-  <TabItem label="Three Pin Joints">
+9. **Rod on the slider.** Insert the rod and lift it clear. **Ball**: the edge of the slider's hole at the foot of the wrist pin, then the rod's lower round end. Open **Show advanced offsets** and set **Z** of the first to `0.5` mm, the gap between the layers. The panel says **5**.
 
-    Each joint takes one pick on each part: the **circular edge** of a hole. The edge gives the axis, and its face comes to rest on the other face. The back face is the one on the sketch plane.
+10. **Rod on the crank pin.** Pull the slider out until the rod's other hole is clear of the knob. **Cylindrical**: the round top edge of the knob, then the edge of the rod's hole. The panel says **1**.
 
-    <Steps>
+</Steps>
 
-    1. **Frame to crank:** **Revolute Joint** (**R**): pivot hole edge on the front face of the frame, then shaft hole edge on the back face of the crank
+Save.
 
-    2. **Crank to rod:** **Revolute Joint**: pin hole edge on the front face of the crank, then left hole edge on the back face of the rod
+### Measure it
 
-    3. **Rod to slider:** **Cylindrical Joint** (**C**): right hole edge of the rod, then the slider pin hole edge. It is the last pin of the loop
+A right count can still be a wrong machine: an axis picked 4 mm beside the hole also gives 1. So measure. Turn the crank by its knob, slowly, round its circle. If a part comes loose after a fast pull, the round arrow, **Solve Assembly**, puts it back.
 
-    </Steps>
+- Crank and rod in line, pointing at the slider: **Measure** from the pivot pin to the wrist pin, **130 mm**.
+- Pointing away: **70 mm**. The stroke is 60 mm.
+- Crank at 90°: **95.4 mm**, and the rod leans 17.5°.
 
-  </TabItem>
-  <TabItem label="Slider Motion">
+### Let it run
 
-    <Steps>
-    1. **Distance Joint** (**D**): the **bottom face** of the slider (40 × 20 mm), then the **top face of the guide bar**, Distance `0`
-    2. A second **Distance Joint** of `0`: the back face of the slider and the back face of the frame. Without it the slider can slide along its Cylindrical pin
-    </Steps>
+<Steps>
 
-    A Distance joint of 0 on two flat faces keeps them in one plane: the slider stays on the guide and cannot turn, but it can slide. Not a **Slider Joint** on these faces: it moves a part at right angles to the faces picked, off the guide.
+1. In the assembly tools click **Simulation**, then the green **plus**.
 
-  </TabItem>
-  <TabItem label="Testing">
+2. **Joint**: the crank's Revolute. **Type**: Angular. **Formula**: `initialValue + 2*pi*time`. The angle is in radians, so this is one turn in each second. **OK**.
 
-    Drag the crank in the assembly view and compare with the calculation:
-    - The crank turns a full circle
-    - The slider pin moves between 70 mm and 130 mm from the pivot, a stroke of 60 mm
-    - The rod leans most, about 17.5°, when the crank stands at 90° to the guide
+3. **Generate**, then play.
 
-    **Check it:** **Tools → Measure** on the pivot hole edge and the slider pin hole edge gives the distance between their axes: 130 mm with the crank pointing at the slider, 70 mm pointing away, 95.4 mm at 90° ($\sqrt{100^2 - 30^2}$). The FreeCAD solver gave these values for this model over a full turn, with no part touching another.
+</Steps>
 
-    A common mistake: the slider sits 30 mm below the guide line, and the stroke reads about 63 mm with a lean of about 37°. A joint turned the slider over. Delete the last joint, check the slider stands upright on the guide, and make it again (**Reverse** in the joint panel works only before the loop is closed).
-
-    If nothing moves, see Common Issues and Solutions below.
-
-  </TabItem>
-</Tabs>
+Stop with the crank and the rod in one line and pull the slider by hand: nothing moves. The push goes straight through the pivot and turns nothing. This is a **dead center**, and a slider crank has two in each turn. An engine passes them on the momentum of its flywheel. In the simulation the crank drives, so it passes them easily.
 
 ## Part 9: Technical Drawing
 
 <InArticleAd />
 
 
-### Creating Professional Documentation
+The workshop does not open your model. It reads a drawing. One sheet must give it the sizes, the limits on the sizes that matter, and a cut along the line the slider runs on, which shows the pins in their holes. TechDraw makes views that stay linked to the parts, so the drawing follows the table as the parts do.
 
-The workshop does not open your model. It reads a drawing. TechDraw makes views that stay linked to the part, so a drawing follows the spreadsheet as the parts do.
+### The page and the plan
 
 <Steps>
 
-1. **Switch to TechDraw workbench**
+1. Turn the crank **in line** with the rod, pointing at the slider. The cut then passes through all three pins. Save, **File → Close All**, and open the file again: while the assembly is being edited, FreeCAD jumps back to it from the sheet.
 
-2. **Create a page:**
+2. **Set the drawing rules once.** Workbench **TechDraw**, **Edit → Preferences → TechDraw**. In **General**: **Section line convention** ISO, **Pattern name** `Diagonal4`. In **Colors**: **Section face** white. Press **OK**.
 
-   - **New Page From Template** (Insert Page in 0.21)
-   - Choose a template, for example `ISO/A4_Portrait_ISO5457_advanced.svg`
+3. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. Read the name in the box before you accept: the next file in the list is an empty sheet with a similar name.
 
-3. **Add views:**
+4. **The plan.** Click `Assembly` in the tree, **New View**. Scale 1 : 1, press the **down** arrow, **OK**. In its properties **X** `150`, **Y** `152`. From above you see the whole motion.
 
-   - Select the Crank body in the tree, then **New View** (Insert View in 0.21)
-   - Position the view by dragging
-
-4. **Add dimensions:**
-
-   - Use Dimension tools: Horizontal, Vertical, Radius
-   - Click features to dimension them
-
-5. **Title block:**
-
-   - Click the small green squares on the template: each opens one text field
-   - Enter: Part name, material, scale, your name, date
-
-6. **Export:**
-
-   - **Export Page as PDF** (TechDraw menu)
+5. **Section A-A.** Click the plan in the tree, **Section View**. Press the picture with **both arrows up**, **Identifier** A. The cut position is already right: X 67.5, Y 0, Z 26.5. **OK**. Then **X** `150`, **Y** `250`: straight above the plan, where first angle projection puts the front view. Set **Cut Surface Display** to *Hide*: this view gives the outline and the letters.
 
 </Steps>
 
-**Check it:** the dimension between the shaft hole and the pin hole reads 30 mm. Set CrankRadius to 25 and recompute: it reads 25 with no edit to the drawing. If not, the recompute was not run. Set it back to 30.
+### Hatching: three layers
+
+Parts that touch are hatched in different directions, so a reader sees where one ends and the next begins. Lay three cuts on the same place, like tracing paper, in this order:
+
+| Layer | Parts | Letter | Hatch |
+|---|---|---|---|
+| 1 | Guide, crank | B | `Diagonal5` |
+| 2 | Base, slider, rod | C | `Diagonal4` |
+| 3 | The three pins | D | none: a pin cut along its length is not hatched |
+
+For each layer:
+
+<Steps>
+
+1. Click its parts in the assembly (hold **Ctrl**), **New View**, the **down** arrow, **OK**. Set its **Y** to `-80`: it lies below the sheet and does not print.
+
+2. With that view selected, **Section View**, **both arrows up**, the letter from the table, and the **same cut position**: `67.5`, `0`, `26.5`. **OK**.
+
+3. In its properties: **X** `150`, **Y** `250`, **Caption** empty, and **Cut Surface Display** *PatHatch* (for the pins *Color*, plain white). For the guide and the crank set **Name Geom Pattern** to `Diagonal5`. Tick **Lock Position**, so that a drag cannot pull the layers apart.
+
+</Steps>
+
+If a wall covers the slider, the layers are in the wrong order: click the hidden one, **TechDraw → Stacking → Stack Top**.
+
+### Sizes, list and frames
+
+<Steps>
+
+1. **Sizes.** **Dimension**: the overall 215 × 80, the height 53 and the plate, 8.
+
+2. **Item list.** A second spreadsheet, `ItemList`, with Item, Qty, Name, Material and Note. Select it, **Spreadsheet View**. Then **Balloon Annotation** for items 1 to 10. The e-clip and the screws are bought, so they have rows and no model.
+
+3. **Fits.** At the pivot `⌀8 H7/p6` for the pin in the base and `⌀8.4 H8` for the crank's hole. In the plan, `Slider 30 h7 in channel 31`.
+
+4. **Frames.** **Insert SVG** from the folder `Symbols/gd-and-t` for the two frames below, and datum **A** under the base.
+
+5. **Update Template Fields** for the title, your name and the date. Then **Export Page as PDF**.
+
+</Steps>
 
 ## Part 10: Testing Parametric Control
 
@@ -749,31 +668,19 @@ The test of a parametric model is to change a value and see what breaks. Before 
 <Tabs>
   <TabItem label="Test 1: Crank Radius">
 
-    :::caution[Let the crank disc grow with the pin]
-    The disc has a typed radius of 40 mm, so the pin hole stays inside it only while CrankRadius + 5 mm is less than 40 mm. Before these tests, open the crank sketch and replace the outer radius `40` with the expression `Spreadsheet.CrankRadius + 10`. The frame keeps its 160 mm length, so with the larger values the slider travels past its end unless you lengthen it.
-    :::
-
     <Steps>
 
-    1. **Open Spreadsheet**
+    1. **Open the table:** double-click **Spreadsheet** in the tree
 
-       Double-click Spreadsheet in tree
+    2. **Change CrankRadius:** click cell B2, type `40`, **Enter**
 
-    2. **Change CrankRadius**
-
-       - Click cell B2
-       - Type: `40`
-       - Press Enter
-
-    3. **Recompute**
-
-       Press **Ctrl+R** or click Recompute button
+    3. **Look at the parts.** The disc, the guide and the base have grown with the crank. If a part has not, press **Ctrl+R** (recompute)
 
     4. **Compare with the calculation:**
 
        - Stroke: $2 \times 40 = 80 \text{ mm}$. The slider pin moves between $100 - 40 = 60 \text{ mm}$ and $100 + 40 = 140 \text{ mm}$
        - $l/r = 100 / 40 = 2.5$, below the rule of 3. The rod leans up to 23.6°, so this crank needs a longer rod
-       - Drag the crank round: the disc (radius 50 mm) now passes through the slider, whose near end comes to $100 - 40 - 20 = 40 \text{ mm}$ from the pivot. FreeCAD does not stop parts that touch, so look. For this model the rule is $l > 2r + 30$, which the next test meets
+       - Turn the crank until the slider is nearest: the disc (radius 50 mm) passes through the slider, whose near end comes to $100 - 40 - 20 = 40 \text{ mm}$ from the pivot. FreeCAD does not stop parts that touch, so look. For this machine the rule is $l > 2r + 30$, which the next test meets
 
     </Steps>
 
@@ -787,9 +694,7 @@ The test of a parametric model is to change a value and see what breaks. Before 
        - Cell B3: Type `120`
        - Enter
 
-    2. **Recompute** (Ctrl+R)
-
-    3. **Compare with the calculation** (CrankRadius is still 40):
+    2. **Compare with the calculation** (CrankRadius is still 40):
 
        - The stroke is still 80 mm, because the rod length does not set it
        - $l/r = 120 / 40 = 3$. The slider pin moves between 80 mm and 160 mm, and the rod leans up to 19.5°
@@ -803,13 +708,11 @@ The test of a parametric model is to change a value and see what breaks. Before 
 
     1. Set **CrankRadius = 50**
     2. Set **RodLength = 150**
-    3. Recompute
-
     </Steps>
 
     The stroke grows to $2 \times 50 = 100 \text{ mm}$. With $l/r = 150 / 50 = 3$ the largest rod angle is 19.5°.
 
-    Then try CrankRadius 20 with RodLength 80, and 60 with 200. Each time the model must rebuild with no error.
+    The guide now runs from 70 to 230 mm and the slider from 80 to 220 mm: still inside, 10 mm to spare at each end. Then try CrankRadius 20 with RodLength 80, and 60 with 200. Each time the machine must rebuild with no error. Set the values back to 30 and 100.
 
   </TabItem>
   <TabItem label="Design Exploration">
@@ -832,7 +735,7 @@ The test of a parametric model is to change a value and see what breaks. Before 
 <InArticleAd />
 
 
-Each problem uses the model of this lesson. You can check most answers in FreeCAD: the solver message for the degrees of freedom, **Tools → Measure** for lengths, and the mass and center of mass of a solid.
+Each problem uses the model of this lesson. You can check most answers in FreeCAD: the solver message for the degrees of freedom, **Measure** for lengths, and **Mass Properties** for the volume and the center of gravity of a solid.
 
 ### Problem 1: Crank and rod for a dosing pump
 
@@ -920,7 +823,7 @@ You draw the slider outline with the rectangle tool and want to know how many co
 
    $$2 + 1 + 1 = 4, \qquad 4 - 4 = 0$$ ✅
 
-4. **Answer and check.** <span data-check="16" data-unit="" data-tol="0" data-label="Degrees of freedom of the four lines" /> <span data-check="4" data-unit="" data-tol="0" data-label="Left after the rectangle tool" /> <span data-check="0" data-unit="" data-tol="0" data-label="Left at the end" /> The solver shows "4 DoF" after the rectangle tool, and "Fully constrained" after the last dimension. A fifth dimension, for example on the top edge, is redundant: FreeCAD marks it and refuses it. ✅
+4. **Answer and check.** <span data-check="16" data-unit="" data-tol="0" data-label="Degrees of freedom of the four lines" /> <span data-check="4" data-unit="" data-tol="0" data-label="Left after the rectangle tool" /> <span data-check="0" data-unit="" data-tol="0" data-label="Left at the end" /> The Sketcher shows 4 degrees of freedom after the rectangle tool, and "Fully constrained" after the last dimension. A fifth dimension, for example on the top edge, is redundant: FreeCAD marks it and refuses it. ✅
 
 </Steps>
 
@@ -957,7 +860,7 @@ A test rig for a small air compressor uses a crank printed in PETG, driven throu
 
    $$d = 10 + 0.3 + 0.2 = 10.5 \text{ mm}$$ ✅
 
-   In the crank sketch this is a radius of 5.25 mm.
+   In the sketch, the Dimension tool asks for this diameter: type 10.5.
 
 2. **Smallest clearance,** the smallest hole on the largest pin:
 
@@ -975,23 +878,23 @@ A test rig for a small air compressor uses a crank printed in PETG, driven throu
 
 ### Problem 4: A longer stroke that still clears the slider
 
-A customer wants a 90 mm stroke from the same model. The crank disc radius is the expression `Spreadsheet.CrankRadius + 10`, the slider is 40 mm long, and the guide bar starts 15 mm behind the pivot.
+A customer wants a 90 mm stroke from the same model. The crank disc has the radius $r + 10$ mm and the slider is 40 mm long. The table drives every part, so you only choose the rod, and then tell the customer how long the base plate will be.
 
 ```text
    disc, radius r + 10          slider, 40 long
       ╭───────╮                ┌──────────┐
       │   O   │◄── must not ──►│    ■     │
       ╰───────╯     touch      └──────────┘
-   ├15┤◄──────────── bar length ──────────────────►│
+  ├────────────────── base length ──────────────────┤
 ```
 
 **Given:**
 - $S = 90$ mm, so $r = 45$ mm
 - The disc clears the slider when $l - r - 20 > r + 10$, that is $l > 2r + 30$
 - Rod rule $l \geq 3r$
-- The far end of the slider is at $l + r + 20$ from the pivot; keep 10 mm of bar beyond it
+- The base starts at the edge of the disc, $r + 10$ from the pivot. It ends 25 mm beyond the far end of the slider, which is at $l + r + 20$
 
-**Find:** the shortest rod that meets both rules, and the length of the guide bar.
+**Find:** the shortest rod that meets both rules, and the length of the base plate.
 
 <details>
 <summary>**Solution**</summary>
@@ -1008,11 +911,11 @@ A customer wants a 90 mm stroke from the same model. The crank disc radius is th
 
    The larger of the two governs: $l = 135$ mm.
 
-3. **Bar length.** Far end of the slider $135 + 45 + 20 = 200$ mm, plus 10 mm, plus the 15 mm behind the pivot:
+3. **Base length.** From the pivot to the right end $135 + 45 + 20 + 25 = 225$ mm, and to the left end $45 + 10 = 55$ mm:
 
-   $$L = 200 + 10 + 15 = 225 \text{ mm}$$ ✅
+   $$L = 225 + 55 = 280 \text{ mm}$$ ✅
 
-4. **Answer and check.** <span data-check="135" data-unit="mm" data-label="Shortest rod" /> <span data-check="225" data-unit="mm" data-label="Guide bar length" /> As an expression, the bar length is `Spreadsheet.RodLength + Spreadsheet.CrankRadius + 45`, which gives 175 mm for the lesson's 30 and 100. Drag the crank through a full turn: the disc passes 15 mm from the slider at the nearest point ($135 - 45 - 20 - 55$). ✅
+4. **Answer and check.** <span data-check="135" data-unit="mm" data-label="Shortest rod" /> <span data-check="280" data-unit="mm" data-label="Length of the base plate" /> Your base sketch holds the same sum, $l + 2r + 55$, which gives 215 mm for 30 and 100. Type 45 and 135 into the table and measure the plate: 280 mm. Turn the crank: the disc passes 15 mm from the slider at the nearest point ($135 - 45 - 20 - 55$). ✅
 
 </Steps>
 
@@ -1020,20 +923,21 @@ A customer wants a 90 mm stroke from the same model. The crank disc radius is th
 
 ### Problem 5: Mass and balance of a steel crank
 
-The crank of this lesson is made in steel for a small engine trainer. The pin hole takes material away on one side, so the center of mass is not on the shaft axis, and the crank shakes the frame a little at speed.
+The crank you modeled is made in steel for a small engine trainer. The pin hole takes metal away on one side, so the center of mass is not on the shaft axis, and the crank shakes the frame a little at speed.
 
 ```text
           ╭──────────────────────╮
          ╱                        ╲
-        │     (S)          (P)     │   S  shaft hole, radius 8, at O
-        │      O◄──── 30 ───►      │   P  pin hole, radius 5
+        │     (S)          (P)     │   S  center hole ⌀8.4, counterbore ⌀14
+        │      O◄──── 30 ───►      │   P  pin hole ⌀8
          ╲                        ╱
           ╰──────────────────────╯
-            disc radius 40, 10 thick
+            disc ⌀80, 10 thick
 ```
 
 **Given:**
-- Disc radius 40 mm, thickness 10 mm; shaft hole radius 8 mm at the center; pin hole radius 5 mm at 30 mm
+- Disc radius 40 mm, thickness 10 mm; pin hole radius 4 mm, 30 mm from the center
+- Center hole radius 4.2 mm, with a counterbore of radius 7 mm, 3 mm deep
 - Steel, density 7.85 g/cm³ (0.00785 g/mm³)
 
 **Find:** the volume, the mass, and the distance of the center of mass from the shaft axis.
@@ -1043,19 +947,23 @@ The crank of this lesson is made in steel for a small engine trainer. The pin ho
 
 <Steps>
 
-1. **Volume.** The disc less the two holes:
+1. **Disc less the two holes:**
 
-   $$V = \pi (40^2 - 8^2 - 5^2) \times 10 = \pi \times 1511 \times 10 = 47\,469 \text{ mm}^3$$ ✅
+   $$\pi (40^2 - 4.2^2 - 4^2) \times 10 = 49\,209 \text{ mm}^3$$ ✅
 
-2. **Mass.**
+2. **Less the ring that the counterbore takes:**
 
-   $$m = 47\,469 \times 0.00785 = 372.6 \text{ g}$$ ✅
+   $$V = 49\,209 - \pi (7^2 - 4.2^2) \times 3 = 49\,209 - 296 = 48\,913 \text{ mm}^3$$ ✅
 
-3. **Center of mass.** The full disc and the shaft hole are centered on O. Only the pin hole is off center, and removing it moves the center of mass the other way:
+3. **Mass.**
 
-   $$x_c = -\frac{\pi \times 5^2 \times 10 \times 30}{47\,469} = -\frac{23\,562}{47\,469} = -0.496 \text{ mm}$$ ✅
+   $$m = 48\,913 \times 0.00785 = 384.0 \text{ g}$$ ✅
 
-4. **Answer and check.** <span data-check="47469" data-unit="mm³" data-label="Volume" /> <span data-check="372.6" data-unit="g" data-label="Mass" /> <span data-check="0.496" data-unit="mm" data-label="Distance of the center of mass from the axis" /> The center of mass is 0.496 mm from the axis, on the side away from the pin. In FreeCAD, select the solid and read its volume and center of mass in the Python console (`Crank.Shape.Volume`, `Crank.Shape.CenterOfMass`). The rod and the pin add mass on the pin side, so a real crank is balanced with a counterweight on the far side. ✅
+4. **Center of mass.** The disc, the center hole and the counterbore are centered on O. Only the pin hole is off center, and removing it moves the center of mass the other way:
+
+   $$x_c = -\frac{\pi \times 4^2 \times 10 \times 30}{48\,913} = -\frac{15\,080}{48\,913} = -0.308 \text{ mm}$$ ✅
+
+5. **Answer and check.** <span data-check="48913" data-unit="mm³" data-label="Volume" /> <span data-check="384.0" data-unit="g" data-label="Mass" /> <span data-check="0.308" data-unit="mm" data-label="Distance of the center of mass from the axis" /> The center of mass is 0.308 mm from the axis, on the side away from the pin. Click your `Crank`, then **Mass Properties**: 48.91 ml, center of gravity X = −0.31 mm. The rod and the pin add mass on the pin side, so a real crank is balanced with a counterweight on the far side. ✅
 
 </Steps>
 
@@ -1066,9 +974,9 @@ The crank of this lesson is made in steel for a small engine trainer. The pin ho
 <InArticleAd />
 
 
-1. Put the crank thickness and the slider size in the spreadsheet.
-2. Model the pin that joins the rod to the slider as a separate part.
-3. Make the frame length an expression of CrankRadius and RodLength, so that the guide is always long enough.
+1. Put the crank thickness and the slider width in the spreadsheet, and make the channel follow the slider.
+2. Model the e-clip for the groove of the wrist pin: 0.7 mm thick, for a ⌀6.8 groove.
+3. Give the crank a counterweight, so that its center of gravity comes back to X = 0. **Mass Properties** tells you when you are there.
 
 ## Common Issues and Solutions
 
@@ -1077,11 +985,15 @@ The crank of this lesson is made in steel for a small engine trainer. The pin ho
 
 | Problem | What to check |
 |---------|---------------|
-| Sketch is not fully constrained | The solver message gives the number of degrees of freedom left. Look for a center that is not coincident or a line that is not horizontal |
+| Sketch is not fully constrained | The solver message gives the number of degrees of freedom left. Drag each line and center: the one that moves needs a rule |
 | Pad fails | The outline must be closed: every line must end on the next one |
 | Formula error in a dimension | The spelling of `Spreadsheet.CrankRadius` (capital letters count), and that the alias exists |
-| A part does not follow the spreadsheet | The dimension must show the ƒx sign. A typed number does not update |
-| The assembly does not move | Only the frame is grounded; two Revolute pins, a Cylindrical last pin, the slider on Distance joints of 0, no Fixed joint |
+| **Redundant constraints** | Click the orange number in the panel, then press Delete: the extra rule is already selected |
+| A hole is half size | On a circle the Dimension tool gives the diameter |
+| A part does not follow the spreadsheet | Double-click the size: it must hold a formula. A typed number does not update |
+| The assembly does not move | Only the base is grounded. Fixed joints only where a pin is pressed in or the guide is bolted. The panel must say 1 degree of freedom |
+| **Over-constrained** | Two joints hold the same motion. The slider's second Distance takes an edge, not a face; the rod takes a Ball and a Cylindrical, not two Revolutes |
+| A part flew away | Drag slowly round the circle. **Solve Assembly**, the round arrow, puts it back |
 
 ## Related Resources
 
