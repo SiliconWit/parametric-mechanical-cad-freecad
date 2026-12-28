@@ -478,13 +478,13 @@ A pin is made here as it is on a lathe: a round bar, then a head, an edge, a gro
 
 1. Circle `8`, **Pad** `19.2` mm.
 
-2. Click the bottom edge, **Chamfer** `0.4` mm: the pin finds its hole and does not scrape it.
+2. Click the bottom edge, **Chamfer** `0.4` mm: the pin finds its hole and does not scrape it. If both ends change, you clicked the round side: **Cancel**, and click the rim itself.
 
 3. Click the top face, **New Sketch**, circle `13`, **Pad** `2.3` mm: the head that holds the crank down.
 
 </Steps>
 
-**CrankPin.** The rod turns on it, and you turn the machine by its knob.
+**CrankPin.** The rod turns on it, and on the real machine you turn the crank by its knob.
 
 <Steps>
 
@@ -547,11 +547,11 @@ The rod turns on two pins, and two Revolute joints look right. They take 10 from
 
 <Steps>
 
-1. **Base.** Workbench **Assembly**, **New Assembly** (**A**), **Insert Component** (**I**). Click `Base` in the list. FreeCAD asks whether to ground it: **Yes**. It is the frame, and everything is placed from it. **OK**.
+1. **Base.** Workbench **Assembly**, **New Assembly** (**A**), **Insert Component** (**I**). Type `Base` in the search box and click it. FreeCAD asks whether to ground it: **Yes**. It is the frame, and everything is placed from it. **OK**.
 
-2. **Guide.** Insert it. **Fixed**: the top edge of a bolt hole in the base, then, from below, the bottom edge of the same hole in the guide. **OK**. The guide sits on the plate.
+2. **Guide.** Insert it. Every new part lands on top of the others. Before **OK**, pull it clear by its **green** arrow. **Fixed**: the top edge of a bolt hole in the base, then, from below, the bottom edge of the same hole in the guide. **OK**. The guide sits on the plate.
 
-3. **Pivot pin.** Insert it. **Fixed**: from above, the **middle** of the bore's flat floor; from below, the **middle** of the pin's flat end.
+3. **Pivot pin.** Insert it. It hides inside the boss: pull it out by the green arrow, then **OK**. **Fixed**: from above, the **middle** of the bore's flat floor; from below, the **middle** of the pin's flat end.
 
 4. **Crank and its pin.** Insert both. Join them first, while they are free, as you would at the bench. **Fixed**: from below, the edge of the crank's small hole, then the pin's flat end. The knob stands above the crank.
 
@@ -563,9 +563,9 @@ The rod turns on two pins, and two Revolute joints look right. They take 10 from
 
 8. **Slider along the wall.** Drag it close to the back wall and zoom in. **Distance**: the inner **face** of the wall, then the long top **edge** at the front of the slider. `-30.5` mm: its 30 mm and a gap of 0.5. If it jumps to the wrong side, change the sign. The panel says **2**: the crank turns, the slider slides.
 
-9. **Rod on the slider.** Insert the rod and lift it clear. **Ball**: the edge of the slider's hole at the foot of the wrist pin, then the rod's lower round end. Open **Show advanced offsets** and set **Z** of the first to `0.5` mm, the gap between the layers. The panel says **5**.
+9. **Rod on the slider.** Insert the rod and lift it clear. **Ball**: the **edge** of the slider's hole at the foot of the wrist pin, then the rod's lower round end. Not the slider's top face: its middle is not the middle of the hole. Click a wrong pick again to take it off. Open **Show advanced offsets** and set **Z** of the first to `0.5` mm, the gap between the layers. The panel says **5**.
 
-10. **Rod on the crank pin.** Pull the slider out until the rod's other hole is clear of the knob. **Cylindrical**: the round top edge of the knob, then the edge of the rod's hole. The panel says **1**.
+10. **Rod on the crank pin.** **Cylindrical**: the round top edge of the knob, then the edge of the rod's free hole. The panel says **1**. If the hole hides under the knob, pull the slider along until you can see it.
 
 </Steps>
 
@@ -573,11 +573,9 @@ Save.
 
 ### Measure it
 
-A right count can still be a wrong machine: an axis picked 4 mm beside the hole also gives 1. So measure. Turn the crank by its knob, slowly, round its circle. If a part comes loose after a fast pull, the round arrow, **Solve Assembly**, puts it back.
+A right count can still be a wrong machine: an axis picked 4 mm beside the hole also gives 1. So measure. The crank and the rod now stand in one line, so the distance must be 30 + 100. If yours do not, pull the slider outward until it stops.
 
-- Crank and rod in line, pointing at the slider: **Measure** from the pivot pin to the wrist pin, **130 mm**.
-- Pointing away: **70 mm**. The stroke is 60 mm.
-- Crank at 90°: **95.4 mm**, and the rod leans 17.5°.
+**Measure**: the edge of the crank's center hole, then, with **Ctrl**, the round top edge of the wrist pin. Read **Δx**: **130 mm**. The first number is a little more, 130.5, because the two edges lie at different heights. Press **Save**, then **Close**: the line stays in the view, as a ruler.
 
 ### Let it run
 
@@ -589,9 +587,16 @@ A right count can still be a wrong machine: an axis picked 4 mm beside the hole 
 
 3. **Generate**, then play.
 
+4. Stop, and drag the **frame** slider. Compare the wrist pin with your ruler.
+
 </Steps>
 
-Stop with the crank and the rod in one line and pull the slider by hand: nothing moves. The push goes straight through the pivot and turns nothing. This is a **dead center**, and a slider crank has two in each turn. An engine passes them on the momentum of its flywheel. In the simulation the crank drives, so it passes them easily.
+- **Frame 51**, half a turn: the pin stands **70 mm** from the pivot. It came 60 mm, twice the crank. That is the stroke.
+- **Frame 26**, a quarter turn: **95.4 mm**, not 100. The rod leans 17.5°, and a leaning rod reaches less far.
+
+Go back to frame 1, **OK**. Delete **Measurements** in the tree: the ruler has done its work, and its Δx does not follow later changes.
+
+Now move the machine by hand: pull the **slider**, not the knob. The crank follows. Push the slider to the end of its travel and back, a few times. Sometimes the crank returns on the side it came from, sometimes on the other. At the end of the travel the crank and the rod lie in one line, and the slider cannot decide which way the crank goes. This is a **dead center**, and a slider crank has two in each turn. On a real machine it is worse: there the push goes straight through the pivot and turns nothing. An engine passes its dead centers on the momentum of its flywheel. In the simulation the crank drives, so it passes them easily.
 
 ## Part 9: Technical Drawing
 
@@ -604,7 +609,7 @@ The workshop does not open your model. It reads a drawing. One sheet must give i
 
 <Steps>
 
-1. Turn the crank **in line** with the rod, pointing at the slider. The cut then passes through all three pins. Save, **File → Close All**, and open the file again: while the assembly is being edited, FreeCAD jumps back to it from the sheet.
+1. Crank and rod must stand **in line**, with the slider far out. Press **Ctrl+Z** until they do, or pull the slider outward until it stops. The cut then passes through all three pins. Save, **File → Close All**, and open the file again: while the assembly is being edited, FreeCAD jumps back to it from the sheet.
 
 2. **Set the drawing rules once.** Workbench **TechDraw**, **Edit → Preferences → TechDraw**. In **General**: **Section line convention** ISO, **Pattern name** `Diagonal4`. In **Colors**: **Section face** white. Press **OK**.
 
@@ -680,7 +685,7 @@ The test of a parametric model is to change a value and see what breaks. Before 
 
        - Stroke: $2 \times 40 = 80 \text{ mm}$. The slider pin moves between $100 - 40 = 60 \text{ mm}$ and $100 + 40 = 140 \text{ mm}$
        - $l/r = 100 / 40 = 2.5$, below the rule of 3. The rod leans up to 23.6°, so this crank needs a longer rod
-       - Turn the crank until the slider is nearest: the disc (radius 50 mm) passes through the slider, whose near end comes to $100 - 40 - 20 = 40 \text{ mm}$ from the pivot. FreeCAD does not stop parts that touch, so look. For this machine the rule is $l > 2r + 30$, which the next test meets
+       - Pull the slider inward until it stops: the disc (radius 50 mm) passes through the slider, whose near end comes to $100 - 40 - 20 = 40 \text{ mm}$ from the pivot. FreeCAD does not stop parts that touch, so look. For this machine the rule is $l > 2r + 30$, which the next test meets
 
     </Steps>
 
@@ -993,7 +998,7 @@ The crank you modeled is made in steel for a small engine trainer. The pin hole 
 | A part does not follow the spreadsheet | Double-click the size: it must hold a formula. A typed number does not update |
 | The assembly does not move | Only the base is grounded. Fixed joints only where a pin is pressed in or the guide is bolted. The panel must say 1 degree of freedom |
 | **Over-constrained** | Two joints hold the same motion. The slider's second Distance takes an edge, not a face; the rod takes a Ball and a Cylindrical, not two Revolutes |
-| A part flew away | Drag slowly round the circle. **Solve Assembly**, the round arrow, puts it back |
+| A part flew away | **Ctrl+Z** puts it back. Move the machine by the slider or with **Simulation**, not by the knob |
 
 ## Related Resources
 
