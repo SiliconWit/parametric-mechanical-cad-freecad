@@ -649,15 +649,48 @@ If a wall covers the slider, the layers are in the wrong order: click the hidden
 
 <Steps>
 
-1. **Sizes.** **Dimension**: the overall 215 × 80, the height 53 and the plate, 8.
+1. **215 and 80.** Click the lower edge of the plan, **Dimension**, then a free place below it. **Esc** ends the tool. Do the same with the left edge.
 
-2. **Item list.** A second spreadsheet, `ItemList`, with Item, Qty, Name, Material and Note. Select it, **Spreadsheet View**. Then **Balloon Annotation** for items 1 to 10. The e-clip and the screws are bought, so they have rows and no model.
+2. **8 and 53.** The knob and the base lie in different layers, and a size can only join two edges of the same view. Click the three hatched sections in the tree (hold **Ctrl**) and press **Space**: they hide. On the outline that is left, measure the plate, `8`. Then click the bottom edge, **Ctrl** and the top of the knob: `53`. Select the three sections again and press **Space** to bring them back.
 
-3. **Fits.** At the pivot `⌀8 H7/p6` for the pin in the base and `⌀8.4 H8` for the crank's hole. In the plan, `Slider 30 h7 in channel 31`.
+3. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows below, click cell A1 and press **Ctrl+V**. Make the columns only as wide as the words, because the page copies the widths. The e-clip and the screws are bought, so they have rows and no model.
 
-4. **Frames.** **Insert SVG** from the folder `Symbols/gd-and-t` for the two frames below, and datum **A** under the base.
+   ```text
+   Item	Qty	Name	Material	Note
+   1	1	Base	EN AW-6082 T6	bore 8 H7, 4x M4
+   2	1	Guide	EN AW-6082 T6	channel 31
+   3	1	Crank	EN AW-6082 T6	8.4 H8 and 8 H7
+   4	1	Connecting rod	EN AW-6082 T6	2x 8.4 H8
+   5	1	Slider	Bronze CuSn8	width 30 h7, 8 H7
+   6	1	Pivot pin, head 13	Steel 1.4305	8 p6, ground
+   7	1	Crank pin with knob	Steel 1.4305	8 p6, ground
+   8	1	Wrist pin, clip groove	Steel 1.4305	8 p6, ground
+   9	1	E-clip, groove 6.8	Spring steel	bought, not drawn
+   10	4	Screw ISO 4762 M4 x 10	Steel 8.8	bought, not drawn
+   ```
 
-5. **Update Template Fields** for the title, your name and the date. Then **Export Page as PDF**.
+4. **On the page:** back in TechDraw with the page open, click `ItemList` in the tree, **Spreadsheet View**. Type the range `A1` to `E11` (it offers only `B2`), **OK**. Then **X** `336`, **Y** `156`.
+
+5. **Balloons.** Click `View` in the tree, **Balloon Annotation**, then the part. The number counts up by itself, so take the parts in the order of the list. Drag the circle clear of the drawing, a little to the left of its part: the line then drops straight. Items 8 and 9 show best in the cut. For them click `Section003` first, the top layer, because a balloon on a lower layer hides behind it.
+
+6. **Fits.** A fit is a balloon without a circle. Put one on the pivot pin in the cut, double-click it, and set the text `⌀8 H7/p6`, the size `3.5` and the bubble shape **None**. The same way: `⌀8.4 H8` on the crank's hole and, in the plan, `Slider 30 h7 in channel 31`.
+
+7. **Frames.** Save these three files: <a href="/media/cad/slider-crank/symbols/perpendicularity-frame.svg" download>square to A</a>, <a href="/media/cad/slider-crank/symbols/parallelism-frame.svg" download>level with A</a> and <a href="/media/cad/slider-crank/symbols/datum-a.svg" download>datum A</a>. **TechDraw → TechDraw Views → Insert SVG** puts one in the middle of the sheet, and you drag it into place. *Square to A* goes right under `⌀8 H7/p6`: a frame under the size of a hole speaks about the axis of that hole. *Datum A* touches the base from below. *Level with A* goes under a note `guide floor` that points to the floor of the guide.
+
+8. **Notes.** **Rich Text Annotation**, a click at the bottom left of the sheet, and paste:
+
+   ```text
+   FITS, ISO 286-2 (mm). First angle projection.
+   Pins in base, crank, slider: ⌀8 H7 8.000 / 8.015,
+   pin ⌀8 p6 8.015 / 8.024: pressed in.
+   Crank and rod on the pins: ⌀8.4 H8 8.400 / 8.422: they turn.
+   Slider 30 h7 29.979 / 30.000 in channel 31 ± 0.3: it slides.
+   Datum A: the underside of the base. Break sharp edges 0.2.
+   ```
+
+9. **Title block.** **TechDraw → Page → Update Template Fields**: your name, the date and the title. Then double-click every sample name that is left, such as the material and the person who approved it.
+
+10. **TechDraw → Page → Export Page as PDF.** Open the PDF before you send it, because the screen and the print can differ.
 
 </Steps>
 
