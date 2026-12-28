@@ -1,328 +1,64 @@
 ---
 title: "Parametric Mechanical CAD with FreeCAD"
-description: "Learn engineering design methodology and parametric CAD through mechanism analysis, dimensioning from first principles, and professional documentation using FreeCAD"
+description: "Design eight working machines in FreeCAD, starting with a hinge. Every size has a reason, every part follows one table, and each lesson ends with a drawing a workshop can use."
 pubDate: 2025-12-17
 tags: ["freecad", "cad", "parametric-design", "engineering-design", "mechanical-engineering", "kinematics"]
-excerpt: "Master engineering design methodology using FreeCAD by deriving dimensions from kinematic analysis, manufacturing constraints, and engineering calculations, not arbitrary values or aesthetics."
+excerpt: "Design eight working machines in FreeCAD. Every size has a reason, and every part follows one table."
 heroImage: "https://cdn.siliconwit.com/education/parametric-mechanical-CAD-with-FreeCAD/parametric-mechanical-cad-freecad-course.png"
 ---
 
 import Copyright from '../../../../components/Copyright.astro';
 import TawkWidget from '../../../../components/TawkWidget.astro';
-import { Card, CardGrid, Badge, Steps } from '@astrojs/starlight/components';
+import { Steps } from '@astrojs/starlight/components';
 
-**Parametric Mechanical CAD with FreeCAD** teaches engineering design methodology by building **complete, functional mechanical mechanisms** with dimensions derived from kinematic analysis, manufacturing constraints, and engineering requirements, not arbitrary values or aesthetic preference.
+Software can draw a hinge in seconds. It cannot tell you how tight the pin should be, or whether the holes are too close to the edge. The person who signs the drawing must know. This course trains that person.
 
-Rather than learning FreeCAD tools in isolation, each lesson is built around **one fundamental mechanical mechanism** taken from real-world engineering practice. You learn **why** each dimension exists (kinematics, strength, manufacturability), **how** to implement it in CAD (sketching, constraints, assemblies), and **what** engineering decisions justify it (calculations, standards, analysis). No prior CAD experience required, but expect to think like an engineer from day one.
-
-## Lesson Structure & Approach
-
-Each lesson follows a mechanism-first pedagogical approach:
+## How to work through a lesson
 
 <Steps>
-1. **🔧 Engineering Context**
-   Begin with the real-world mechanism and understand why it matters in engineering practice.
+1. **Read the need first.** Know what the machine must do before you open FreeCAD.
 
-2. **📚 Mechanical Theory**
-   Learn the fundamental principles of how the mechanism works: kinematics, motion relationships, and key parameters.
+2. **Guess, then calculate.** Write down a size you would choose. Compare it with the one the lesson works out. The gap is what you learn.
 
-3. **🎯 CAD Implementation**
-   Apply FreeCAD tools step-by-step to model the mechanism parametrically from scratch.
+3. **Build it yourself, with the page beside you.** Do each step, then look for its **Check**. Go on only when yours matches.
 
-4. **🛠️ Assembly & Documentation**
-   Create proper assemblies with motion constraints and generate technical drawings suitable for manufacturing.
+4. **Change one number.** Make the part longer in the table. A good model follows. If it breaks, find the size you typed by hand.
+
+5. **Explain one size to someone.** If you can only say "the lesson said so", read that part again.
 </Steps>
 
-## Learning Path
+Start with [the hinge](/learn/parametric-mechanical-cad-freecad/your-first-part-hinge/). It uses every main tool once: table, sketch, solid, assembly, section and drawing. After it, take the machines in order, or go to the one you need.
 
-<Steps>
-1. **Master FreeCAD Fundamentals**
-   Learn sketching, constraints, and Part Design workflow through practical mechanism design.
+## When you are stuck
 
-2. **Build Parametric Thinking**
-   Develop the habit of thinking in terms of design intent, constraints, and parametric control.
+- **A sketch stays white.** It can still move. Pull a point with the mouse: what moves has no size yet.
+- **A part breaks when a number changes.** Look at the first feature marked in red. Fix that one, and the rest often follow.
+- **An assembly will not turn.** Count the joints. One joint too many locks a machine.
+- **A button is not where the lesson says.** Check your version. Names and places change between versions.
 
-3. **Create Reusable Designs**
-   Build a library of mechanisms that change correctly when parameters are modified.
+## The version we used
 
-4. **Apply Engineering Practice**
-   Use assemblies, technical drawings, and documentation as done in professional engineering.
-</Steps>
+The hinge lesson uses **FreeCAD 26.3**. Lessons that still say 1.1 have been checked in that version; the ideas are the same, and some button names differ. Each lesson says its version at the top.
 
-## Course Structure
+Download it from [freecad.org](https://www.freecad.org/downloads.php). If this version is no longer there, use [our kept copy](https://drive.google.com/drive/folders/1icWUWti9JaqonnNeIJRDKqSI1il188ux?usp=sharing).
 
-### Every Lesson Includes
+<details>
+<summary>File names and SHA-256 sums, to check your download</summary>
 
-<CardGrid>
-  <Card title="Engineering Purpose" icon="rocket">
-    Why this mechanism matters and where it's used in real machines
-  </Card>
+| System | File | SHA-256 |
+|---|---|---|
+| Linux | `FreeCAD_26.3-Linux-x86_64.AppImage` | `e2028091b1e4168ce75f62f49e9a6694932f7865911a712efed1368ee96c39b2` |
+| Windows | `FreeCAD_26.3-Windows-x86_64-installer.exe` | `c5d515f2c1266c986f0f4cb319ae6e6ace7ce83c4fd9d1fd5db3d5d41daecd0b` |
+| Mac, Apple chip | `FreeCAD_26.3-macOS11-arm64.dmg` | `3b296b443528135074378be6fea5ed7c69d507e9bb6f3605eeeae6163b550ce8` |
+| Mac, Intel chip | `FreeCAD_26.3-macOS10-x86_64.dmg` | `77a6b4b424a71227ed71fc09c05acb9f7becdd08df55fee8d2792cadb667d00b` |
 
-  <Card title="Mechanical Theory" icon="document">
-    The kinematics and fundamental principles behind the mechanism
-  </Card>
+</details>
 
-  <Card title="CAD Fundamentals" icon="pencil">
-    FreeCAD skills introduced as needed to model the mechanism
-  </Card>
+## Go deeper
 
-  <Card title="Parametric Model" icon="setting">
-    A fully parametric FreeCAD design controlled by a parameter table
-  </Card>
-
-  <Card title="Proper Assembly" icon="puzzle">
-    Multi-part assembly with constraints that allow motion testing
-  </Card>
-
-  <Card title="Technical Drawings" icon="document">
-    Engineering drawings suitable for documentation or manufacturing
-  </Card>
-</CardGrid>
-
-## Lessons
-
-<Steps>
-1. **[Slider Crank Mechanism](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/)**
-   The most common motion-conversion mechanism, used in engines, compressors, and pumps. Learn FreeCAD interface, sketching, constraints, part design, parameter tables, basic assemblies, and technical drawings.
-
-2. **[Four-Bar Linkage Mechanism](/education/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism/)**
-   Fundamental to hinges, folding systems, and mechanical linkages. Master construction geometry, master-sketch driven design, spreadsheet parameter control, and pin-jointed assemblies.
-
-3. **[Scissor Lift Mechanism](/education/parametric-mechanical-cad-freecad/scissor-lift-mechanism/)**
-   Used in lifts, adjustable platforms, and deployable structures. Build repeating parametric geometry, manage symmetry, control stage count via parameters, and understand motion amplification.
-
-4. **[Toggle Clamp Mechanism](/education/parametric-mechanical-cad-freecad/toggle-clamp-mechanism/)**
-   Widely used in manufacturing fixtures for locking and force amplification. Design with angle-based constraints, clearance-aware geometry, motion limits, and over-center locking behavior.
-
-5. **[Pantograph Mechanism](/education/parametric-mechanical-cad-freecad/pantograph-mechanism/)**
-   Scales motion in copying and tracing mechanisms. Implement ratio-driven parameter relationships, similar triangle geometry, and expression-linked dimensions across assemblies.
-
-6. **[Cam and Follower Mechanism](/education/parametric-mechanical-cad-freecad/cam-and-follower-mechanism/)**
-   Fundamental to timed motion in engines and automated machinery. Master curve-based sketching, datum axes, parametric cam profile control, and motion-defining geometry documentation.
-
-7. **[Geneva Mechanism](/education/parametric-mechanical-cad-freecad/geneva-mechanism/)**
-   Provides precise intermittent motion and indexing. Design with polar geometry, pattern-based features, angular constraints, and locking geometry for intermittent motion control.
-
-8. **[Scotch Yoke Mechanism](/education/parametric-mechanical-cad-freecad/scotch-yoke-mechanism/)**
-   Offers compact rotation-to-linear conversion with pure sinusoidal characteristics. Create slot-driven motion geometry, clearance considerations, and stroke-based parameterization.
-
-9. **[Python Scripting for Advanced CAD](/education/parametric-mechanical-cad-freecad/python-scripting-advanced-cad/)**
-   Introduction to Python scripting in FreeCAD. Learn the API basics, generate a mathematically-perfect involute gear, and discover debugging techniques. This lesson bridges to our dedicated [Code-Based Mechanical Design](/education/code-based-mechanical-design/) course for lattice structures, optimization, data-driven design, and more.
-</Steps>
-
-## Pedagogical Philosophy
-
-<Card title="🎯 Core Principles" icon="star">
-- **Mechanism-first, tool-second**: Learn CAD by doing real design
-- **Complete designs, not partial exercises**: Every lesson produces a functional mechanism
-- **Parametric thinking from the start**: Build models that change correctly
-- **Engineering intent over visual appearance**: Focus on function and correctness
-- **Reusable designs over one-off models**: Create a library of mechanisms you can use
-</Card>
-
-Each lesson can be taken independently, yet together they form a coherent progression from simpler geometry and motion to more complex kinematic behavior.
-
-By the end of the course, learners will not just know how to use FreeCAD. They will have designed a **library of reusable mechanical elements** and developed the habit of thinking in terms of **design intent, constraints, and parametric control**.
-
-This mirrors real engineering practice, where CAD is not about drawing shapes, but about building **systems that change correctly**.
-
-### CAD Is Engineering Design Documentation, Not 3D Art
-
-<Card title="⚠️ Critical Distinction" icon="warning">
-
-**Computer-Aided Design is not computer-aided drawing.** Creating a 3D object on a computer is trivial. Engineering design demands that **every dimension, feature, and material choice has a defensible engineering rationale.**
-
-A crank radius is not "50mm because it looks good." It is 50mm because:
-- **Kinematic analysis** showed this stroke length meets force-displacement requirements
-- **Stress calculations** confirmed the shaft can handle the torque at this radius
-- **Manufacturing constraints** allow standard bearings at this size
-- **Cost analysis** showed optimal material usage at this dimension
-- **Assembly clearances** were verified against adjacent components
-
-**Similarly:** Replicating someone else's CAD model on your computer is valuable CAD software practice, but it is not engineering design until you understand *why* each dimension exists. Creating visually sophisticated 3D models demonstrates software proficiency, not engineering competence. Engineering CAD requires you to derive dimensions from requirements, not copy them from examples or choose them for appearance.
-
-</Card>
-
-:::note[What Separates Engineering CAD from 3D Modeling]
-**3D Modeling (Blender, Maya):**
-- Dimensions chosen for visual aesthetics
-- "Does it look right?" is the validation criterion
-- Focus on appearance, rendering, animation
-
-**Engineering CAD (FreeCAD, SolidWorks):**
-- Dimensions derived from calculations, standards, or constraints
-- "Does it function correctly and can it be manufactured?" is the validation criterion
-- Focus on performance, tolerances, assemblies, manufacturing
-:::
-
-**Every dimension in this course exists for a reason:**
-- **Crank radius** → determines stroke length and mechanical advantage (kinematics)
-- **Rod length-to-crank ratio** → affects side forces and motion smoothness (dynamics)
-- **Pin diameters** → calculated from shear stress and bearing pressure (strength of materials)
-- **Clearances** → based on tolerance stack-up analysis (manufacturing)
-- **Material selection** → driven by stress, fatigue, and cost requirements (materials science)
-- **Hole patterns** → follow fastener standards and accessibility (assembly/maintenance)
-
-:::tip[Engineering Design Process]
-Before creating any CAD geometry, engineers ask:
-1. **Functional requirements** - What must this mechanism do? (forces, motion, speed)
-2. **Constraints** - What limits exist? (space, weight, cost, manufacturing capability)
-3. **Analysis** - What math/physics governs this? (kinematics, strength, thermal, fluid)
-4. **Standards compliance** - What codes/regulations apply? (safety, industry standards)
-5. **Manufacturability** - How will this be made? (tolerances, processes, tooling access)
-6. **Lifecycle** - How is it assembled, maintained, replaced? (ergonomics, serviceability)
-
-Only after answering these questions do you open CAD software. **CAD documents engineering decisions; it does not make them.**
-:::
-
-:::note[Experience and Engineering Judgment]
-With accumulated experience and domain expertise, engineers develop the ability to make informed estimates without detailed calculations for every dimension. A senior mechanical engineer might specify a shaft diameter based on pattern recognition from dozens of similar designs, material familiarity, and intuitive understanding of stress distributions.
-
-**This is fundamentally different from arbitrary choice** because it is grounded in internalized engineering knowledge, industry standards, and prior analysis. The engineer could still justify the decision if challenged ("similar successful designs," "within safe stress limits for this material," "standard bearing size availability"). The estimate is defensible, traceable to engineering principles, and rooted in experience.
-
-As a learner, you must first understand *why* before you can reliably estimate. This course builds that foundation.
-:::
-
-This course teaches you to think like an engineer using CAD as the documentation tool, not like an artist using CAD as a 3D canvas. You will justify dimensions with math, verify assemblies with motion studies, and generate drawings that communicate manufacturing intent.
-
-## Why FreeCAD Over Alternatives?
-
-This course uses **FreeCAD** instead of commercial CAD (Fusion 360, SolidWorks, Inventor) or free 3D software (Blender) for evidence-based reasons:
-
-### **Parametric Engineering CAD, Not Mesh Modeling**
-
-**FreeCAD:** True parametric constraint-based CAD for mechanical engineering
-- Designs defined by dimensions, constraints, and relationships
-- Change one parameter → entire design updates correctly
-- Engineering intent preserved (e.g., "holes always concentric," "wall thickness constant")
-
-**Blender:** Free but mesh-based modeling for animation/visual effects
-- Not parametric: moving vertices manually
-- No constraint solver or dimensional control
-- Excellent for art/rendering, wrong tool for mechanical engineering
-
-**Commercial CAD (SolidWorks, Fusion 360):** Parametric, but costly and restrictive (see below)
-
-### **Freedom & Accessibility**
-
-<CardGrid>
-  <Card title="💰 Zero Cost, Forever" icon="approve-check">
-    **FreeCAD:** Download today and it's yours forever. No expiration, no license renewals, no feature restrictions.
-
-    **Commercial alternatives:** Subscription-based pricing models requiring ongoing payments; "free" tiers often have feature restrictions and can be modified or revoked
-  </Card>
-
-  <Card title="💼 Commercial Use Freedom" icon="rocket">
-    **Sell your designs without legal limitations.** Manufacture and sell products you design in FreeCAD with zero licensing fees or royalties.
-
-    Unlike "free for personal use" software, FreeCAD (GPL) places no restrictions on commercial use of your work
-  </Card>
-
-  <Card title="🔓 Data Sovereignty" icon="document">
-    **FreeCAD:** Your files, locally stored, no account required
-
-    **Some alternatives:** Cloud-based storage models requiring internet connectivity; your design data resides on vendor servers
-  </Card>
-
-  <Card title="🐧 True Cross-Platform" icon="laptop">
-    **FreeCAD:** Windows, macOS, **Linux**
-
-    **Many alternatives:** Limited to specific operating systems; Linux support often unavailable (critical for ROS, research, embedded systems)
-  </Card>
-
-  <Card title="🐍 Python Scripting API" icon="seti:python">
-    Native Python API for computational design. Generate gears, lattices, optimization.
-
-    Integrates with NumPy, SciPy, matplotlib for engineering computation
-  </Card>
-
-  <Card title="🎨 Blender Integration for Photorealism" icon="star">
-    **Live link between FreeCAD and Blender** enables ultra-realistic rendering of your mechanical designs.
-
-    Design parametrically in FreeCAD, export seamlessly to Blender for materials, lighting, and photorealistic visualization. Combine engineering precision with artistic presentation.
-  </Card>
-
-  <Card title="🔧 Fully Extensible & Customizable" icon="setting">
-    **Create custom tools, macros, and workbenches using Python.** Automate repetitive tasks, build specialized workflows, customize keyboard shortcuts.
-
-    **Modify the source code itself** if needed. Add features, fix bugs, make FreeCAD work exactly how you want. Share your improvements with the community or keep them private.
-  </Card>
-
-  <Card title="📈 Growing Community & Bright Future" icon="open-book">
-    **Rapidly increasing donations and active development** signal a strong future. The community is expanding, meaning your problem has likely already been solved by someone else.
-
-    **You can contribute too.** Donate, share knowledge, report bugs, or help develop features. The software grows with user needs, not shareholder demands.
-  </Card>
-</CardGrid>
-
-### **Engineering Capabilities**
-
-- **Parametric Part Design:** Sketch-based features with constraint solver
-- **Assembly Modeling:** Multi-part assemblies with motion constraints
-- **Technical Drawings:** Engineering drawings with dimensions, tolerances, annotations
-- **FEM Analysis:** Built-in finite element analysis (CalculiX integration)
-- **CAM Manufacturing:** Toolpath generation for CNC machining
-- **STEP/IGES/STL Export:** Industry-standard formats for collaboration
-
-**Educational advantages:**
-- ✅ Students use it **after graduation** (no license expiration)
-- ✅ Works in **startups and low-income regions** without budget barriers
-- ✅ No vendor lock-in (a vendor can withdraw a product: Autodesk discontinued 123D Design)
-- ✅ Open-source transparency; inspect algorithms, contribute features, community-driven development
-- ✅ Privacy; no telemetry, forced account creation, or data collection
-- ✅ Offline capability; works without internet connection
-
-### **Honest Limitations**
-
-FreeCAD is **actively developed** but less mature than decades-old commercial CAD (SolidWorks since 1995, Inventor since 1999). Some manufacturers' workflows and machines integrate better with commercial CAD file formats and ecosystems. **However:** FreeCAD's STEP/IGES/STL export and standard engineering drawings are sufficient for manufacturing most designs you'll ever build, **provided you understand manufacturers' engineering requirements and communicate tolerances, materials, and processes clearly.** The limitation is rarely the software, but understanding manufacturing constraints.
-
-**This course teaches engineering CAD methodology and manufacturing-aware design, not necessarily vendor-specific buttons.**
-
-## Software Requirements
-
-FreeCAD 1.0 or later. The lessons were checked in FreeCAD 1.1, and their assembly steps use the Assembly workbench built into FreeCAD since 1.0. Version 0.21 needs an assembly add-on, and some menus have other names.
-
-**Official Download:** [www.freecad.org](https://www.freecad.org/)
-- Free and open-source
-- Cross-platform (Windows, Mac, Linux)
-- Professional-grade parametric 3D CAD
-
-**Download the Exact Version we Used:** [Archived Version](https://drive.google.com/drive/folders/1icWUWti9JaqonnNeIJRDKqSI1il188ux?usp=sharing)
-
-**Note:** The FreeCAD ecosystem includes commercially-backed development efforts such as **Ondsel**, which contributed improvements (topology naming fixes, UI enhancements) back to the FreeCAD core. This demonstrates both community and commercial interest in advancing the platform.
-
-## Prerequisites
-
-No prior CAD experience required
-
-**Recommended background:**
-- Basic understanding of engineering drawings
-- Familiarity with 3D concepts
-- Interest in mechanical design
-
-:::tip[Strengthen Your Foundation]
-**Theory:** For deeper understanding of mechanism kinematics and motion analysis, take our **[Planar Mechanics](https://siliconwit.com/education/planar-mechanics/)** course. It teaches the kinematic theory behind mechanism design, helping you understand *why* mechanisms move the way they do and how to analyze them mathematically.
-
-**Hands-on Practice:** Experiment with interactive mechanism simulators like the **[2D Mechanisms Analyzer](https://siliconwit.com/product-development/2d-mechanisms-analyzer/)** to visualize motion, analyze kinematics, and build intuition before CAD modeling.
-
-Both make the CAD dimensioning decisions more intuitive and grounded in engineering analysis.
-:::
-
-**What you'll gain:**
-- Professional CAD modeling skills
-- Parametric design methodology
-- Engineering mechanism knowledge
-- Technical documentation abilities
-
-## Getting Started
-
-<Steps>
-1. **Install FreeCAD** from the official website
-2. **Start with Lesson 1** (Slider Crank Mechanism)
-3. **Work through lessons sequentially** for best results
-4. **Practice modifying parameters** to understand parametric control
-5. **Build your mechanism library** as you progress
-</Steps>
+- [Planar Mechanics](/learn/planar-mechanics/): why each machine moves the way it does.
+- [Mechanism simulators](/learn/simulators/#mechanisms): turn a crank or a cam in the browser before you model it.
+- [Code-Based Mechanical Design](/learn/code-based-mechanical-design/): the same thinking, with parts written as programs.
 
 <Copyright />
 
