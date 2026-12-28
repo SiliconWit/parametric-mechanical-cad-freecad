@@ -29,7 +29,7 @@ A pump piston that stops short of the end of its cylinder delivers less water on
 <LessonAudio src="/media/lesson-audio/parametric-mechanical-cad-freecad/slider-crank-mechanism-99032b54.mp3" minutes={4} />
 
 :::tip[Simulate before you build]
-Before designing the 3D model, try your link lengths in the [Crank-Slider Mechanism Simulator](/product-development/crank-slider-mechanism-simulator/) to see how the crank-to-rod ratio and offset change the stroke, velocity, and acceleration, and to preview the quick-return behavior. For structured kinematic experiments with Python analysis, see the [Mechanism Design and Simulation](/education/mechanism-design-simulation/) course.
+Before designing the 3D model, open the [Crank and slider simulator](/learn/simulators/crank-slider/), set the crank to 30 mm and the rod to 100 mm, and press **Run the motor**. Change the lengths to see how the crank-to-rod ratio and offset change the stroke, velocity, and acceleration, and to preview the quick-return behavior. For structured kinematic experiments with Python analysis, see the [Mechanism Design and Simulation](/education/mechanism-design-simulation/) course.
 :::
 
 ## Learning Objectives
@@ -132,7 +132,7 @@ Each moving part sits in its own layer, 0.5 mm clear of the next, so nothing rub
 
 1. **Download FreeCAD 26.3**
 
-   The link is in [Software Requirements and Download](/education/parametric-mechanical-cad-freecad/#software-requirements). Every step below was followed by hand in this version.
+   Get it from [freecad.org](https://www.freecad.org/downloads.php), for Windows, macOS or Linux. If 26.3 is no longer offered there, use [our kept copy](https://drive.google.com/drive/folders/1icWUWti9JaqonnNeIJRDKqSI1il188ux). Every step below was followed by hand in this version.
 
 2. **Install and start it**
 
@@ -673,7 +673,7 @@ If a wall covers the slider, the layers are in the wrong order: click the hidden
 
 5. **Balloons.** Click `View` in the tree, **Balloon Annotation**, then the part. The number counts up by itself, so take the parts in the order of the list. Drag the circle clear of the drawing, a little to the left of its part: the line then drops straight. Items 8 and 9 show best in the cut. For them click `Section003` first, the top layer, because a balloon on a lower layer hides behind it.
 
-6. **Fits.** A fit is a balloon without a circle. Put one on the pivot pin in the cut, double-click it, and set the text `⌀8 H7/p6`, the size `3.5` and the bubble shape **None**. The same way: `⌀8.4 H8` on the crank's hole and, in the plan, `Slider 30 h7 in channel 31`.
+6. **Fits.** In `⌀8 H7/p6`, 8 is the size in millimetres, H7 is the hole and p6 is the pin. To see what the letters do, open [Limits and fits](/learn/concepts/limits-and-fits/), set **Basic size** to 8 mm and press **H7/p6**: no gap is left, so the pin stays. On the sheet, a fit is a balloon without a circle. Put one on the pivot pin in the cut, double-click it, and set the text `⌀8 H7/p6`, the size `3.5` and the bubble shape **None**. The same way: `⌀8.4 H8` on the crank's hole and, in the plan, `Slider 30 h7 in channel 31`.
 
 7. **Frames.** Save these three files: <a href="/media/cad/slider-crank/symbols/perpendicularity-frame.svg" download>square to A</a>, <a href="/media/cad/slider-crank/symbols/parallelism-frame.svg" download>level with A</a> and <a href="/media/cad/slider-crank/symbols/datum-a.svg" download>datum A</a>. **TechDraw → TechDraw Views → Insert SVG** puts one in the middle of the sheet, and you drag it into place. *Square to A* goes right under `⌀8 H7/p6`: a frame under the size of a hole speaks about the axis of that hole. *Datum A* touches the base from below. *Level with A* goes under a note `guide floor` that points to the floor of the guide.
 
@@ -1040,7 +1040,7 @@ The crank you modeled is made in steel for a small engine trainer. The pin hole 
 
 
 :::tip[Explore this mechanism further]
-- **Simulate it:** Use the [Crank-Slider Mechanism Simulator](/product-development/crank-slider-mechanism-simulator/) to analyze the kinematics of the mechanism you just built. Adjust parameters in real time and see displacement, velocity, acceleration, and torque plots.
+- **Simulate it:** Use the [Crank and slider simulator](/learn/simulators/crank-slider/) to analyze the kinematics of the mechanism you just built. Adjust parameters in real time and see displacement, velocity, acceleration, and torque plots.
 - **Run experiments:** Follow the [Crank-Slider Mechanism Experiments](/education/mechanism-design-simulation/crank-slider-experiments) for eight structured lab exercises with Python data analysis.
 - **Read more:** See the [2D Mechanisms Analyzer](/product-development/2d-mechanisms-analyzer/) for a full overview of the simulator's capabilities and downloadable resources.
 :::
