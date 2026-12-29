@@ -25,7 +25,7 @@ import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/sta
 A wiper linkage with one link 20 mm too long does not wipe. The motor turns part of the way, the links pull into one straight line, and the motor stalls or a pin breaks. Four lengths decide whether the driven link can turn a full circle, and one addition checks them before any metal is cut. In this lesson you model a four-bar linkage in FreeCAD from one table and one master sketch, so that every part follows when a length changes, and you test the rule on your own model. #FreeCAD #FourBarLinkage #GrashofTheorem #MasterSketch
 
 :::tip[Simulate before you build]
-Before designing the 3D model, try your link lengths in the [Four-Bar Linkage Simulator](/product-development/four-bar-linkage-simulator/) to verify Grashof classification, check transmission angle quality, and preview the coupler curve. For structured kinematic experiments with Python analysis, see the [Mechanism Design and Simulation](/education/mechanism-design-simulation/) course.
+Before designing the 3D model, try your link lengths in the [Four-Bar Linkage Simulator](/learn/simulators/four-bar-linkage/) to verify Grashof classification, check transmission angle quality, and preview the coupler curve. For structured kinematic experiments with Python analysis, see the [Mechanism Design and Simulation](/education/mechanism-design-simulation/) course.
 :::
 
 ## Learning Objectives
@@ -699,7 +699,7 @@ The CAD model predicts how the follower swings for each crank angle; instrument 
 <InArticleAd />
 
 
-Each problem uses the model of this lesson. Check the counts with the solver message of the master sketch, and the motion by dragging the crank in the assembly or in the [Four-Bar Linkage Simulator](/product-development/four-bar-linkage-simulator/).
+Each problem uses the model of this lesson. Check the counts with the solver message of the master sketch, and the motion by dragging the crank in the assembly or in the [Four-Bar Linkage Simulator](/learn/simulators/four-bar-linkage/).
 
 ### Problem 1: Degrees of freedom in the master sketch
 
@@ -968,9 +968,9 @@ The coupler is cut from 8 mm aluminum plate with round ends. It turns on steel p
 <InArticleAd />
 
 
-- **Simulate it:** Use the [Four-Bar Linkage Simulator](/product-development/four-bar-linkage-simulator/) to analyze the kinematics of the mechanism you just built. Adjust parameters in real time and see angular position, velocity, transmission angle, and coupler curve plots.
+- **Simulate it:** Use the [Four-Bar Linkage Simulator](/learn/simulators/four-bar-linkage/) to analyze the kinematics of the mechanism you just built. Adjust parameters in real time and see angular position, velocity, transmission angle, and coupler curve plots.
 - **Run experiments:** Follow the [Four-Bar Linkage Experiments](/education/mechanism-design-simulation/four-bar-linkage-experiments) for nine structured lab exercises with Python data analysis.
-- **Read more:** See the [2D Mechanisms Analyzer](/product-development/2d-mechanisms-analyzer/) for a full overview of the simulator's capabilities and downloadable resources.
+- **More machines:** All our [mechanism simulators](/learn/simulators/#mechanisms), to try before you build.
 
 The next mechanism is the [scissor lift](/education/parametric-mechanical-cad-freecad/scissor-lift-mechanism/). There one arm is modelled once and used several times, and the geometry trades a short push for a tall lift.
 

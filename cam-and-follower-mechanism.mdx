@@ -27,7 +27,7 @@ import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/sta
 Gears and linkages convert one type of motion into another, but they cannot produce an arbitrary motion profile. When you need a valve to open slowly, dwell at the top, and snap shut, or a pick-and-place arm to follow a specific acceleration curve, you need a cam. The cam's profile is the motion program carved into metal, and getting that profile wrong means the follower jams, bounces, or wears prematurely. In this lesson you will design a cam and follower mechanism in FreeCAD with parametric control over the rise, dwell, and return segments. #FreeCAD #CamDesign #FollowerMotion #ProgrammedMotion
 
 :::tip[Simulate before you build]
-Before carving the profile in CAD, try your motion program in the [Cam and Follower Mechanism Simulator](/product-development/cam-follower-mechanism-simulator/) to plot the SVAJ diagrams, check the pressure angle and radius of curvature, and compare motion profiles. For structured experiments with Python analysis, see the [Mechanism Design and Simulation](/education/mechanism-design-simulation/) course.
+Before carving the profile in CAD, try your motion program in the [Cam and Follower Mechanism Simulator](/learn/simulators/cam-follower/) to plot the SVAJ diagrams, check the pressure angle and radius of curvature, and compare motion profiles. For structured experiments with Python analysis, see the [Mechanism Design and Simulation](/education/mechanism-design-simulation/) course.
 :::
 
 ## Learning Objectives
@@ -1567,7 +1567,7 @@ Use this checklist to verify your cam design:
 <InArticleAd />
 
 
-Each problem uses the lesson's harmonic rise, $s(\theta) = \tfrac{L}{2}\left[1 - \cos(\pi\theta/\beta)\right]$, where $\beta$ is the rise angle. Check the motion in the [Cam and Follower Mechanism Simulator](/product-development/cam-follower-mechanism-simulator/) and the profile in the cam sketch.
+Each problem uses the lesson's harmonic rise, $s(\theta) = \tfrac{L}{2}\left[1 - \cos(\pi\theta/\beta)\right]$, where $\beta$ is the rise angle. Check the motion in the [Cam and Follower Mechanism Simulator](/learn/simulators/cam-follower/) and the profile in the cam sketch.
 
 ### Problem 1: Dwell time for a labelling press
 
@@ -1937,9 +1937,9 @@ Ready for more? Try these enhancements:
 <InArticleAd />
 
 
-- **Simulate it:** Use the [Cam and Follower Mechanism Simulator](/product-development/cam-follower-mechanism-simulator/) to analyze the SVAJ chain, pressure angle, radius of curvature, and follower jump of the cam you just built, and adjust the motion profile in real time.
+- **Simulate it:** Use the [Cam and Follower Mechanism Simulator](/learn/simulators/cam-follower/) to analyze the SVAJ chain, pressure angle, radius of curvature, and follower jump of the cam you just built, and adjust the motion profile in real time.
 - **Run the experiments:** Work through the [Cam and Follower Experiments](/education/mechanism-design-simulation/cam-follower-experiments) for structured, Python-verified exercises.
-- **Read more:** See the [2D Mechanisms Analyzer](/product-development/2d-mechanisms-analyzer/) for the full simulator set and downloadable resources.
+- **More machines:** All our [mechanism simulators](/learn/simulators/#mechanisms), to try before you build.
 
 In the next lesson on **Geneva Mechanism**, you'll explore:
 
