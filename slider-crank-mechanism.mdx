@@ -734,15 +734,15 @@ If a wall covers the slider, the layers are in the wrong order: click the hidden
 
 <Steps>
 
-1. **215 and 80.** Click the lower edge of the plan, **Dimension**, then a free place below it. **Esc** ends the tool. Do the same with the left edge.
+1. **215 and 80.** Measure from edge to edge: the corners are round, so one edge alone is too short. The rim draws two lines, and you want the **outer** one. Zoom in and click it on the left, hold **Ctrl** and click the outer line on the right. **Dimension**, then a free place below the plan: `215`. **Esc** ends the tool. The top and the bottom edge give `80`. The status line must say **Edge**. If it says Face, you hit the strip between the two lines.
 
-2. **8 and 53.** The knob and the base lie in different layers, and a size can only join two edges of the same view. Click the three hatched sections in the tree (hold **Ctrl**) and press **Space**: they hide. On the outline that is left, measure the plate, `8`. Then click the bottom edge, **Ctrl** and the top of the knob: `53`. Select the three sections again and press **Space** to bring them back.
+2. **8 and 52.5.** The knob and the base lie in different layers, and a size can only join two edges of the same view. Click the three hatched sections in the tree (hold **Ctrl**) and press **Space**: they hide. On the outline that is left, click the bottom edge of the plate, **Ctrl** and its top edge: `8`. Then the bottom edge, **Ctrl** and the top of the knob: `52.5`. Select the three sections again and press **Space** to bring them back.
 
 3. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows below, click cell A1 and press **Ctrl+V**. Make the columns only as wide as the words, because the page copies the widths. The e-clip and the screws are bought, so they have rows and no model.
 
    ```text
    Item	Qty	Name	Material	Note
-   1	1	Base	EN AW-6082 T6	bores 8 H7, 3 through; 4x M4
+   1	1	Base	EN AW-6082 T6	bores 8 H7, 4x M4
    2	1	Guide	EN AW-6082 T6	channel 31
    3	1	Crank	EN AW-6082 T6	8.4 H8 and 8 H7
    4	1	Connecting rod	EN AW-6082 T6	2x 8.4 H8
@@ -762,7 +762,7 @@ If a wall covers the slider, the layers are in the wrong order: click the hidden
 
 7. **Frames.** Save these three files: <a href="/media/cad/slider-crank/symbols/perpendicularity-frame.svg" download>square to A</a>, <a href="/media/cad/slider-crank/symbols/parallelism-frame.svg" download>level with A</a> and <a href="/media/cad/slider-crank/symbols/datum-a.svg" download>datum A</a>. **TechDraw → TechDraw Views → Insert SVG** puts one in the middle of the sheet, and you drag it into place. *Square to A* goes right under `⌀8 H7/p6`: a frame under the size of a hole speaks about the axis of that hole. *Datum A* touches the base from below. *Level with A* goes under a note `guide floor` that points to the floor of the guide.
 
-8. **Notes.** **Rich Text Annotation**, a click at the bottom left of the sheet, and paste:
+8. **Notes.** **Rich Text Annotation**, a click at the bottom left of the sheet, size `10`, and paste:
 
    ```text
    FITS, ISO 286-2 (mm). First angle projection.
@@ -772,6 +772,7 @@ If a wall covers the slider, the layers are in the wrong order: click the hidden
    Slider 30 h7 29.979 / 30.000 in channel 31 ± 0.3: it slides.
    Datum A: the underside of the base. Edges 0.5 x 45°,
    plate rim 1, slider 0.8. Deburr all parts.
+   Base: hole ⌀3 right through, below the pivot pin.
    ```
 
 9. **No crosses on the knob.** FreeCAD marks the center of every round corner in the section, and nobody drills there. Click `Section`, then **Ctrl** and `Section003`. On the **View** tab of the properties take the tick from **Arc Center Marks**.
