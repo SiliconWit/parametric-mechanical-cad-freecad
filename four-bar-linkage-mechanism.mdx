@@ -13,8 +13,6 @@ import TawkWidget from '../../../../components/TawkWidget.astro';
 import UniversalContentContributors from '../../../../components/UniversalContentContributors.astro';
 import InArticleAd from '../../../../components/InArticleAd.astro';
 import Copyright from '../../../../components/Copyright.astro';
-import BionicText from '../../../../components/BionicText.astro';
-import TailwindWrapper from '../../../../components/TailwindWrapper.jsx';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/starlight/components';
 
@@ -24,9 +22,7 @@ import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/sta
 
 
 
-import YouTube from '../../../../components/YouTube.jsx';
-
-A wiper linkage with one link 20 mm too long does not wipe. The motor turns part of the way, the links pull into one straight line, and the motor stalls or a pin breaks. Four lengths decide whether the driven link can turn a full circle, and one addition checks them before any metal is cut. In this lesson you model a four-bar linkage in FreeCAD from one master sketch that holds the four joint positions, so that every part follows when a length changes, and you test the rule on your own model. #FreeCAD #FourBarLinkage #GrashofTheorem #MasterSketch
+A wiper linkage with one link 20 mm too long does not wipe. The motor turns part of the way, the links pull into one straight line, and the motor stalls or a pin breaks. Four lengths decide whether the driven link can turn a full circle, and one addition checks them before any metal is cut. In this lesson you model a four-bar linkage in FreeCAD from one table and one master sketch, so that every part follows when a length changes, and you test the rule on your own model. #FreeCAD #FourBarLinkage #GrashofTheorem #MasterSketch
 
 :::tip[Simulate before you build]
 Before designing the 3D model, try your link lengths in the [Four-Bar Linkage Simulator](/product-development/four-bar-linkage-simulator/) to verify Grashof classification, check transmission angle quality, and preview the coupler curve. For structured kinematic experiments with Python analysis, see the [Mechanism Design and Simulation](/education/mechanism-design-simulation/) course.
@@ -36,11 +32,11 @@ Before designing the 3D model, try your link lengths in the [Four-Bar Linkage Si
 
 By the end of this lesson, you will be able to:
 
-1. Create master sketches for kinematic layout control
-2. Apply construction geometry as reference for multiple parts
-3. Implement spreadsheet-driven parametric mechanisms
-4. Understand Grashof's Theorem and link length relationships
-5. Assemble pin-jointed linkage systems with motion verification
+1. Tell from four lengths whether a crank can turn a full circle, with Grashof's theorem
+2. Test a linkage in a master sketch before any part exists
+3. Drive eight parts from one table
+4. Assemble a closed loop of pin joints without over-constraining it, and run it
+5. Make an assembly drawing with a section, fits and an item list
 
 ## Engineering Context: Why This Mechanism Matters
 
@@ -48,8 +44,6 @@ By the end of this lesson, you will be able to:
 
 
 A four-bar linkage is four rigid links joined by four pin joints into a closed loop, with one link fixed. A motor turns one link, and another link swings or turns in answer. Wiper linkages, excavator arms, folding hinges and vehicle suspensions use it.
-
-<YouTube videoId="F2NXWNiB2B4" title="Four-Bar Linkage (Crank-Rocker) Design in FreeCAD" />
 
 ### The Engineering Problem
 
@@ -102,28 +96,44 @@ With these lengths the follower swings through 69.8°. The margin is only 10 mm:
 <InArticleAd />
 
 
-One master sketch, four link plates that take their joint positions from it, an assembly that moves, and a drawing of one plate.
+One table and one master sketch drive eight parts, an assembly that turns, and a drawing a workshop can build from.
+
+| Part | Job |
+|---|---|
+| Base | Link 1, the ground: a plate with the pivots A and B, screwed to a bench |
+| Crank, coupler, follower | Links 2, 3 and 4: plates with round ends |
+| Two pivot pins | One part, used twice: the crank turns on one, the follower on the other |
+| Crank pin, pin D | They carry the coupler. The crank pin has a knob to turn the machine |
+
+Each moving part sits in its own layer, 0.5 mm clear of the next, so nothing rubs.
+
+:::note[Before you start]
+You need **FreeCAD 26.3**, from [freecad.org](https://www.freecad.org/downloads.php). If it is no longer offered there, use [our kept copy](https://drive.google.com/drive/folders/1icWUWti9JaqonnNeIJRDKqSI1il188ux). Every step below was followed by hand in this version. The [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/) explains the tools one by one. Here they are only named.
+:::
 
 ## Parametric Design Strategy
 
 <InArticleAd />
 
 
-In a model where each part has its own sketch, two parts agree only if you type the same numbers in both. A four-bar linkage has four joints, and each joint is shared by two parts. If one hole is 1 mm away from its partner, the loop does not close.
+In a model where each part has typed numbers, two parts agree only if you type the same number in both. A four-bar linkage has four joints, and each joint is shared by two parts. If one hole is 1 mm away from its partner, the loop does not close.
 
-A **master sketch** holds the four joint positions once, as a stick drawing of the linkage. It makes no solid. Each part copies its two joints from it, and the lengths in the master sketch come from the spreadsheet:
+Here every length is written once, in the table. Two things read it:
 
 ```text
- ┌─────────────┐    ┌───────────────┐    ┌──────────────┐
- │ Spreadsheet │    │ Master sketch │    │ Four parts   │
- │ 4 lengths   ├───►│ joints        ├───►│ two joints   │
- │             │    │ A, B, C, D    │    │ each         │
- └─────────────┘    └───────────────┘    └──────────────┘
+                       ┌───────────────┐    ┌──────────────┐
+                  ┌───►│ Master sketch ├───►│ Base         │
+ ┌─────────────┐  │    │ joints A to D │    │ pivots A, B  ├──┐   ┌──────────┐
+ │ Spreadsheet ├──┤    └───────────────┘    └──────────────┘  ├──►│ Assembly │
+ │ 4 lengths   │  │    ┌───────────────────────────────────┐  │   └──────────┘
+ └─────────────┘  └───►│ Crank, coupler, follower: lengths ├──┘
+                       └───────────────────────────────────┘
 ```
 
-So the order of work is: spreadsheet, master sketch, four links, assembly, drawing, and then tests of the theorem on the model.
+- The **master sketch** is a stick drawing of the linkage. It shows whether the four lengths close and how they move, before any part exists. The base takes its two pivots from it.
+- The **three moving links** take only their length. A link is the same piece of metal wherever the crank stands, so each is drawn straight, along the red axis. The assembly gives it its angle.
 
-## Part 3: Creating the Parameter Spreadsheet
+## Part 1: Creating the Parameter Spreadsheet
 
 <InArticleAd />
 
@@ -132,656 +142,556 @@ So the order of work is: spreadsheet, master sketch, four links, assembly, drawi
 
 <Steps>
 
-1. **Create a new document**
+1. **File → New** (`Ctrl+N`), then **File → Save** (`Ctrl+S`), name `FourBarLinkage`. Save before you open a table: while a table is in front, Save is grey.
 
-   ```
-   File → New (or Ctrl+N)
-   ```
-
-   Save it as `FourBarLinkage.FCStd`
-
-2. **Switch to Spreadsheet workbench**
-
-3. **Insert a spreadsheet**
-
-   ```
-   Spreadsheet → Create Spreadsheet
-   ```
-
-4. **Double-click "Spreadsheet" in the tree to open it**
+2. In the workbench list pick **Spreadsheet**, then **Spreadsheet → New Spreadsheet**. The table opens.
 
 </Steps>
 
 ### Entering Parameters
 
-<Tabs>
-<TabItem label="Setup">
+Type names in column A and values in column B. The four link lengths are the ones checked above and they set the motion. The others are sizes for strength and fit.
 
-Type this table. The four link lengths are the ones checked above and they set the motion. The last three values are sizes for strength and fit: they do not change the motion.
-
-| | A | B | C |
+| | A | B | What it is |
 |---|---|---|---|
-| **1** | Parameter | Value | Unit |
-| **2** | Link1 | 100 | mm |
-| **3** | Link2 | 40 | mm |
-| **4** | Link3 | 80 | mm |
-| **5** | Link4 | 70 | mm |
-| **6** | LinkWidth | 20 | mm |
-| **7** | LinkThickness | 8 | mm |
-| **8** | PinRadius | 4 | mm |
+| **1** | Name | Value | |
+| **2** | Link1 | 100 | ground, A to B, mm |
+| **3** | Link2 | 40 | crank, A to C, mm |
+| **4** | Link3 | 80 | coupler, C to D, mm |
+| **5** | Link4 | 70 | follower, B to D, mm |
+| **6** | LinkWidth | 20 | width of the plates, mm |
+| **7** | LinkThickness | 8 | thickness of the plates, mm |
+| **8** | PinRadius | 4 | pins 8 mm across |
+| **9** | Clearance | 0.2 | added to the radius of a hole that turns on a pin |
+| **10** | CrankAngle | 30 | the angle in the master sketch, degrees |
 
-</TabItem>
-<TabItem label="Creating Aliases">
-
-FreeCAD knows the cell that holds 100 only as B2. The text in column A is a label for you, and a sketch cannot use it. An **alias** gives the cell itself a name, so that a sketch can ask for `Spreadsheet.Link1`.
+An **alias** gives a cell a name, so that a sketch can ask for `Spreadsheet.Link1` and not for B2.
 
 <Steps>
 
-1. Click cell **B2**
-2. Right-click → **Properties**
-3. In "Alias" field, type: `Link1`
-4. Click **OK**
-5. Repeat for B3 to B8, each with the name in column A of its row: `Link2`, `Link3`, `Link4`, `LinkWidth`, `LinkThickness`, `PinRadius`
+1. Click cell **B2**. In the **Alias** box at the top right type `Link1`, **Enter**. The cell turns blue.
+
+2. Do the same for B3 to B10, each with the name in column A of its row. Nine blue cells.
+
+3. Click the tab of the 3D view at the bottom, then an empty place in it. Now `Ctrl+S` works again.
 
 </Steps>
 
-</TabItem>
-</Tabs>
-
-**Close the spreadsheet** when done (click the Close button).
-
-## Part 4: Creating the Master Sketch
+## Part 2: Creating the Master Sketch
 
 <InArticleAd />
 
 
 ### What is a Master Sketch?
 
-The master sketch is four lines, one for each link, joined end to end. Three kinds of constraint make it exact, and you met them in the slider crank:
+The master sketch is four lines, one for each link, joined end to end. It is never padded, so it makes no solid.
 
-- **Coincident** joins the end of one line to the end of the next. This is the pin joint.
-- **Distance** gives each line its length from the spreadsheet.
-- **Horizontal** and a coincident point on the origin hold the ground link in place.
-
-A sketch counts the ways in which it can still move as **degrees of freedom**. A normal part sketch must reach zero. This one is different: after the constraints above it keeps exactly one, and that one is the crank angle, the motion of the real linkage.
+A sketch counts the ways in which it can still move as **degrees of freedom**. A normal part sketch must reach zero. This one is different: with its four lengths it keeps exactly one, the crank angle. That is the motion of the real machine.
 
 ### Creating the Master Sketch
 
 <Steps>
 
-1. **Switch to the Sketcher workbench**, with no body in the file yet
+1. Pick the **Sketcher** workbench, with no body in the file yet. **New Sketch**. A small box asks for the plane: XY-plane is already chosen, **OK**.
 
-2. **New Sketch** on the **XY plane**, then OK
-
-   This sketch does not belong to a body, and it makes no solid. It only carries the joint positions. (A sketch made with Part Design is put inside a body.)
+2. The sketch stands alone in the tree, outside any body.
 
 </Steps>
 
 ### Drawing the Linkage Layout
 
-<Tabs>
-<TabItem label="Ground Link (Link 1)">
-
-**Draw a horizontal line:**
-
 <Steps>
 
-1. **Line tool** (G, L): click at the **origin**, move to the right, click, **Escape**
+1. **Link 1, the ground.** **Line** (**G**, **L**): click the origin, then a point on the red axis to the right. **Esc**. It stays level by itself, because its end lies on the axis. **Dimension** (**D**), click the line, click below it, type `=Spreadsheet.Link1`, **Enter**. Press **V**, **F** to see it all.
 
-2. **Horizontal:** select the line, press **H**
+2. **Links 2, 3 and 4 in one go.** **Polyline** (**G**, **M**). Click A, the origin. Then C, up and to the right. Then D, further right and higher. Then B, the right end of link 1. **Esc**. Every corner is joined by itself. The panel says **4** degrees of freedom: three lengths and the angle.
 
-3. **Start on the origin:** left endpoint, then origin, **C** (coincident)
+3. **Three lengths.** **Dimension**, click a link, and keep the pointer **close to the line** when you place the number:
+   - A to C `=Spreadsheet.Link2`
+   - C to D `=Spreadsheet.Link3`
+   - B to D `=Spreadsheet.Link4`
 
-4. **Length:** select the line, **K, D** (distance), **ƒx**, `Spreadsheet.Link1`, **Enter**
+   Look at the number before you type. Far above or below a slanted line, the tool measures only the level distance, which is shorter.
+
+4. The panel says **1** degree of freedom. If it says more, a corner is not joined: select the two ends and press **C**.
 
 </Steps>
 
-This is the **ground link**. Its left end, on the origin, is joint **A** and its right end is joint **B**.
+### Move it before you build it
 
-</TabItem>
-<TabItem label="Crank (Link 2)">
-
-**Draw a line from point A:**
+Take the corner **D** with the mouse and pull. The whole linkage moves inside the sketch: the crank goes round, the follower swings. No part exists yet, and you can already see whether these four lengths do the job. Changing a length now costs one number in a table. After the metal is cut it costs new plates.
 
 <Steps>
 
-1. **Line tool** (G, L): start at point A, draw upward to the right, click, **Escape**
+1. Pull D back until it stands **above** the ground line, with C to its left. The loop can close in two ways, and the sketch keeps the one you leave.
 
-2. **Joint A:** start of the new line, then the left endpoint of Link 1, **C**
+2. **The angle.** **Dimension**, click link 1, then link 2, then a place between them. `=Spreadsheet.CrankAngle`. After the first click the panel may say *Redundant constraints* for a moment. The second click clears it.
 
-3. **Length:** **K, D**, **ƒx**, `Spreadsheet.Link2`, **Enter**
-
-</Steps>
-
-This is the **crank**, connecting joints **A** and **C**.
-
-</TabItem>
-<TabItem label="Follower (Link 4)">
-
-**Draw a line from point B:**
-
-<Steps>
-
-1. **Line tool** (G, L): start at point B, draw upward at an angle, click, **Escape**
-
-2. **Constrain:**
-   - Coincident at point B
-   - Distance = `Spreadsheet.Link4`
+3. The panel says **Fully constrained**. **Close**. Click the sketch in the tree, **F2**, `MasterSketch`.
 
 </Steps>
 
-This is the **follower**, connecting joints **B** and **D**.
-
-</TabItem>
-<TabItem label="Coupler (Link 3)">
-
-**Draw a line connecting the free ends:**
-
-<Steps>
-
-1. **Line tool** (G, L): from the free end of Link 2 (point **C**) to the free end of Link 4 (point **D**), **Escape**
-
-2. **Constrain:**
-   - Coincident at point C
-   - Coincident at point D
-   - Distance = `Spreadsheet.Link3`
-
-</Steps>
-
-The four lines now form a closed loop.
-
-</TabItem>
-<TabItem label="Construction Geometry">
-
-Construction geometry (**G, N**, blue dashed lines) guides other geometry inside one sketch and makes no solid. Leave the four master lines as **normal lines**. A construction line is not part of the sketch's shape, so another sketch cannot pick it, and the links would have nothing to copy. The master sketch is never padded, so normal lines make no solid either.
-
-</TabItem>
-<TabItem label="Finalize">
-
-<Steps>
-
-1. **Check constraints:**
-
-   The solver should report exactly 1 degree of freedom, the crank angle. The count agrees: 3 moving links with 3 freedoms each, less 2 for each of the 4 pin joints, gives $3(4-1) - 2(4) = 1$. Verify:
-   - Link 1: horizontal, one end at origin, length ✓
-   - Link 2: coincident at A, length ✓
-   - Link 3: coincident at C and D, length ✓
-   - Link 4: coincident at B, length ✓
-
-2. **Add an angle dimension**
-
-   The parts need one fixed position to copy, so remove the last degree of freedom with an angle on Link 2:
-   - Angle constraint
-   - Link 2 to horizontal
-   - Type: `30` degrees
-
-   To see the linkage in another position later, change this one number.
-
-3. **Close the sketch**
-
-   Click **Close** button in toolbar
-
-   **Check it:** before the angle the solver says 1 degree of freedom, after it "Fully constrained". With 30° the joints are A (0, 0), B (100, 0), C (34.64, 20.00) and D (97.14, 69.94); hover a point to read its position. If the solver says 2, a coincident at C or D is missing and the loop is open.
-
-</Steps>
-
-</TabItem>
-</Tabs>
-
-## Part 5: Creating Link 1 (Ground Link)
-
-<InArticleAd />
-
-
-### Design Intent
-
-Link 1 is a flat plate with a pin hole at joint A and another at joint B. Its sketch does not place the holes with dimensions of its own. It copies the two joint points from the master sketch with the **External geometry** tool, which brings geometry of another object into this sketch as a reference that follows the original.
-
-A sketch in a body may not take external geometry from an object outside the body (FreeCAD 1.1: "not allowed as external geometry"). So each body first gets a **Sub-Shape Binder**: a copy of the master sketch inside the body that follows the original.
-
-### Creating Link 1
-
-<Steps>
-
-1. **Create a Body**
-
-   - Part Design workbench, **New Body**
-   - Right-click Body → **Rename**
-   - Type: `Link1_Ground`
-
-2. **Bind the master sketch**
-
-   - Select `MasterSketch` in the tree, then click **Sub-Shape Binder** (Part Design toolbar, with the datum tools)
-   - A `Binder` appears in the body. Hide the master sketch (**Space**), so that you pick the binder
-
-3. **Create a Sketch**
-
-   - Select Link1_Ground body
-   - **New Sketch** on **XY_Plane**
-
-</Steps>
-
-### Drawing the Link Plate
-
-<Tabs>
-<TabItem label="External References">
-
-**Reference master sketch geometry:**
-
-<Steps>
-
-1. **External geometry tool** (press G, X)
-
-2. In the 3D view, click the **line A to B** of the binder (Link 1 of the master sketch)
-
-3. Press **Escape**
-
-</Steps>
-
-The line and its two end points, joints A and B, now appear in purple. They follow the master sketch, and you cannot move them here.
-
-</TabItem>
-<TabItem label="Pin Holes">
-
-**Draw circles at both joints:**
-
-<Steps>
-
-1. **Circle tool** (G, C)
-
-2. Draw circle centered at **origin** (joint A)
-
-3. Press **Escape**
-
-4. **Circle tool** again
-
-5. Draw circle at **joint B** reference point
-
-6. Press **Escape**
-
-7. **Constrain both circles:**
-   - Coincident: First circle center → origin reference
-   - Coincident: Second circle center → joint B reference
-
-8. **Dimension the holes:**
-   - Radius constraint on first circle
-   - Click **ƒx** → `Spreadsheet.PinRadius`
-   - Repeat for second circle
-
-</Steps>
-
-</TabItem>
-<TabItem label="Link Body">
-
-<Steps>
-
-1. **Rectangle tool**
-
-2. Draw rectangle connecting the two circles
-
-3. Press **Escape**
-
-4. **Four distances from the joints** (select the point, then the edge, press **K, D**, click **ƒx**, `Spreadsheet.LinkWidth / 2`):
-   - joint A to the top edge, joint A to the bottom edge: this centers the plate on the link line and makes it LinkWidth wide
-   - joint A to the left edge, joint B to the right edge: each end is 10 mm beyond its hole
-
-   The rectangle had 4 freedoms (position, width and length), and these four remove them. The plate is Link1 + LinkWidth long, 120 mm.
-
-</Steps>
-
-</TabItem>
-<TabItem label="Finalize">
-
-<Steps>
-
-1. **Verify fully constrained**
-
-   Check solver messages panel
-
-2. **Close sketch**
-
-   Click **Close** button
-
-3. **Pad the link**
-
-   - Select the sketch
-   - Click **Pad** tool
-   - Length: Click **ƒx** → `Spreadsheet.LinkThickness`
-   - Click **OK**
-
-</Steps>
-
-**Check it:** one solid 120 × 20 × 8 mm with two holes of 8 mm diameter, 100 mm apart. If the solver message showed "Fully constrained" but the holes do not sit on A and B, a circle center was made coincident with the wrong purple point.
-
-</TabItem>
-</Tabs>
-
-## Part 6: Creating Link 2 (Crank)
-
-<InArticleAd />
-
-
-### Quick Creation Process
-
-Links 2, 3 and 4 repeat the steps of Link 1 with other joint points.
-
-:::caution[These links are not horizontal]
-In the master sketch Link 2 stands at 30°, and Links 3 and 4 are also inclined. The Rectangle tool makes sides that are held horizontal and vertical, so its rectangle cannot follow an inclined link. Draw the outline with four lines (**G, L**) joined end to end, and constrain them: top and bottom edges **parallel** (**P**) to the purple link line, the two end edges **perpendicular** (**N**) to the top edge, then the same four distances as Link 1. Four lines have 8 freedoms when joined; parallel and perpendicular remove 4, the distances the other 4.
+:::tip[Check it]
+Move the pointer over the corners: A (0, 0), B (100, 0), C (34.64, 20.00), D (97.14, 69.94).
 :::
 
-<Steps>
-
-1. **New Body → Rename to `Link2_Crank`**, and a **Sub-Shape Binder** of `MasterSketch` in it
-
-2. **New Sketch on XY_Plane**
-
-3. **Reference Master Sketch Geometry:**
-   - External geometry tool (G, X)
-   - Click the **line A to C** of the binder
-   - The line and the purple points A and C appear
-
-4. **Draw the Link:**
-   - Circle at point A, radius = `Spreadsheet.PinRadius`
-   - Circle at point C, radius = `Spreadsheet.PinRadius`
-   - Four lines around them, parallel and perpendicular to the link line
-   - Width = `Spreadsheet.LinkWidth`: `LinkWidth / 2` from A to each long edge
-   - Each end `Spreadsheet.LinkWidth / 2` beyond its hole center
-
-5. **Verify fully constrained and Close sketch**
-
-6. **Pad:**
-   - Thickness = `Spreadsheet.LinkThickness`
-
-</Steps>
-
-## Part 7: Creating Link 3 (Coupler)
+## Part 3: Creating Link 1, the Base
 
 <InArticleAd />
 
 
-### Quick Creation Process
+### Base: design intent
+
+Link 1 never moves, so it becomes the base. Its two pivots come from the master sketch, so they move when `Link1` changes.
+
+- **Plate 180 × 150 × 8 mm**, under the whole motion.
+- **Two bosses at A and B**, 24 mm across and 6 mm high: the crank and the follower ride on them, clear of the plate.
+- **A blind bore of 8 mm in each boss**, for a pivot pin pressed in. The bore has a floor, so the pin always stands at the right height.
+- **Four 4.5 mm holes** for M4 screws, and a 1 mm chamfer, because hands touch these edges.
+
+### Borrow the pivots
+
+A sketch inside a body may only use geometry of that body. A **Sub-Shape Binder** is a live copy of the master sketch inside the body.
 
 <Steps>
 
-1. **Body:** Create and rename to `Link3_Coupler`, with its own Sub-Shape Binder of the master sketch
+1. Workbench **Part Design**, **New Body**, **F2**, `Base`.
 
-2. **Sketch on XY_Plane**
-
-3. **Reference the line C to D** of the binder (External geometry tool)
-
-4. **Draw the link:**
-   - Circles at both ends
-   - Four lines, as for the crank
-   - All dimensions from spreadsheet
-
-5. **Pad** with thickness parameter
+2. Click `MasterSketch` in the tree, then **Sub-Shape Binder**, the green icon. A `Binder` appears inside Base. Click `MasterSketch` again and press **Space** to hide it, so that your next clicks hit the binder.
 
 </Steps>
 
-## Part 8: Creating Link 4 (Follower)
-
-<InArticleAd />
-
-
-### Quick Creation Process
-
-<Steps>
-
-1. **Body:** Create and rename to `Link4_Follower`
-
-2. **Sketch on XY_Plane**
-
-3. **Reference the line B to D** of its own binder of the master sketch
-
-4. **Draw the link:**
-   - Circles, four lines as for the crank
-   - Spreadsheet-driven dimensions
-
-5. **Pad** with thickness parameter
-
-</Steps>
-
-## Part 9: Assembly
-
-<InArticleAd />
-
-
-The master sketch shows the linkage in one position. An assembly joins the four plates with constraints between parts, so that you can drag the crank and watch the motion that the theorem predicts.
-
-:::caution[Which Assembly workbench these steps use]
-These steps use the Assembly workbench built into FreeCAD 1.0 and later, run in 1.1. In 0.21 you install an add-on (A2plus or Assembly3), where a Revolute joint is called axisCoincident or Axial Alignment.
+:::caution[Borrowed lines are helpers: press G, N first]
+**External geometry** borrows a line for a sketch. If you borrow it in the normal way, FreeCAD counts it as part of the outline, and **Pad** stops with *Wire is not closed*. So each time: **G**, **N** (construction on), borrow the line, **G**, **N** (construction off), then draw.
 :::
 
-### Assembly Strategy
-
-Link 1 is grounded. Each of the four joints is a pin, and a pin must leave rotation free. So at each joint you line up two hole axes with a **Revolute** joint, and you never fix one moving link to another. As in the slider crank, the last pin of the loop, D, is a **Cylindrical** joint, because in 3D a fourth Revolute joint would repeat what the other three already hold.
-
-### Creating the Assembly
-
-<Tabs>
-<TabItem label="Setup">
+### Base: steps
 
 <Steps>
 
-1. **Switch to Assembly workbench**
+1. **The plate.** **New Sketch** on the **XY-plane**, **OK**. **G**, **N**. **External geometry** (**G**, **X**), click the binder's line from A to B, **Esc**. **G**, **N**. **Rectangle** round both pivots.
 
-   Use workbench dropdown
+2. **Four sizes, each from a pivot to an edge.** **Dimension**, click the pivot, then the edge:
+   - A to the left edge `60`
+   - A to the bottom edge `60`
+   - A to the top edge `90`
+   - B to the right edge `20`
 
-2. **Create new assembly**
+   **Fully constrained**. **OK**. **Pad** `8` mm. The plate is 180 × 150, and it grows when `Link1` grows, because its right edge hangs on B.
 
-   Assembly → **New Assembly**
+3. **The bosses.** Click the plate's top face, **New Sketch**. The plate now hides the line you need: click `Pad` in the tree and press **Space**. **G**, **N**, **External geometry** on the line A to B, **G**, **N**. Click `Pad`, **Space** again. **Circle** on A, **Circle** on B. Click both, **Equal**. One **Dimension** on one of them: `24`. **OK**. **Pad** `6` mm.
 
-3. **Add all four parts**
+4. **The bores.** Click the top of a boss, **New Sketch**. **G**, **N**, **External geometry** on the rims of both bosses, **G**, **N**. A circle on each center, any size: they only say where. **OK**. **Hole**: **Diameter** `8`, **Depth type** Dimension, **Depth** `12`. Clear the tick at **Drill angle**: a flat floor for the pin. **OK**.
 
-   **Insert Component** (**I**):
-   - Link1_Ground
-   - Link2_Crank
-   - Link3_Coupler
-   - Link4_Follower
+5. **Four places for the screws.** Click the plate's top face, **New Sketch**. **G**, **N**, **External geometry**, one click on the plate's **face** borrows all four edges. Still in construction, draw a **Rectangle** a little inside. **Dimension** from each of its edges to the plate's edge: `8`, four times. **G**, **N**. A **Circle** on each corner. 4 degrees of freedom stay, the four sizes. That is right: the Hole tool sets them. **OK**.
 
-</Steps>
+6. **Hole**: **Diameter** `4.5`, **Depth type** Through all. **OK**.
 
-</TabItem>
-<TabItem label="Ground Link">
+7. **Chamfer.** Click one top edge of the plate, hold **Ctrl** and click the other three. **Chamfer** `1` mm, **OK**.
 
-<Steps>
-
-1. Select **Link1_Ground** in the assembly
-
-2. Click **Toggle Grounded** (**G**)
-
-3. Link 1 is now locked in place. All motion is measured from it
+8. Click `Binder` in the tree and press **Space**. Its work is done, and it would show through in the assembly.
 
 </Steps>
 
-</TabItem>
-<TabItem label="Pin Joints">
-
-**Join the holes at all four joints.** For each joint pick the circular hole edge on the front face of the first link, then the hole edge on the back face (the sketch plane side) of the second: the second link comes to rest on the first.
-
-<Steps>
-
-1. **Joint A (Link 1 - Link 2):** **Revolute Joint** (**R**), Link 1 hole at A, then Link 2 hole at A
-
-2. **Joint B (Link 1 - Link 4):** Revolute, Link 1 hole at B, then Link 4 hole at B
-
-3. **Joint C (Link 2 - Link 3):** Revolute, Link 2 hole at C, then Link 3 hole at C
-
-4. **Joint D (Link 4 - Link 3):** **Cylindrical Joint** (**C**), Link 4 hole at D, then Link 3 hole at D
-
-</Steps>
-
-The plates now stand in three layers: Link 1, then the crank and the follower (which never meet), then the coupler.
-
-</TabItem>
-<TabItem label="Testing">
-
-**Test the mechanism:**
-
-<Steps>
-
-1. **Drag Link 2** (the crank) in the assembly view
-
-2. **Compare with the prediction:**
-   - Link 2 turns through a full 360°
-   - Link 4 swings through about 70° and returns
-   - Link 4 never makes a full turn
-
-</Steps>
-
-This is the crank-rocker that the sum test predicted from the lengths alone.
-
-**Check it:** in FreeCAD 1.1 this model turned a full crank turn with no two plates overlapping. The follower swung between its two limits through 69.8°, and the angle between coupler and follower (the transmission angle) stayed between 46.6° and 137.8°, inside the usual 40° to 140°. **Tools → Measure** on the hole edges at C and D reads 80 mm in every position. A common mistake: the model will not drag at all, because a joint is Fixed or the crank is grounded as well as Link 1.
-
-:::caution[If Mechanism Won't Move]
-- Check that **only Link 1** is grounded
-- Joints A, B and C are **Revolute**, D is **Cylindrical** (not Fixed)
-- Remove any redundant joints
-- Ensure proper hole alignment
+:::tip[Check it]
+**Mass Properties**, the small weight in the toolbar: **219.38 ml**. With the material `Aluminum-Generic` the base weighs 592.3 g. If you have not used the tool before, [this part of the slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#volume-mass-and-balance-point-mass-properties) shows it click by click.
 :::
 
-</TabItem>
-</Tabs>
-
-## Part 10: Technical Drawing
+## Part 4: Creating Link 2, the Crank
 
 <InArticleAd />
 
 
-### Creating Professional Documentation
+### Crank: design intent
+
+A plate 20 mm wide and 8 mm thick with round ends. Round ends follow the pins, so no corner sticks out to hit a neighbor.
+
+- **Hole at A, radius 4.2:** the crank turns on the pivot pin, with 0.2 mm to spare all round.
+- **Hole at C, radius 4:** the crank pin is pressed in and turns with the crank.
+- **Counterbore at A, 14 mm wide and 3 deep:** the head of the pivot pin sinks into it, because the coupler passes over A.
+
+### Crank: steps
 
 <Steps>
 
-1. **Switch to TechDraw workbench**
+1. Hide the base. **New Body**, `Link2_Crank`. **New Sketch** on the **XY-plane**, **OK**. No binder this time: the link needs only its length.
 
-2. **Create a page:**
+2. **Slot** (**G**, **S**): click the origin, then a point on the red axis to the right. Two half circles and two lines. Pull the outline a little wider if it is thin.
 
-   - **New Page From Template** (Insert Page in 0.21)
-   - Choose template: **A4_Portrait**
+3. **Two holes.** Start **Circle** with the pointer away from the origin, then click the origin and drag out: a tool that starts while the pointer already rests on the origin does not catch it. A second circle on the center of the other end.
 
-3. **Add views:**
+4. **The length first.** **Dimension**, the origin, then the far center: `=Spreadsheet.Link2`.
 
-   - Select the **Link3_Coupler** body, then **New View**
-   - Position the view by dragging
-   - Add additional projections: top view, side view
+5. **The radii.** On a circle **Dimension** gives the diameter. Press **M** before you place it and it gives the radius:
+   - hole at the origin `=Spreadsheet.PinRadius + Spreadsheet.Clearance`
+   - far hole `=Spreadsheet.PinRadius`
+   - the round end `=Spreadsheet.LinkWidth / 2`
 
-4. **Add dimensions:**
+6. The panel must say **Fully constrained**. With one freedom left the pad still works and the part looks right, until the table changes. **OK**.
 
-   - Use Dimension tools: Horizontal, Vertical, Radius
-   - Click features to dimension them
-   - Include: Overall length, width, hole diameters, hole spacing
+7. **Pad**, length `=Spreadsheet.LinkThickness`. **OK**.
 
-5. **Title block:**
-
-   - Double-click text fields in template
-   - Enter:
-     - Part name: "Link 3 - Coupler Plate"
-     - Material: (e.g., "Steel", "Aluminum 6061")
-     - Scale
-     - Your name and date
-
-6. **Export:**
-
-   - **Export Page as PDF** (TechDraw menu)
+8. Click the top face, **New Sketch**, **Circle** on the origin, `14`. **OK**. **Pocket** `3` mm. **OK**.
 
 </Steps>
 
-## Part 11: Testing Parametric Control
+:::tip[Check it]
+**Mass Properties:** 7.77 ml, 20.98 g in aluminum. Center of gravity at X = 20.87, a little past the middle: the counterbore took metal from the end at A.
+:::
+
+## Part 5: Creating Link 3, the Coupler
 
 <InArticleAd />
 
 
-Now change lengths and see what the model does. Before each recompute, add the shortest to the longest and compare with the other two, so that you know what to expect.
+The coupler turns on both of its pins, so both holes are running holes, and it needs no counterbore.
+
+<Steps>
+
+1. Hide the crank. **New Body**, `Link3_Coupler`. **New Sketch** on the **XY-plane**.
+
+2. **Slot** from the origin along the red axis, a **Circle** on each center. Click both circles, **Equal**.
+
+3. **Dimension**: origin to the far center `=Spreadsheet.Link3`. With **M** for the radius: one hole `=Spreadsheet.PinRadius + Spreadsheet.Clearance`, the round end `=Spreadsheet.LinkWidth / 2`. **Fully constrained**, **OK**.
+
+4. **Pad** `=Spreadsheet.LinkThickness`. **OK**.
+
+</Steps>
+
+:::tip[Check it]
+**Mass Properties:** 14.43 ml, 38.95 g. Center of gravity at X = 40.00, exactly the middle: both ends are the same. Problem 5 calculates this volume by hand.
+:::
+
+## Part 6: Creating Link 4, the Follower
+
+<InArticleAd />
+
+
+The follower is the crank again, only longer: it turns on a pivot pin at B and carries pin D.
+
+<Steps>
+
+1. Hide the coupler. **New Body**, `Link4_Follower`. The sketch of the crank once more, with `=Spreadsheet.Link4` for the length. The hole at the origin is the running hole, the far hole is the pressed one.
+
+2. **Pad** `=Spreadsheet.LinkThickness`.
+
+3. Top face, **New Sketch**, **Circle** on the origin, `14`. **Pocket** `3` mm.
+
+</Steps>
+
+:::tip[Check it]
+**Mass Properties:** 12.57 ml, 33.94 g. Then change `Link4` to 90 in the table: the plate grows and nothing breaks. Set it back to 70.
+:::
+
+## Part 7: Creating the Pins
+
+<InArticleAd />
+
+
+Heights follow one rule: each moving layer clears the next by 0.5 mm. The pins are what hold the layers there.
+
+| Layer | Height above the bench (mm) |
+|---|---|
+| Base plate, bosses | 0 to 8, bosses to 14 |
+| Crank and follower, on the bosses | 14 to 22 |
+| Heads of the pivot pins, in the counterbores | 19.2 to 21.5 |
+| Coupler, 0.5 above both | 22.5 to 30.5 |
+| Knob of the crank pin | 31 to 43 |
+
+The crank and the follower share a layer. With these lengths their center lines stay at least 40 mm apart over a full turn, so the 20 mm plates never meet.
+
+Give each pin its own **New Body**, start on the **XY-plane** with a circle on the origin, and hide it when it is done.
+
+**PivotPin.** The crank and the follower turn on it. You make it once and use it twice.
+
+<Steps>
+
+1. Circle `8`, **Pad** `17.2` mm.
+
+2. Click the bottom edge, **Chamfer** `0.4` mm: the pin finds its bore and does not scrape it.
+
+3. Click the top face, **New Sketch**, circle `13`, **Pad** `2.3` mm: the head that holds the link down.
+
+</Steps>
+
+**CrankPin.** The coupler turns on it, and you turn the machine by its knob.
+
+<Steps>
+
+1. Circle `8`, **Pad** `17` mm. Bottom edge, **Chamfer** `0.4` mm.
+
+2. Top face, **New Sketch**, circle `16`, **Pad** `12` mm: the knob.
+
+3. Its top edge, **Fillet** `2` mm. No sharp edge for the hand.
+
+</Steps>
+
+**PinD.** It joins the coupler to the follower. An e-clip, a small spring ring, snaps into its groove and holds the coupler on.
+
+<Steps>
+
+1. Circle `8`, **Pad** `19.5` mm. Click the round side, **Chamfer** `0.4` mm: one click takes both ends.
+
+2. Open **Origin** in the tree, click the **XZ-plane**, **New Sketch**. **V**, **F**.
+
+3. A small **Rectangle** at the right edge, near the top. **Dimension**: top edge `1`, right edge `0.8`, origin to its left edge `3.4`, origin to its lower edge `17`. **OK**.
+
+4. **Groove**: the axis and the angle, 360°, are already right. **OK**.
+
+</Steps>
+
+:::tip[Check it]
+**Mass Properties**, volumes: PivotPin 1.17 ml, CrankPin 3.22 ml, PinD 0.97 ml. In `Steel-Generic` the three weigh 9.2, 25.5 and 7.6 g. Seven bodies in the tree, none with a red mark.
+:::
+
+## Part 8: Assembly
+
+<InArticleAd />
+
+
+### Count before you click
+
+Seen from above, in the plane, the machine is easy to count: three moving links with 3 freedoms each, less 2 for each of the four joints, $3 \times 3 - 4 \times 2 = 1$. FreeCAD works in space, where a free part has 6. The panel of each joint shows how many are left, so you can follow the count.
+
+| Step | Joint | Takes away | Left |
+|---|---|---|---|
+| Crank on the base, at A | Revolute | 5 of 6 | 1 |
+| Follower on the base, at B | Revolute | 5 of 6 | 2 |
+| Coupler, still free | none | 0 of 6 | 8 |
+| Coupler on pin D | Ball | 3 | 5 |
+| Coupler on the crank pin | Cylindrical | 4 | **1** |
+
+Four pins, so four Revolutes? The last two would take 10, and only 7 may go: 8 less the crank angle. The solver then has rules that say the same thing twice, and it stops with **Over-constrained**. Ball and Cylindrical take exactly 7.
+
+### How to pick
+
+- Keep the seven bodies **hidden**. The assembly makes its own copies.
+- Bring in **one part at a time**, pull it clear by its arrows, then join it.
+- Click the **edge** of a hole. Small axes show where the joint will sit: they must stand in the middle of the hole. If the list says Vertex, **Cancel** and click another part of the rim.
+- **5** looks from below, **2** from above, **0** from the corner. The panel stays open while you turn the view.
+
+### Assembly steps
+
+<Steps>
+
+1. **Base.** Workbench **Assembly**, **New Assembly** (**A**), **Insert Component** (**I**), `Base`. FreeCAD asks whether to ground it: **Yes**. **OK**.
+
+2. **Two pivot pins.** Insert `PivotPin` twice and pull them clear by the **green** arrow, one to the back and one to the front. **Fixed**: from above, the **middle** of the bore's flat floor at A; from below, the **middle** of a pin's flat foot. **OK**. The same at B with the other pin.
+
+3. **Crank and its pin.** Insert `Link2_Crank` and `CrankPin`. Join them first, while they are free, as you would at the bench. **Fixed**: from below, the edge of the small hole at C, then the flat foot of the pin.
+
+4. **Crank on the base.** **Revolute**: the top rim of the boss at A, then the lower round edge of the crank at its end A. The panel says **1**.
+
+5. **Follower and pin D,** the same way. **Fixed**: from below, the edge of the small hole at D, then the foot of `PinD`. **Revolute**: the top rim of the boss at B, then the lower round edge of the follower at its end B. The panel says **2**.
+
+6. **Set the pose.** Look from above (**2**). Pull the follower until it points up and a little left, about 105°, and the crank until it points right and up, about 30°. Both ends stand above the line from A to B. This decides which way the loop closes, as D did in the sketch.
+
+7. **Coupler on pin D.** Insert `Link3_Coupler` and lift it by its **blue** arrow. **Ball**: the rim of the follower's hole at the foot of pin D, then the lower round edge of the coupler's far end. Open **Show advanced offsets** and set **Z** of the first to `0.5` mm, the gap between the layers. **OK**. The panel says **5**.
+
+8. **Coupler on the crank pin.** From above, swing the free end of the coupler next to the knob. **Cylindrical**: the small round edge on top of the knob, then the top rim of the coupler's hole. The panel says **1**.
+
+</Steps>
+
+Save now.
+
+:::caution[If the machine folds over]
+Turn it by the knob and at some point D may jump to the other side of the ground line. That is the second way the loop closes. A real linkage would have to come apart to get there. FreeCAD only looks for the nearest answer. **Ctrl+Z** brings it back. For a full turn use **Simulation**: it goes in small steps and stays on its side.
+:::
+
+### Let it run
+
+<Steps>
+
+1. In the assembly tools click **Simulation**, then the green **plus**.
+
+2. **Joint**: the first Revolute, the crank's. **Type**: Angular. **Formula**: `initialValue + 2*pi*time`. The angle is in radians, so this is one turn in each second. **OK**.
+
+3. **Generate**. 101 frames. Drag the **frame** slider and stop at 26, 51 and 76: a quarter, a half and three quarters of a turn. Then press play.
+
+</Steps>
+
+Watch the two ends of the swing:
+
+- The crank turns all the way. The follower goes to 161.8° from the ground line, comes back to 92.0°, and turns again: a swing of **69.8°**, as calculated.
+- At each end of the swing the crank and the coupler lie in one line. There the follower stands still for a moment and the crank does not.
+- The angle between the coupler and the follower stays between 46.6° and 137.8°, inside the usual 40° to 140°. Near 90° the coupler pushes the follower round. Near 0° or 180° it would only push it against its pivot.
+
+Stop, then **OK**: the machine goes back to where it started.
+
+## Part 9: Technical Drawing
+
+<InArticleAd />
+
+
+The workshop does not open your model. It reads a drawing. One sheet must give it the sizes, the limits on the sizes that matter, and a cut that shows the pins in their holes.
+
+### Hold the machine still
+
+The best cut runs along the ground line, through A and B. With the crank at 30° it would miss the crank pin. With the crank **on** the ground line it goes through A, C and B, and one cut shows three pins. The last freedom is the crank angle, so one more joint takes it away.
+
+<Steps>
+
+1. From above (**2**), pull the crank close to the ground line, pointing to B.
+
+2. **Perpendicular**: the straight left edge of the base plate, then a long edge of the crank. The crank lies exactly on the line, and the panel says **Fully constrained**. **OK**, save.
+
+</Steps>
+
+To let the machine turn again, delete this joint. Parallel, with the front edge, looks as good and gives *Over-constrained*: it holds two turns, and only one is free.
+
+:::tip[Check it]
+**Measure** the rim of the hole at A, then with **Ctrl** the round top edge of pin D. Δx is **82.5** mm and Δy **67.8** mm. By hand: the follower and the coupler close a triangle on C to B, 60 mm long.
+:::
+
+### The page and the plan
+
+<Steps>
+
+1. If `Assembly` is bold in the tree, it is still open, and FreeCAD jumps back to it from the sheet at every **OK**. Double-click it until the name is thin.
+
+2. Workbench **TechDraw**. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. If this is your first sheet, set the drawing rules once, as in the [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#the-page-and-the-plan): section line ISO, pattern `Diagonal4`, section face white.
+
+3. **The plan.** Click `Assembly` in the tree, **New View**, scale 1 : 1, the **down** arrow, **OK**. In its properties **X** `123`, **Y** `144`.
+
+4. **Section A-A.** Click the plan, **Section View**, the picture with **both arrows up**, **Identifier** A. FreeCAD offers Y 15, the middle of the plate, where there is no pin. Type **Y** `0`. X 30 and Z 21.5 stay. **OK**. Then **X** `123`, **Y** `259`: above the plan, where first angle projection puts the front view. Set **Cut Surface Display** to *Hide*: this view gives the outline and the letters.
+
+</Steps>
+
+### Hatching: three layers
+
+Parts that touch are hatched in different directions, so a reader sees where one ends and the next begins. Lay three cuts on the same place, like tracing paper, in this order:
+
+| Layer | Parts | Letter | Cut Surface Display |
+|---|---|---|---|
+| 1 | Crank, follower | B | *PatHatch*, `Diagonal5` |
+| 2 | Base, coupler | C | *PatHatch*, `Diagonal4` |
+| 3 | Both pivot pins, crank pin | D | *Color*, white: a pin cut along its length is not hatched |
+
+For each layer:
+
+<Steps>
+
+1. Click its parts in the assembly (hold **Ctrl**), **New View**, the **down** arrow, **OK**. Set its **Y** to `-80`: it lies below the sheet and does not print.
+
+2. With that view selected, **Section View**, **both arrows up**, the letter from the table, and the **same cut position**: `30`, `0`, `21.5`. **OK**.
+
+3. In its properties: **X** `123`, **Y** `259`, **Caption** empty, **Cut Surface Display** and **Name Geom Pattern** from the table. Tick **Lock Position**, so that a drag cannot pull the layers apart.
+
+</Steps>
+
+Pin D is not cut. It stands behind the cut, so you see only its outline.
+
+### Sizes, list and frames
+
+<Steps>
+
+1. **180 and 150.** The plate has a chamfer, so it has two lines at each edge, and the inner one gives 178 and 148. Zoom in at a corner and click the **outer** line, **V**, **F**, **Dimension**, then a free place. **Esc** ends the tool.
+
+2. **100, pivot to pivot.** Click the plan, so that its small center dots show. Click the dot of A, **Ctrl** and the dot of B, **Dimension**. Two circles give 86.5 or 113.5, the distance between their rims.
+
+3. **8 and 43.** Select the three hatched sections in the tree and press **Space**: they hide. On the outline that is left measure the plate, `8`, again on the outer line, and from the bottom edge to the top of the knob, `43`. Show the three sections again.
+
+4. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows below, click cell A1 and press **Ctrl+V**. The e-clip is bought, so it has a row and no model.
+
+   ```text
+   Item	Qty	Name	Material	Note
+   1	1	Base, link 1 (ground)	EN AW-6082 T6	bores 8 H7
+   2	1	Link 2, crank	EN AW-6082 T6	8.4 H8 and 8 H7
+   3	1	Link 3, coupler	EN AW-6082 T6	2x 8.4 H8
+   4	1	Link 4, follower	EN AW-6082 T6	8.4 H8 and 8 H7
+   5	2	Pivot pin, head 13	Steel 1.4305	8 p6, ground
+   6	1	Crank pin with knob	Steel 1.4305	8 p6, ground
+   7	1	Pin D, clip groove	Steel 1.4305	8 p6, ground
+   8	1	E-clip, groove 6.8	Spring steel	bought, not drawn
+   ```
+
+5. **On the page:** click `ItemList` in the tree, **Spreadsheet View**, range `A1` to `E9`, **OK**. Then **X** `338`, **Y** `120`.
+
+6. **A small picture.** Turn the 3D view to the corner (**0**). Back on the page click `Assembly`, **New View**, the **camera** button, scale Custom 1 : 2. **X** `338`, **Y** `224`.
+
+7. **Balloons.** Click `View` in the tree, **Balloon Annotation**, then the part. The number counts up by itself, so take the parts in the order of the list, 1 to 7. Number 8, the clip, points to the groove of pin D, which only the cut shows: click `Section` first. If its circle lands on the frame, set its **X** `86` and **Y** `17`.
+
+8. **Fits.** In `⌀8 H7/p6`, 8 is the size in millimeters, H7 is the hole and p6 is the pin. To see what the letters do, open [Limits and fits](/learn/concepts/limits-and-fits/), set **Basic size** to 8 mm and press **H7/p6**: no gap is left, so the pin stays. On the sheet a fit is a balloon without a circle. Click `Section003`, the top layer, and put one on the pivot pin inside the base. Double-click it: text `⌀8 H7/p6`, size `3.5`, bubble shape **None**. The same way `⌀8.4 H8` on the crank's hole.
+
+9. **Frames.** Save these three files: <a href="/media/cad/four-bar/symbols/position-frame.svg" download>position</a>, <a href="/media/cad/four-bar/symbols/parallelism-frame.svg" download>level with A</a> and <a href="/media/cad/four-bar/symbols/datum-a.svg" download>datum A</a>. **TechDraw → TechDraw Views → Insert SVG** puts one in the middle of the sheet, and you drag it into place.
+   - *Position* goes right under `⌀8 H7/p6`.
+   - *Datum A* touches the base from below.
+   - For *level with A*, first write the note `2x boss top` as a balloon without a circle that points to a boss, then put the frame under it. The other way round, the frame catches your double-click.
+
+10. **Notes.** Click an **empty** place on the sheet, or the text ties itself to the last frame. **Rich Text Annotation**, size 10, at the bottom left, and paste:
+
+    ```text
+    FITS, ISO 286-2 (mm). Small picture 1 : 2.
+    Pins in base, crank and follower: ⌀8 H7 8.000 / 8.015,
+    pin ⌀8 p6 8.015 / 8.024: pressed in.
+    Links on the pins: ⌀8.4 H8 8.400 / 8.422: they turn.
+    Base: 4x ⌀4.5 through, 8 from the edges. Break sharp edges 0.2.
+    ```
+
+11. **Title block.** **TechDraw → Page → Update Template Fields**: your name, the date and the title. Then double-click every sample name that is left, such as the material and the person who approved it.
+
+12. **TechDraw → Page → Export Page as PDF.** Open the PDF before you send it, because the screen and the print can differ.
+
+</Steps>
+
+## Part 10: Testing Parametric Control
+
+<InArticleAd />
+
+
+Now change lengths and see what the model does. Before each change, add the shortest to the longest and compare with the other two, so that you know what to expect. Delete the **Perpendicular** joint first if you want to turn the machine.
 
 ### Verification Tests
 
 <Tabs>
-<TabItem label="Test 1: Basic Update">
+<TabItem label="Test 1: One length">
 
 <Steps>
 
-1. **Open Spreadsheet**
+1. Double-click **Spreadsheet** in the tree. Click cell **B3**, type `50`, **Enter**. Press **Ctrl+R** (recompute) if a part has not followed.
 
-   Double-click Spreadsheet in tree
+2. The line A to C in the master sketch is longer, the crank plate has grown with it, and the assembly still closes.
 
-2. **Change Link2 to 50mm**
-
-   - Click cell B3
-   - Type: `50`
-   - Press Enter
-
-3. **Recompute**
-
-   Press **Ctrl+R** or click Recompute button
-
-4. **Observe changes:**
-
-   - The crank line in the master sketch is longer
-   - Joint C has moved, and with it the holes of Link 2 and Link 3
-   - The assembly still closes
+3. $50 + 100 = 80 + 70$: exactly the limit. At one point of the turn all four links lie in one line, and a real machine can jam there. Set Link2 back to 40.
 
 </Steps>
 
-One number moved a joint in three objects. Note that 50 mm is exactly the limit, $50 + 100 = 80 + 70$. Set Link2 back to 40 before you test motion.
+</TabItem>
+<TabItem label="Test 2: Grashof">
+
+| | Link1 | Link2 | Link3 | Link4 | $S + L$ | $P + Q$ | Motion |
+|---|---|---|---|---|---|---|---|
+| Lesson | 100 | 40 | 80 | 70 | 140 | 150 | Crank-rocker: the crank turns fully, the follower swings |
+| Coupler shortest | 100 | 80 | 40 | 70 | 140 | 150 | Double-rocker: crank and follower both swing, only the coupler can turn fully |
+| Ground shortest | 40 | 100 | 80 | 70 | 140 | 150 | Double-crank: crank and follower both turn fully |
+| Crank 60 | 100 | 60 | 80 | 70 | 160 | 150 | Not Grashof: no link turns fully, the crank rocks between two limits |
+
+The first three rows are the same four lengths, and only their places differ. In rows 2 and 3 the crank and the follower meet in their shared layer, so watch these two in the **master sketch**: change `CrankAngle` in the table and look at the lines. In the last row a pull past the limit can take a pin out of its hole, because FreeCAD does not stop a crank as metal does: **Ctrl+Z**.
 
 </TabItem>
-<TabItem label="Test 2: Grashof Configurations">
-
-**Configuration 1: Crank-Rocker (original)**
-
-Link1 = 100, Link2 = 40, Link3 = 80, Link4 = 70
-
-$$S + L = 40 + 100 = 140 \leq P + Q = 80 + 70 = 150 \text{ (Grashof ✓)}$$
-
-- Link2 rotates fully 360°
-- Link4 oscillates
-
-**Configuration 2: Double-Rocker**
-
-Link1 = 100, Link2 = 80, Link3 = 40, Link4 = 70
-
-$$S + L = 40 + 100 = 140 \leq P + Q = 80 + 70 = 150 \text{ (Grashof ✓)}$$
-
-- Now Link3 (the coupler) is shortest
-- Both links joined to ground oscillate, and only the coupler can turn fully
-- If instead the shortest link is the ground (Link1 = 40, Link2 = 100), both Link2 and Link4 rotate fully: a double-crank
-
-**Configuration 3: Non-Grashof**
-
-Link1 = 100, Link2 = 60, Link3 = 80, Link4 = 70
-
-$$S + L = 60 + 100 = 160 > P + Q = 80 + 70 = 150 \text{ (not Grashof)}$$
-
-- No link can rotate fully: Link2 only rocks between two limits
-- Compare with Link2 = 50, where $S + L = 150 = P + Q$: the limiting case, in which the links can line up and the mechanism may lock up
-
-</TabItem>
-<TabItem label="Test 3: Extreme Values">
+<TabItem label="Test 3: Extreme values">
 
 <Steps>
 
-1. Set **Link2 = 60, Link3 = 120**
+1. **Link2 = 60, Link3 = 120.** The model rebuilds, but check the sums: $60 + 120 = 180$ is more than $100 + 70 = 170$, so this linkage cannot turn fully.
 
-2. Recompute
+2. **All four links 80.** The follower copies the crank: a parallelogram.
 
-3. The model rebuilds, but check the sums: $60 + 120 = 180$ is more than $100 + 70 = 170$, so this linkage cannot turn fully
+3. **Link3 = 150,** with the lesson's other lengths. The master sketch reports an error.
 
 </Steps>
-
-Try different ratios:
-- Long coupler: Link3 = 150
-- Short follower: Link4 = 40
-- Balanced: All links ≈ 80mm
 
 :::caution[When the sketch cannot be solved]
-With Link3 = 150 and the crank at 30°, the loop cannot close. The end of the crank is less than 70 mm from joint B, and links of 150 mm and 70 mm cannot span less than $150 - 70 = 80 \text{ mm}$. The master sketch reports a solver error. The error is correct: the linkage does not exist in that position. Set the crank angle to 60° and it closes.
+With Link3 = 150 and the crank at 30°, the loop cannot close. The end of the crank is less than 70 mm from joint B, and links of 150 mm and 70 mm cannot span less than $150 - 70 = 80 \text{ mm}$. The error is correct: the linkage does not exist in that position. Set `CrankAngle` to 60 and it closes.
 :::
 
 </TabItem>
 </Tabs>
 
+Set the values back to 100, 40, 80 and 70.
+
 :::tip[Instrument it]
-The CAD model predicts how the output rocker swings for each crank angle; instrument the built linkage to check it. Put an AS5600 magnetic encoder on the input crank pivot and another on the output joint, and the measured angle relationship is the real motion, including the play your model leaves out. Plot it beside the predicted curve: wear and a loose joint show as the two curves drifting apart. The [four-bar linkage experiments](/education/mechanism-design-simulation/four-bar-linkage-experiments/) lesson sets up this test.
+The CAD model predicts how the follower swings for each crank angle; instrument the built linkage to check it. Put an AS5600 magnetic encoder on the crank pivot and another on the follower pivot, and the measured angles are the real motion, including the play your model leaves out. Plot them beside the predicted curve: wear and a loose joint show as the two curves drifting apart. The [four-bar linkage experiments](/education/mechanism-design-simulation/four-bar-linkage-experiments/) lesson sets up this test.
 :::
 
 ## Engineering problems
@@ -983,40 +893,44 @@ A designer tries longer couplers in the spreadsheet, with the crank at 30°. The
 
 </details>
 
-### Problem 5: Pins and plate mass for link 3
+### Problem 5: Mass of the coupler, and the gap on its pins
 
-Link 3 is cut from 8 mm aluminium plate and turns on steel pins of 8 mm diameter. The pins must slide in by hand but not rattle, so the drawing calls for 8 H7/g6.
+The coupler is cut from 8 mm aluminum plate with round ends. It turns on steel pins ground to 8 p6, in holes of 8.4 H8.
 
 ```text
-   hole ⌀8 H7                     hole ⌀8 H7
-      ●──────────── 80 ────────────●
-   ├──────────────── 100 ─────────────┤
-   plate 20 wide, 8 thick, aluminium
+   hole ⌀8.4 H8                   hole ⌀8.4 H8
+    ╭──────────────────────────────────╮
+    │  ●──────────── 80 ────────────●  │  20 wide, 8 thick
+    ╰──────────────────────────────────╯
 ```
 
 **Given:**
-- Plate $(l_3 + 20) \times 20 \times 8$ mm with two holes of 8 mm diameter
-- Aluminium 2.70 g/cm³
-- ISO 286, over 6 up to 10 mm: H7 is 0 to +15 µm, g6 is −14 to −5 µm
+- Outline: a rectangle 80 × 20 mm and two half circles of radius 10 mm
+- Two holes of 8.4 mm, aluminum 2.70 g/cm³
+- ISO 286, over 6 up to 10 mm: H8 is 0 to +22 µm, p6 is +15 to +24 µm
 
-**Find:** the plate volume and mass, and the smallest and largest clearance of the pin fit.
+**Find:** the volume and the mass, and the smallest and largest clearance between hole and pin.
 
 <details>
 <summary>**Solution**</summary>
 
 <Steps>
 
-1. **Volume.**
+1. **Area.** Two half circles make one full circle:
 
-   $$V = 100 \times 20 \times 8 - 2 \times \pi \times 4^2 \times 8 = 16\,000 - 804.2 = 15\,196 \text{ mm}^3$$ ✅
+   $$A = 80 \times 20 + \pi \times 10^2 - 2 \times \pi \times 4.2^2 = 1600 + 314.16 - 110.84 = 1803.3 \text{ mm}^2$$ ✅
 
-2. **Mass.**
+2. **Volume.**
 
-   $$m = 15\,196 \times 0.00270 = 41.03 \text{ g}$$ ✅
+   $$V = 1803.3 \times 8 = 14\,427 \text{ mm}^3$$ ✅
 
-3. **Clearance.** Smallest: $8.000 - 7.995 = 0.005$ mm. Largest: $8.015 - 7.986 = 0.029$ mm. ✅
+3. **Mass.**
 
-4. **Answer and check.** <span data-check="15196" data-unit="mm³" data-label="Volume" /> <span data-check="41.03" data-unit="g" data-label="Mass" /> <span data-check="0.005" data-unit="mm" data-tol="0.001" data-label="Smallest clearance" /> <span data-check="0.029" data-unit="mm" data-tol="0.001" data-label="Largest clearance" /> FreeCAD gives the same volume: select the Link3 body and read `Shape.Volume` in the Python console. The clearance is never zero, so the pin always slides; in the drawing write `⌀8 H7` at the holes and `⌀8 g6` on the pin. ✅
+   $$m = 14\,427 \times 0.00270 = 38.95 \text{ g}$$ ✅
+
+4. **Clearance.** Smallest hole on the largest pin: $8.400 - 8.024 = 0.376$ mm. Largest hole on the smallest pin: $8.422 - 8.015 = 0.407$ mm. ✅
+
+5. **Answer and check.** <span data-check="14427" data-unit="mm³" data-label="Volume" /> <span data-check="38.95" data-unit="g" data-label="Mass" /> <span data-check="0.376" data-unit="mm" data-tol="0.001" data-label="Smallest clearance" /> <span data-check="0.407" data-unit="mm" data-tol="0.001" data-label="Largest clearance" /> **Mass Properties** on `Link3_Coupler` shows 14.43 ml and, with `Aluminum-Generic`, 38.95 g. The gap is never zero, so the coupler always turns. ✅
 
 </Steps>
 
@@ -1027,9 +941,9 @@ Link 3 is cut from 8 mm aluminium plate and turns on steel pins of 8 mm diameter
 <InArticleAd />
 
 
-1. Model a pin for each joint as a separate part.
+1. Model the e-clip for the groove of pin D: 0.7 mm thick, for a ⌀6.8 groove.
 2. Add a point on Link 3 away from the line C to D, and find its path as the crank turns.
-3. Make drawings of the other three links.
+3. Move the crank and the follower to different layers, so that the double-crank can turn without a collision. Which pins must grow?
 
 ## Common Issues and Solutions
 
@@ -1038,11 +952,15 @@ Link 3 is cut from 8 mm aluminium plate and turns on steel pins of 8 mm diameter
 
 | Problem | What to check |
 |---------|---------------|
-| Parts do not line up in the assembly | Every part sketch must take its two points from a Sub-Shape Binder of the same master sketch, with the External Geometry tool (G, X) |
-| The assembly does not move | Only Link 1 is grounded. A, B and C are Revolute, D is Cylindrical, and no moving link is fixed to another |
-| The master sketch has more than 1 degree of freedom | Each line needs its length, and the left end of Link 1 must be on the origin |
-| A part does not follow the spreadsheet | The dimension must show the ƒx sign. Check that the alias exists |
-| The master sketch gives a solver error after a change | The four lengths cannot close at this crank angle. Check the sums, or change the angle |
+| **Wire is not closed** at Pad | A borrowed line counts as part of the outline. Click it in the sketch and press **G**, **N**: it becomes construction |
+| **External geometry** does not take the line | The plate hides it: hide `Pad` with **Space**. Or you clicked `MasterSketch`: hide it, and click the `Binder` |
+| A slanted link gets the wrong length | The size was placed far from the line and holds only the level distance. Delete it, and place it close to the line |
+| The master sketch has more than 1 degree of freedom | Each line needs its length, and each corner must be joined |
+| The master sketch gives an error after a change | The four lengths cannot close at this crank angle. Check the sums, or change `CrankAngle` |
+| A part does not follow the table | Double-click the size: it must hold a formula. A typed number does not update |
+| **Over-constrained** | The coupler takes a Ball and a Cylindrical, not two Revolutes. Hold the crank with Perpendicular, not Parallel |
+| The assembly does not move | Only the base is grounded. Fixed joints only where a pin is pressed in. The panel must say 1 degree of freedom |
+| D jumps below the ground line | The loop closes in two ways. **Ctrl+Z**, and turn with **Simulation** |
 
 ## Next Steps
 
