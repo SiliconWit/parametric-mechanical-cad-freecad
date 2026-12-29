@@ -521,6 +521,7 @@ Four pins, so four Revolutes? The last two would take 10, and only 7 may go: 8 l
 
 - Keep the seven bodies **hidden**. The assembly makes its own copies.
 - Bring in **one part at a time**, pull it clear by its arrows, then join it.
+- A chamfer leaves **two** edges, 0.5 mm apart in height. Zoom in and take the one that borders the **flat face**, because that is where the parts touch. Round a hole that is the **wide** rim. The line at the bottom of the window shows the height of the point under the pointer, so you can check before you click.
 - Click the **edge** of a hole. Small axes show where the joint will sit: they must stand in the middle of the hole. If the list says Vertex, **Cancel** and click another part of the rim.
 - **5** looks from below, **2** from above, **0** from the corner. The panel stays open while you turn the view.
 
@@ -530,17 +531,17 @@ Four pins, so four Revolutes? The last two would take 10, and only 7 may go: 8 l
 
 1. **Base.** Workbench **Assembly**, **New Assembly** (**A**), **Insert Component** (**I**), `Base`. FreeCAD asks whether to ground it: **Yes**. **OK**.
 
-2. **Two pivot pins.** Insert `PivotPin` twice and pull them clear by the **green** arrow, one to the back and one to the front. **Fixed**: from above, the **middle** of the bore's flat floor at A; from below, the **middle** of a pin's flat foot. **OK**. The same at B with the other pin.
+2. **Two pivot pins.** Insert `PivotPin` twice and pull them clear by the **green** arrow, one to the back and one to the front. **Fixed**: from above, the rim of the small 3 mm hole in the bore's floor at A; from below, the **middle** of a pin's flat foot. **OK**. The same at B with the other pin.
 
-3. **Crank and its pin.** Insert `Link2_Crank` and `CrankPin`. Join them first, while they are free, as you would at the bench. **Fixed**: from below, the edge of the small hole at C, then the flat foot of the pin.
+3. **Crank and its pin.** Insert `Link2_Crank` and `CrankPin`. Join them first, while they are free, as you would at the bench. **Fixed**: from below, the wide rim of the hole at C, then the flat foot of the pin.
 
-4. **Crank on the base.** **Revolute**: the top rim of the boss at A, then the lower round edge of the crank at its end A. The panel says **1**.
+4. **Crank on the base.** **Revolute**: from above, the edge of the boss's flat top at A (height 14.00). From below, the wide rim of the crank's hole. The panel says **1**.
 
-5. **Follower and pin D,** the same way. **Fixed**: from below, the edge of the small hole at D, then the foot of `PinD`. **Revolute**: the top rim of the boss at B, then the lower round edge of the follower at its end B. The panel says **2**.
+5. **Follower and pin D,** the same way. **Fixed**: from below, the wide rim of the hole at D, then the foot of `PinD`. **Revolute**: from above, the edge of the boss's flat top at B. From below, the wide rim of the follower's other hole. The panel says **2**.
 
 6. **Set the pose.** Look from above (**2**). Pull the follower until it points up and a little left, about 105°, and the crank until it points right and up, about 30°. Both ends stand above the line from A to B. This decides which way the loop closes, as D did in the sketch.
 
-7. **Coupler on pin D.** Insert `Link3_Coupler` and lift it by its **blue** arrow. **Ball**: the rim of the follower's hole at the foot of pin D, then the lower round edge of the coupler's far end. Open **Show advanced offsets** and set **Z** of the first to `0.5` mm, the gap between the layers. **OK**. The panel says **5**.
+7. **Coupler on pin D.** Insert `Link3_Coupler` and pull it to the front by its **green** arrow. **Ball**: from above, the wide rim round pin D, on the follower. The height must say **22.00**: at 33.10 you have the top of the pin. From below, the wide rim of the coupler's hole at its far end. Open **Show advanced offsets** and set **Z** of the first to `0.5` mm, the gap between the layers. **OK**. The panel says **5**.
 
 8. **Coupler on the crank pin.** From above, swing the free end of the coupler next to the knob. **Cylindrical**: the small round edge on top of the knob, then the top rim of the coupler's hole. The panel says **1**.
 
