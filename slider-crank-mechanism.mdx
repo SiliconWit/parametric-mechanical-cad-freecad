@@ -528,7 +528,7 @@ A pin is made here as it is on a lathe: a round bar, then a head, an edge, a gro
 
 </Steps>
 
-**WristPin.** It joins the rod to the slider. An e-clip, a small spring ring, snaps into its groove and holds the rod on.
+**WristPin.** It joins the rod to the slider. An e-clip, a small spring ring, snaps into its groove and holds the rod on. The clip decides the groove: for an 8 mm pin DIN 6799 asks for clip 6, in a groove 6 mm across and 0.74 mm wide, at least 1.2 mm from the end.
 
 <Steps>
 
@@ -536,14 +536,14 @@ A pin is made here as it is on a lathe: a round bar, then a head, an edge, a gro
 
 2. **New Sketch**. The planes are inside the pin, so open **Origin** in the tree and click **XZ-plane**. Click **View Section**: it cuts the pin open, and you see what you draw.
 
-3. A small **Rectangle** at the right edge, near the top. **Dimension**: `1` wide, `0.8` high, `3.4` from the green axis to its left edge, `29` from the red axis to its bottom edge. **OK**.
+3. A small **Rectangle** at the right edge, near the top. **Dimension**: `1.5` wide, `0.74` high, `3` from the green axis to its left edge, `29` from the red axis to its bottom edge. **OK**.
 
 4. **Groove**: the axis and the angle, 360°, are already right. **OK**. A groove is a cut that goes round.
 
 </Steps>
 
 :::tip[Check it]
-**Mass Properties:** PivotPin 1.27 ml, CrankPin 3.33 ml, WristPin 1.57 ml. Eight bodies in the tree, none with a red mark.
+**Mass Properties:** PivotPin 1.27 ml, CrankPin 3.33 ml, WristPin 1.56 ml. Eight bodies in the tree, none with a red mark.
 :::
 
 ## Part 8: Assembly
@@ -697,7 +697,7 @@ If a wall covers the slider, the layers are in the wrong order: click the hidden
    6	1	Pivot pin, head 13	Steel 1.4305	8 p6, ground
    7	1	Crank pin with knob	Steel 1.4305	8 p6, ground
    8	1	Wrist pin, clip groove	Steel 1.4305	8 p6, ground
-   9	1	E-clip, groove 6.8	Spring steel	bought, not drawn
+   9	1	E-clip DIN 6799-6	Spring steel	bought, not drawn
    10	4	Screw ISO 4762 M4 x 10	Steel 8.8	bought, not drawn
    ```
 
@@ -1045,7 +1045,7 @@ The crank you modeled is made in steel for a small engine trainer. The pin hole 
 
 
 1. Put the crank thickness and the slider width in the spreadsheet, and make the channel follow the slider.
-2. Model the e-clip for the groove of the wrist pin: 0.7 mm thick, for a ⌀6.8 groove.
+2. Model the e-clip for the groove of the wrist pin: DIN 6799 size 6, 0.7 mm thick, for a ⌀6 groove.
 3. Give the crank a counterweight, so that its center of gravity comes back to X = 0. **Mass Properties** tells you when you are there.
 
 ## Common Issues and Solutions
