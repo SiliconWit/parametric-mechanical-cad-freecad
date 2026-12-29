@@ -219,11 +219,11 @@ A sketch counts the ways in which it can still move as **degrees of freedom**. A
 
 ### Move it before you build it
 
-Take the corner **D** with the mouse and pull. The whole linkage moves inside the sketch: the crank goes round, the follower swings. No part exists yet, and you can already see whether these four lengths do the job. Changing a length now costs one number in a table. After the metal is cut it costs new plates.
+Take the corner **C**, the end of the crank, with the mouse and pull it round. The whole linkage moves inside the sketch: the crank turns, the follower swings. No part exists yet, and you can already see whether these four lengths do the job. Changing a length now costs one number in a table. After the metal is cut it costs new plates.
 
 <Steps>
 
-1. Pull D back until it stands **above** the ground line, with C to its left. The loop can close in two ways, and the sketch keeps the one you leave.
+1. Pull C back to about 30°, up and to the right of A, with D **above** the ground line. The loop can close in two ways, and the sketch keeps the one you leave.
 
 2. **The angle.** **Dimension**, click link 1, then link 2, then a place between them. `=Spreadsheet.CrankAngle`. After the first click the panel may say *Redundant constraints* for a moment. The second click clears it.
 
@@ -954,6 +954,7 @@ The coupler is cut from 8 mm aluminum plate with round ends. It turns on steel p
 |---------|---------------|
 | **Wire is not closed** at Pad | A borrowed line counts as part of the outline. Click it in the sketch and press **G**, **N**: it becomes construction |
 | **External geometry** does not take the line | The plate hides it: hide `Pad` with **Space**. Or you clicked `MasterSketch`: hide it, and click the `Binder` |
+| The sketch does not move when you pull D | Crank and coupler stand in one line: the end of the swing, where a push on the follower moves nothing. Pull **C** |
 | A slanted link gets the wrong length | The size was placed far from the line and holds only the level distance. Delete it, and place it close to the line |
 | The master sketch has more than 1 degree of freedom | Each line needs its length, and each corner must be joined |
 | The master sketch gives an error after a change | The four lengths cannot close at this crank angle. Check the sums, or change `CrankAngle` |
