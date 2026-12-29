@@ -228,6 +228,13 @@ Click the tab **SliderCrank : 1** at the bottom to go back to the 3D view, then 
 <InArticleAd />
 
 
+### Once, before the first part: smooth curves
+
+FreeCAD draws a round edge as a chain of short straight lines, and its first setting is coarse: a pin looks like a pencil. The part itself is exact, only the picture is not. Set it once and it stays for every file.
+
+1. Workbench **Part Design**. **Edit → Preferences → Part/Part Design → Shape View**.
+2. **Maximum deviation** `0.05` %, **Maximum angular deflection** `5`°. **OK**.
+
 ### Design Intent
 
 The crank is a disc 10 mm thick with two holes. One size sets the motion: the distance from the center to the pin hole, `Spreadsheet.CrankRadius`. The others are for fit:
@@ -355,6 +362,33 @@ One tool tells you how much material a part has, what it weighs and where it bal
 Volume **48.91 ml**, center of gravity X = **−0.31 mm**. If the volume differs, check the two holes and the counterbore. From here on, each part of this lesson gives you its volume to compare. Problem 5 calculates both numbers by hand.
 :::
 
+### Color it, then hide it
+
+Grey parts are hard to follow once they move. Give each part a color when it is finished, by the **job** it does. The same color means the same job in every machine of this course.
+
+| Job | Part | Color |
+|---|---|---|
+| Stands still | Base, guide | FreeCAD's own grey, nothing to do |
+| You turn it | Crank | teal `#2fa79b` |
+| Passes the motion on | Connecting rod | amber `#e0a72e` |
+| Gives the motion you want | Slider | violet `#8d6bb8` |
+| Holds the others | Pivot pin, wrist pin | light steel `#dde1e5` |
+| Your hand goes here | Crank pin with its knob | dark `#3a3d42` |
+
+<Steps>
+
+1. Click `Crank` in the tree, then **View → Appearance** (`Ctrl+D`).
+
+2. Under **Material** click **Appearance**, then the button beside **Diffuse color**.
+
+3. In the box **HTML** type `#2fa79b`. **OK**, **Close**, **Close**.
+
+4. Click the crank in the tree and press **Space** to hide it.
+
+</Steps>
+
+Material first, color after: a new material brings its own color. And the color says nothing about the metal. The slider will be bronze in the workshop, and violet here, because its job is what you want to follow.
+
 ## Part 5: Creating the Connecting Rod
 
 <InArticleAd />
@@ -370,7 +404,7 @@ The **Slot** tool draws exactly this shape, with the tangents and the equal ends
 
 <Steps>
 
-1. Click `Crank` in the tree and press **Space** to hide it. **New Body**, **F2**, `ConnectingRod`. **New Sketch** on the **XY-plane**.
+1. **New Body**, **F2**, `ConnectingRod`. **New Sketch** on the **XY-plane**.
 
 2. **Slot**: click the **origin**, then a point on the **red axis** to the right, then move up a little and click for the width. 2 degrees of freedom are left: the length and the radius.
 
@@ -401,7 +435,7 @@ A block 40 × 30 mm and 20 mm tall that runs in the guide. The wrist pin is pres
 
 <Steps>
 
-1. Hide the rod. **New Body**, `Slider`. **New Sketch** on the **XY-plane**.
+1. Color the rod amber, `#e0a72e`, and hide it. **New Body**, `Slider`. **New Sketch** on the **XY-plane**.
 
 2. **Rectangle** (**G**, **R**) round the origin.
 
@@ -444,7 +478,7 @@ The lengths follow the table too. A longer stroke needs a longer guide, and a gu
 
 <Steps>
 
-1. Hide the slider. **New Body**, `Base`. **New Sketch** on the **XY-plane**. **Rectangle** round the origin, more of it to the right.
+1. Color the slider violet, `#8d6bb8`, and hide it. **New Body**, `Base`. **New Sketch** on the **XY-plane**. **Rectangle** round the origin, more of it to the right.
 
 2. **Dimension**, the plate:
    - top edge `=Spreadsheet.RodLength + 2 * Spreadsheet.CrankRadius + 55` (215)
@@ -502,7 +536,7 @@ Two rules say the same thing. Click the **orange number** in the panel: FreeCAD 
 
 ### Pins
 
-A pin is made here as it is on a lathe: a round bar, then a head, an edge, a groove. Give each its own **New Body**, start each on the **XY-plane** with a circle on the origin, and hide it when it is done.
+A pin is made here as it is on a lathe: a round bar, then a head, an edge, a groove. Give each its own **New Body**, start each on the **XY-plane** with a circle on the origin, and color and hide it when it is done: the pivot pin and the wrist pin `#dde1e5`, the crank pin `#3a3d42`.
 
 **PivotPin.** The crank turns on it.
 
