@@ -426,7 +426,7 @@ Give each pin its own **New Body**, start on the **XY-plane** with a circle on t
 
 </Steps>
 
-**PinD.** It joins the coupler to the follower. An e-clip, a small spring ring, snaps into its groove and holds the coupler on.
+**PinD.** It joins the coupler to the follower. An e-clip, a small spring ring, snaps into its groove and holds the coupler on. The clip decides the groove: for an 8 mm pin DIN 6799 asks for clip 6, in a groove 6 mm across and 0.74 mm wide, at least 1.2 mm from the end.
 
 <Steps>
 
@@ -434,14 +434,14 @@ Give each pin its own **New Body**, start on the **XY-plane** with a circle on t
 
 2. Open **Origin** in the tree, click the **XZ-plane**, **New Sketch**. **V**, **F**.
 
-3. A small **Rectangle** at the right edge, near the top. **Dimension**: top edge `1`, right edge `0.8`, origin to its left edge `3.4`, origin to its lower edge `17`. **OK**.
+3. A small **Rectangle** at the right edge, near the top. **Dimension**: top edge `1`, right edge `0.74`, origin to its left edge `3`, origin to its lower edge `17`. **OK**.
 
 4. **Groove**: the axis and the angle, 360°, are already right. **OK**.
 
 </Steps>
 
 :::tip[Check it]
-**Mass Properties**, volumes: PivotPin 1.17 ml, CrankPin 3.22 ml, PinD 0.97 ml. In `Steel-Generic` the three weigh 9.2, 25.5 and 7.6 g. Seven bodies in the tree, none with a red mark.
+**Mass Properties**, volumes: PivotPin 1.17 ml, CrankPin 3.22 ml, PinD 0.96 ml. In `Steel-Generic` the three weigh 9.2, 25.5 and 7.6 g. Seven bodies in the tree, none with a red mark.
 :::
 
 ## Part 8: Assembly
@@ -602,7 +602,7 @@ Pin D is not cut. It stands behind the cut, so you see only its outline.
    5	2	Pivot pin, head 13	Steel 1.4305	8 p6, ground
    6	1	Crank pin with knob	Steel 1.4305	8 p6, ground
    7	1	Pin D, clip groove	Steel 1.4305	8 p6, ground
-   8	1	E-clip, groove 6.8	Spring steel	bought, not drawn
+   8	1	E-clip DIN 6799-6	Spring steel	bought, not drawn
    ```
 
 5. **On the page:** click `ItemList` in the tree, **Spreadsheet View**, range `A1` to `E9`, **OK**. Then **X** `338`, **Y** `120`.
@@ -941,7 +941,7 @@ The coupler is cut from 8 mm aluminum plate with round ends. It turns on steel p
 <InArticleAd />
 
 
-1. Model the e-clip for the groove of pin D: 0.7 mm thick, for a ⌀6.8 groove.
+1. Model the e-clip for the groove of pin D: DIN 6799 size 6, 0.7 mm thick, for a ⌀6 groove.
 2. Add a point on Link 3 away from the line C to D, and find its path as the crank turns.
 3. Move the crank and the follower to different layers, so that the double-crank can turn without a collision. Which pins must grow?
 
