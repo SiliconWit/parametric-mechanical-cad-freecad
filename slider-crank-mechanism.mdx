@@ -228,13 +228,6 @@ Click the tab **SliderCrank : 1** at the bottom to go back to the 3D view, then 
 <InArticleAd />
 
 
-### Once, before the first part: smooth curves
-
-FreeCAD draws a round edge as a chain of short straight lines, and its first setting is coarse: a pin looks like a pencil. The part itself is exact, only the picture is not. Set it once and it stays for every file.
-
-1. Workbench **Part Design**. **Edit → Preferences → Part/Part Design → Shape View**.
-2. **Maximum deviation** `0.05` %, **Maximum angular deflection** `5`°. **OK**.
-
 ### Design Intent
 
 The crank is a disc 10 mm thick with two holes. One size sets the motion: the distance from the center to the pin hole, `Spreadsheet.CrankRadius`. The others are for fit:
@@ -326,12 +319,6 @@ The panel must say **Fully constrained**, and the lines turn green. If a number 
 
 </Steps>
 
-### No sharp edge
-
-A cut metal edge is as sharp as a knife, and your hand turns this disc. A part is finished when somebody can hold it, put it together and take it apart again without getting hurt. In a workshop this step is called *deburr and break sharp edges*, and every part of this lesson gets it before you color it.
-
-Click the top face, press **5** to look from below, hold **Ctrl** and click the lower face. **Chamfer** `0.5` mm, **OK**. One step takes every edge of both faces, and the rims of the holes too, so the pins find their way in. Press **0** for the corner view.
-
 ### Volume, mass and balance point: Mass Properties
 
 One tool tells you how much material a part has, what it weighs and where it balances. It is also the quickest check of your model: one wrong hole changes the volume.
@@ -348,52 +335,25 @@ One tool tells you how much material a part has, what it weighs and where it bal
 
 </Steps>
 
-<img src="/media/cad/slider-crank/mass-properties.webp" width="646" height="414" loading="lazy" alt="The Mass Properties panel for the crank: volume 48.83 ml, mass 131.85 g, density 2700 kg/m³, surface area 129.23 cm², center of gravity X −0.31, Y 0.00, Z 4.98 mm." style={{ display: 'block', width: '100%', maxWidth: '440px', height: 'auto', margin: '1rem auto' }} />
+<img src="/media/cad/slider-crank/mass-properties.webp" width="646" height="414" loading="lazy" alt="The Mass Properties panel for the crank: volume 48.91 ml, mass 132.07 g, density 2700 kg/m³, surface area 129.23 cm², center of gravity X −0.31, Y 0.00, Z 4.98 mm." style={{ display: 'block', width: '100%', maxWidth: '440px', height: 'auto', margin: '1rem auto' }} />
 
 | Line | Your crank | What it tells you |
 |---|---|---|
-| **Volume** | 48.83 ml | The material in the part. 1 ml is 1000 mm³, so this is 48 830 mm³ |
+| **Volume** | 48.91 ml | The material in the part. 1 ml is 1000 mm³, so this is 48 910 mm³ |
 | **Density** | 2700 kg/m³ | Comes from the material you chose. Look at it before you trust the mass |
-| **Mass** | 131.85 g | Volume times density: 48.83 × 2.70 |
+| **Mass** | 132.07 g | Volume times density: 48.91 × 2.70 |
 | **Center of Gravity, X** | −0.31 mm | Not 0: the pin hole took metal from one side, so the crank balances a little to the other side |
 | **Center of Gravity, Z** | 4.98 mm | Just under the middle of 10 mm: the counterbore took metal from the top |
 
 :::caution[Three things that catch people]
 - **The panel is empty.** The part is hidden. Close the panel, show the part with **Space**, and click the weight again.
-- **The mass is far too small.** With no material FreeCAD counts with 1000 kg/m³, the density of water, and the crank shows 48.83 g. The volume is still right.
+- **The mass is far too small.** With no material FreeCAD counts with 1000 kg/m³, the density of water, and the crank shows 48.91 g. The volume is still right.
 - **Two materials have the same name.** Those under **Machining** have no density. Take the one under **Standard > Metal**.
 :::
 
 :::tip[Check it]
-Volume **48.83 ml**, center of gravity X = **−0.31 mm**. If the volume differs, check the two holes, the counterbore and the chamfer. From here on, each part of this lesson gives you its volume to compare. Problem 5 calculates both numbers by hand, for the crank before its edges are broken.
+Volume **48.91 ml**, center of gravity X = **−0.31 mm**. If the volume differs, check the two holes and the counterbore. From here on, each part of this lesson gives you its volume to compare. Problem 5 calculates both numbers by hand.
 :::
-
-### Color it, then hide it
-
-Grey parts are hard to follow once they move. Give each part a color when it is finished, by the **job** it does. The same color means the same job in every machine of this course.
-
-| Job | Part | Color |
-|---|---|---|
-| Stands still | Base, guide | FreeCAD's own grey, nothing to do |
-| You turn it | Crank | teal `#2fa79b` |
-| Passes the motion on | Connecting rod | amber `#e0a72e` |
-| Gives the motion you want | Slider | violet `#8d6bb8` |
-| Holds the others | Pivot pin, wrist pin | light steel `#dde1e5` |
-| Your hand goes here | Crank pin with its knob | dark `#3a3d42` |
-
-<Steps>
-
-1. Click `Crank` in the tree, then **View → Appearance** (`Ctrl+D`).
-
-2. Under **Material** click **Appearance**, then the button beside **Diffuse color**.
-
-3. In the box **HTML** type `#2fa79b`. **OK**, **Close**, **Close**.
-
-4. Click the crank in the tree and press **Space** to hide it.
-
-</Steps>
-
-Material first, color after: a new material brings its own color. And the color says nothing about the metal. The slider will be bronze in the workshop, and violet here, because its job is what you want to follow.
 
 ## Part 5: Creating the Connecting Rod
 
@@ -410,7 +370,7 @@ The **Slot** tool draws exactly this shape, with the tangents and the equal ends
 
 <Steps>
 
-1. **New Body**, **F2**, `ConnectingRod`. **New Sketch** on the **XY-plane**.
+1. Click `Crank` in the tree and press **Space** to hide it. **New Body**, **F2**, `ConnectingRod`. **New Sketch** on the **XY-plane**.
 
 2. **Slot**: click the **origin**, then a point on the **red axis** to the right, then move up a little and click for the width. 2 degrees of freedom are left: the length and the radius.
 
@@ -422,12 +382,10 @@ The **Slot** tool draws exactly this shape, with the tangents and the equal ends
 
 6. **OK**. **Pad** `8` mm.
 
-7. **No sharp edge.** Both faces as on the crank: top face, **5**, **Ctrl** and the lower face, **Chamfer** `0.5` mm.
-
 </Steps>
 
 :::tip[Check it]
-**Mass Properties:** 17.55 ml, center of gravity at X = 50.00, the middle of the rod. If it is 50.01, one hole has another size: the Equal rule is missing.
+**Mass Properties:** 17.63 ml, center of gravity at X = 50.00, the middle of the rod. If it is 50.01, one hole has another size: the Equal rule is missing.
 :::
 
 ## Part 6: Creating the Slider
@@ -437,30 +395,30 @@ The **Slot** tool draws exactly this shape, with the tangents and the equal ends
 
 ### Slider: design intent
 
-A block 40 × 30 mm and 20 mm tall that runs in the guide. The wrist pin is pressed into a ⌀8 hole in its middle. Its corners are round and its edges are cut, so it glides into the channel and does not scrape the floor or a finger.
+A block 40 × 30 mm and 20 mm tall that runs in the guide. The wrist pin is pressed into a ⌀8 hole in its middle. A small chamfer (a cut edge) at the bottom helps it into the channel.
 
 ### Slider: steps
 
 <Steps>
 
-1. Color the rod amber, `#e0a72e`, and hide it. **New Body**, `Slider`. **New Sketch** on the **XY-plane**.
+1. Hide the rod. **New Body**, `Slider`. **New Sketch** on the **XY-plane**.
 
-2. **Rectangle** (**G**, **R**), then press **U**: it gets round corners. Two corners round the origin, then type the radius `2`, **Enter**.
+2. **Rectangle** (**G**, **R**) round the origin.
 
-3. A round corner has a center. Click the center of one corner, then the center of the opposite corner, then the origin, and press **Symmetric** (**S**). The block is now centered: 2 degrees of freedom left.
+3. Click one corner, the opposite corner, then the origin, and press **Symmetric** (**S**). The block is now centered: 2 degrees of freedom left.
 
-4. **Dimension**, from edge to edge: left edge and right edge `40`, top edge and bottom edge `30`.
+4. **Dimension**: top edge `40`, right edge `30`.
 
 5. **Circle** on the origin, `8`. Check: **Fully constrained**. **OK**.
 
 6. **Pad** `20` mm. One pad gives the block and its hole.
 
-7. **No sharp edge.** Top face, **5**, **Ctrl** and the lower face, **Chamfer** `0.8` mm. A little more than on the other parts, because this one slides.
+7. Press **5** to look from below. Click one outer edge, hold **Ctrl** and click the other three. **Chamfer**, **Size** `0.8` mm, **OK**. Press **0** for the corner view.
 
 </Steps>
 
 :::tip[Check it]
-**Mass Properties:** 22.82 ml.
+**Mass Properties:** 22.95 ml.
 :::
 
 ## Part 7: Creating the Frame
@@ -486,11 +444,11 @@ The lengths follow the table too. A longer stroke needs a longer guide, and a gu
 
 <Steps>
 
-1. Color the slider violet, `#8d6bb8`, and hide it. **New Body**, `Base`. **New Sketch** on the **XY-plane**. **Rectangle**, **U** for round corners, more of it to the right of the origin, radius `8`. Hands touch this plate, and a sharp corner is also the first thing to get damaged.
+1. Hide the slider. **New Body**, `Base`. **New Sketch** on the **XY-plane**. **Rectangle** round the origin, more of it to the right.
 
 2. **Dimension**, the plate:
-   - left edge to right edge `=Spreadsheet.RodLength + 2 * Spreadsheet.CrankRadius + 55` (215)
-   - top edge to bottom edge `80`
+   - top edge `=Spreadsheet.RodLength + 2 * Spreadsheet.CrankRadius + 55` (215)
+   - right edge `80`
    - origin to the left edge `=Spreadsheet.CrankRadius + 10` (40)
    - origin to the bottom edge `40`
 
@@ -498,7 +456,7 @@ The lengths follow the table too. A longer stroke needs a longer guide, and a gu
 
 3. **The boss.** Click the plate's top face, **New Sketch**. **Circle** on the origin, `28`. **OK**. **Pad** `14` mm.
 
-4. **The bore for the pivot pin.** Click the top of the boss, **New Sketch**, a circle on the origin, any size, **OK**. The circle only says where: the tool gives the size. **Hole**: **Depth type** Through all, **Head type** Counterbore. **Diameter** `3`, **Head diameter** `8`, **Head depth** `12`. **OK**. The pin stands on the floor of the wide part. The small hole goes right through: the air gets out when the pin is pressed in, and one day a punch can push the pin out again.
+4. **The bore for the pivot pin.** Click the top of the boss, **New Sketch**, a circle on the origin, any size, **OK**. The circle only says where: the tool gives the size. **Hole**: **Diameter** `8`, **Depth type** Dimension, **Depth** `12`. Clear the tick at **Drill angle**: a flat floor for the pin to stand on. **OK**.
 
 5. **Four places for the bolts.** Click the plate's top face, **New Sketch**. Press **G**, **N**: construction lines, which guide you and do not become metal. Draw a **Rectangle** to the right of the boss, across the red axis. **Dimension**:
    - top edge `=2 * Spreadsheet.CrankRadius + 40` (100)
@@ -508,9 +466,7 @@ The lengths follow the table too. A longer stroke needs a longer guide, and a gu
 
    Press **G**, **N** again for normal lines. Draw a **Circle** on each corner. 4 degrees of freedom stay, the four sizes. That is right here: the Hole tool sets them. **OK**.
 
-6. **Hole**: **Depth type** Through all, **Head type** Countersink. **Diameter** `3.3`, **Head diameter** `4.5`, angle `90`°. **OK**. An M4 thread is cut into a 3.3 mm hole, and the small cone leads the screw in.
-
-7. **No sharp edge.** Click the top edge of the plate, hold **Ctrl** and click its front side: **Chamfer** `1` mm runs round both rims. Then the top of the boss: **Chamfer** `0.5` mm takes its outer edge and the rim of the bore.
+6. **Hole**: **Diameter** `3.4`, **Depth type** Through all, **OK**. An M4 thread is cut into a 3.4 mm hole.
 
 </Steps>
 
@@ -520,9 +476,9 @@ One rectangle places four holes with four sizes in place of eight, and all four 
 
 <Steps>
 
-1. Hide the base. **New Body**, `Guide`. **New Sketch** on the **XY-plane**. **Rectangle**, **U**, to the right of the origin, across the red axis, radius `5`. **Dimension**, the floor:
-   - left edge to right edge `=2 * Spreadsheet.CrankRadius + 60` (120)
-   - top edge to bottom edge `65`
+1. Hide the base. **New Body**, `Guide`. **New Sketch** on the **XY-plane**. **Rectangle** to the right of the origin, across the red axis. **Dimension**, the floor:
+   - top edge `=2 * Spreadsheet.CrankRadius + 60` (120)
+   - right edge `65`
    - origin to the left edge `=Spreadsheet.RodLength - Spreadsheet.CrankRadius - 30` (40)
    - origin to the bottom edge `32.5`
 
@@ -534,12 +490,10 @@ One rectangle places four holes with four sizes in place of eight, and all four 
 
 5. **The other wall.** Click this pad in the tree, then **Mirror**. **Plane**: Base XZ-plane. **OK**. The two walls are now always the same, 31 mm apart, for a 30 mm slider.
 
-6. **No sharp edge.** Click the tops of both walls and the end face on the right, each with **Ctrl**. Press **6** to see the other end, and add that face too. **Chamfer** `0.5` mm. The ends of the channel are open now, so the slider finds its way in.
-
 </Steps>
 
 :::tip[Check it]
-**Mass Properties:** the base is 144.24 ml and the guide 45.10 ml. The guide's center of gravity is at X = 100.00, exactly the rod length. That is the middle of the stroke, so the guide is centered on the motion.
+**Mass Properties:** the base is 145.33 ml and the guide 45.35 ml. The guide's center of gravity is at X = 100.00, exactly the rod length. That is the middle of the stroke, so the guide is centered on the motion.
 :::
 
 :::note[The panel says "redundant constraints"]
@@ -548,7 +502,7 @@ Two rules say the same thing. Click the **orange number** in the panel: FreeCAD 
 
 ### Pins
 
-A pin is made here as it is on a lathe: a round bar, then a head, an edge, a groove. Give each its own **New Body**, start each on the **XY-plane** with a circle on the origin, and color and hide it when it is done: the pivot pin and the wrist pin `#dde1e5`, the crank pin `#3a3d42`.
+A pin is made here as it is on a lathe: a round bar, then a head, an edge, a groove. Give each its own **New Body**, start each on the **XY-plane** with a circle on the origin, and hide it when it is done.
 
 **PivotPin.** The crank turns on it.
 
@@ -560,8 +514,6 @@ A pin is made here as it is on a lathe: a round bar, then a head, an edge, a gro
 
 3. Click the top face, **New Sketch**, circle `13`, **Pad** `2.3` mm: the head that holds the crank down.
 
-4. Click the **round side** of the head, **Chamfer** `0.4` mm: it takes both of its edges.
-
 </Steps>
 
 **CrankPin.** The rod turns on it, and on the real machine you turn the crank by its knob.
@@ -572,7 +524,7 @@ A pin is made here as it is on a lathe: a round bar, then a head, an edge, a gro
 
 2. Top face, **New Sketch**, circle `16`, **Pad** `12` mm: the knob.
 
-3. Click the **round side** of the knob, **Fillet** `2` mm. Both edges are round, the lower one too, where your fingers hold it.
+3. Its top edge, **Fillet** `2` mm. No sharp edge for the hand.
 
 </Steps>
 
@@ -591,7 +543,7 @@ A pin is made here as it is on a lathe: a round bar, then a head, an edge, a gro
 </Steps>
 
 :::tip[Check it]
-**Mass Properties:** PivotPin 1.26 ml, CrankPin 3.28 ml, WristPin 1.56 ml. Eight bodies in the tree, none with a red mark.
+**Mass Properties:** PivotPin 1.27 ml, CrankPin 3.33 ml, WristPin 1.56 ml. Eight bodies in the tree, none with a red mark.
 :::
 
 ## Part 8: Assembly
@@ -621,7 +573,6 @@ The rod turns on two pins, and two Revolute joints look right. They take 10 from
 - Keep the eight bodies **hidden**. The assembly makes its own copies.
 - Bring in **one part at a time**, drag it clear, then join it.
 - Click the **edge** of a hole. Small axes show where the joint will sit: they must stand in the middle of the hole. The list in the panel must say **Edge** or **Face**. If it says Vertex, you hit a point on the rim: **Cancel**, and click another part of the rim.
-- **Where an edge was cut there are two edges,** 0.5 mm apart, and both rims of a hole have the same middle. Take the one that borders the flat face, and read the height in the status line.
 - **5** looks from below, **2** from above, **0** from the corner. The panel stays open while you turn the view.
 
 ### Assembly steps
@@ -642,7 +593,7 @@ The rod turns on two pins, and two Revolute joints look right. They take 10 from
 
 7. **Slider on the floor.** **Distance**: the top face of the guide floor, then the slider's bottom face. `0` mm.
 
-8. **Slider along the wall.** Drag it close to the back wall and zoom in. **Distance**: the inner **face** of the wall, then the long **edge** at the front of the slider, the lower of the two: it borders the flat side. `-30.5` mm: its 30 mm and a gap of 0.5. If it jumps to the wrong side, change the sign. The panel says **2**: the crank turns, the slider slides.
+8. **Slider along the wall.** Drag it close to the back wall and zoom in. **Distance**: the inner **face** of the wall, then the long top **edge** at the front of the slider. `-30.5` mm: its 30 mm and a gap of 0.5. If it jumps to the wrong side, change the sign. The panel says **2**: the crank turns, the slider slides.
 
 9. **Rod on the slider.** Insert the rod and lift it clear. **Ball**: the **edge** of the slider's hole at the foot of the wrist pin, then the rod's lower round end. Not the slider's top face: its middle is not the middle of the hole. Click a wrong pick again to take it off. Open **Show advanced offsets** and set **Z** of the first to `0.5` mm, the gap between the layers. The panel says **5**.
 
@@ -694,13 +645,11 @@ The workshop does not open your model. It reads a drawing. One sheet must give i
 
 2. **Set the drawing rules once.** Workbench **TechDraw**, **Edit → Preferences → TechDraw**. In **General**: **Section line convention** ISO, **Pattern name** `Diagonal4`. In **Colors**: **Section face** white. Press **OK**.
 
-3. **Finer lines, once.** **Edit → Preferences → TechDraw → Annotation**, **Line width group** `FC 0.35mm`, **OK**. FreeCAD starts with 0.7 mm, and then the two edges of a 0.5 mm chamfer melt into one thick line. The setting counts for new views only, so do it before the first one.
+3. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. Read the name in the box before you accept: the next file in the list is an empty sheet with a similar name.
 
-4. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. Read the name in the box before you accept: the next file in the list is an empty sheet with a similar name.
+4. **The plan.** Click `Assembly` in the tree, **New View**. Scale 1 : 1, press the **down** arrow, **OK**. In its properties **X** `150`, **Y** `152`. From above you see the whole motion.
 
-5. **The plan.** Click `Assembly` in the tree, **New View**. Scale 1 : 1, press the **down** arrow, **OK**. In its properties **X** `150`, **Y** `152`. From above you see the whole motion.
-
-6. **Section A-A.** Click the plan in the tree, **Section View**. Press the picture with **both arrows up**, **Identifier** A. The cut position is already right: X 67.5, Y 0, Z 26.5. **OK**. Then **X** `150`, **Y** `250`: straight above the plan, where first angle projection puts the front view. Set **Cut Surface Display** to *Hide*: this view gives the outline and the letters.
+5. **Section A-A.** Click the plan in the tree, **Section View**. Press the picture with **both arrows up**, **Identifier** A. The cut position is already right: X 67.5, Y 0, Z 26.5. **OK**. Then **X** `150`, **Y** `250`: straight above the plan, where first angle projection puts the front view. Set **Cut Surface Display** to *Hide*: this view gives the outline and the letters.
 
 </Steps>
 
@@ -740,7 +689,7 @@ If a wall covers the slider, the layers are in the wrong order: click the hidden
 
    ```text
    Item	Qty	Name	Material	Note
-   1	1	Base	EN AW-6082 T6	bores 8 H7, 3 through; 4x M4
+   1	1	Base	EN AW-6082 T6	bore 8 H7, 4x M4
    2	1	Guide	EN AW-6082 T6	channel 31
    3	1	Crank	EN AW-6082 T6	8.4 H8 and 8 H7
    4	1	Connecting rod	EN AW-6082 T6	2x 8.4 H8
@@ -768,15 +717,12 @@ If a wall covers the slider, the layers are in the wrong order: click the hidden
    pin ⌀8 p6 8.015 / 8.024: pressed in.
    Crank and rod on the pins: ⌀8.4 H8 8.400 / 8.422: they turn.
    Slider 30 h7 29.979 / 30.000 in channel 31 ± 0.3: it slides.
-   Datum A: the underside of the base. Edges 0.5 x 45°,
-   plate rim 1, slider 0.8. Deburr all parts.
+   Datum A: the underside of the base. Break sharp edges 0.2.
    ```
 
-9. **No crosses on the knob.** FreeCAD marks the center of every round corner in the section, and nobody drills there. Click `Section`, then **Ctrl** and `Section003`. On the **View** tab of the properties take the tick from **Arc Center Marks**.
+9. **Title block.** **TechDraw → Page → Update Template Fields**: your name, the date and the title. Then double-click every sample name that is left, such as the material and the person who approved it.
 
-10. **Title block.** **TechDraw → Page → Update Template Fields**: the title, the date, and as **Created by** a link to the model, here `siwit.co/CAD1`. Whoever finds the paper in the workshop then also finds the model. Double-click every sample text that is left. **Approved by** is the person who answers for the drawing: here Dr. Sam Macharia, on your own sheet you.
-
-11. **TechDraw → Page → Export Page as PDF.** Open the PDF before you send it, because the screen and the print can differ.
+10. **TechDraw → Page → Export Page as PDF.** Open the PDF before you send it, because the screen and the print can differ.
 
 </Steps>
 
@@ -1047,7 +993,7 @@ A customer wants a 90 mm stroke from the same model. The crank disc has the radi
 
 ### Problem 5: Mass and balance of a steel crank
 
-The crank you modeled is made in steel for a small engine trainer. Calculate it before its edges are broken: the 0.5 mm chamfer takes only 0.2 % more. The pin hole takes metal away on one side, so the center of mass is not on the shaft axis, and the crank shakes the frame a little at speed.
+The crank you modeled is made in steel for a small engine trainer. The pin hole takes metal away on one side, so the center of mass is not on the shaft axis, and the crank shakes the frame a little at speed.
 
 ```text
           ╭──────────────────────╮
