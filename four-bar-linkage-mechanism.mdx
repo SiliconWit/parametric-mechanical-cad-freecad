@@ -253,8 +253,13 @@ Link 1 never moves, so it becomes the base. Its two pivots come from the master 
 
 - **Plate 180 × 150 × 8 mm**, under the whole motion.
 - **Two bosses at A and B**, 24 mm across and 6 mm high: the crank and the follower ride on them, clear of the plate.
-- **A blind bore of 8 mm in each boss**, for a pivot pin pressed in. The bore has a floor, so the pin always stands at the right height.
-- **Four 4.5 mm holes** for M4 screws, and a 1 mm chamfer, because hands touch these edges.
+- **A stepped bore in each boss**: 8 mm wide and 12 deep for a pivot pin pressed in, then 3 mm right through. The pin stands on the step, so its height is always right. Through the small hole the air gets out when the pin goes in, and later a punch can push the pin out for a repair.
+- **Four 4.5 mm holes** for M4 socket head screws, each with a wider step, so the heads sink into the plate and nothing catches a hand or a sleeve.
+- **Round corners and no sharp edge.** A cut metal edge is as sharp as a knife, and hands touch this plate.
+
+:::note[Ready to make]
+A part is finished when somebody can hold it, put it together and take it apart again without getting hurt. So every part in this lesson gets its edges broken before you color it. In a workshop this step has a name: *deburr and break sharp edges*.
+:::
 
 ### Borrow the pivots
 
@@ -276,7 +281,7 @@ A sketch inside a body may only use geometry of that body. A **Sub-Shape Binder*
 
 <Steps>
 
-1. **The plate.** **New Sketch** on the **XY-plane**, **OK**. **G**, **N**. **External geometry** (**G**, **X**), click the binder's line from A to B, **Esc**. **G**, **N**. **Rectangle** round both pivots.
+1. **The plate.** **New Sketch** on the **XY-plane**, **OK**. **G**, **N**. **External geometry** (**G**, **X**), click the binder's line from A to B, **Esc**. **G**, **N**. **Rectangle** (**G**, **R**), then press **U** for rounded corners. Click one corner, click the opposite one so that both pivots are inside, and type the radius `8`, **Enter**.
 
 2. **Four sizes, each from a pivot to an edge.** **Dimension**, click the pivot, then the edge:
    - A to the left edge `60`
@@ -288,20 +293,22 @@ A sketch inside a body may only use geometry of that body. A **Sub-Shape Binder*
 
 3. **The bosses.** Click the plate's top face, **New Sketch**. The plate now hides the line you need: click `Pad` in the tree and press **Space**. **G**, **N**, **External geometry** on the line A to B, **G**, **N**. Click `Pad`, **Space** again. **Circle** on A, **Circle** on B. Click both, **Equal**. One **Dimension** on one of them: `24`. **OK**. **Pad** `6` mm.
 
-4. **The bores.** Click the top of a boss, **New Sketch**. **G**, **N**, **External geometry** on the rims of both bosses, **G**, **N**. A circle on each center, any size: they only say where. **OK**. **Hole**: **Diameter** `8`, **Depth type** Dimension, **Depth** `12`. Clear the tick at **Drill angle**: a flat floor for the pin. **OK**.
+4. **The bores.** Click the top of a boss, **New Sketch**. **G**, **N**, **External geometry** on the rims of both bosses, **G**, **N**. A circle on each center, any size: they only say where. **OK**. **Hole**: **Depth type** Through all, **Head type** Counterbore. **Diameter** `3`, **Head diameter** `8`, **Head depth** `12`. **OK**.
 
-5. **Four places for the screws.** Click the plate's top face, **New Sketch**. **G**, **N**, **External geometry**, one click on the plate's **face** borrows all four edges. Still in construction, draw a **Rectangle** a little inside. **Dimension** from each of its edges to the plate's edge: `8`, four times. **G**, **N**. A **Circle** on each corner. 4 degrees of freedom stay, the four sizes. That is right: the Hole tool sets them. **OK**.
+5. **Four places for the screws.** Click the plate's top face, **New Sketch**. **G**, **N**, **External geometry**, one click on the plate's **face** borrows its whole edge, **G**, **N**. A **Circle** on the center of each round corner. The screw now belongs to the corner: move the corner and the screw moves with it. 4 degrees of freedom stay, the four sizes. That is right: the Hole tool sets them. **OK**.
 
-6. **Hole**: **Diameter** `4.5`, **Depth type** Through all. **OK**.
+6. **Hole**: **Depth type** Through all, **Head type** Counterbore. **Diameter** `4.5`, **Head diameter** `8`, **Head depth** `4.6`. **OK**. The head of an M4 socket head screw is 7 mm wide and 4 mm high, so it sits below the surface.
 
-7. **Chamfer.** Click one top edge of the plate, hold **Ctrl** and click the other three. **Chamfer** `1` mm, **OK**.
+7. **The rim.** Click a top edge of the plate, hold **Ctrl** and click the side face below it. **Chamfer** `1` mm, **OK**. The corners are round, so the chamfer runs all the way round, above and below.
 
-8. Click `Binder` in the tree and press **Space**. Its work is done, and it would show through in the assembly.
+8. **The bosses.** Click the top of one boss, **Ctrl** and the top of the other. **Chamfer** `0.5` mm, **OK**. It also takes the rim of each bore, so the pin starts straight.
+
+9. Click `Binder` in the tree and press **Space**. Its work is done, and it would show through in the assembly.
 
 </Steps>
 
 :::tip[Check it]
-**Mass Properties**, the small weight in the toolbar: **219.38 ml**. With the material `Aluminum-Generic` the base weighs 592.3 g. If you have not used the tool before, [this part of the slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#volume-mass-and-balance-point-mass-properties) shows it click by click.
+**Mass Properties**, the small weight in the toolbar: **217.94 ml**. With the material `Aluminum-Generic` the base weighs 588.4 g. If you have not used the tool before, [this part of the slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#volume-mass-and-balance-point-mass-properties) shows it click by click.
 :::
 
 ## Part 4: Creating Link 2, the Crank
@@ -340,10 +347,12 @@ A plate 20 mm wide and 8 mm thick with round ends. Round ends follow the pins, s
 
 8. Click the top face, **New Sketch**, **Circle** on the origin, `14`. **OK**. **Pocket** `3` mm. **OK**.
 
+9. **No sharp edge.** Click the top face, press **5** to look from below, hold **Ctrl** and click the lower face. **Chamfer** `0.5` mm, **OK**. One step takes every edge of both faces, and the rims of the holes too, so the pins find their way in.
+
 </Steps>
 
 :::tip[Check it]
-**Mass Properties:** 7.77 ml, 20.98 g in aluminum. Center of gravity at X = 20.87, a little past the middle: the counterbore took metal from the end at A.
+**Mass Properties:** 7.72 ml, 20.85 g in aluminum. Center of gravity at X = 20.88, a little past the middle: the counterbore took metal from the end at A.
 :::
 
 ### Color it, then hide it
@@ -391,12 +400,14 @@ The coupler turns on both of its pins, so both holes are running holes, and it n
 
 4. **Pad** `=Spreadsheet.LinkThickness`. **OK**.
 
-5. Color it amber, `#e0a72e`, and hide it with **Space**.
+5. Both faces, **Chamfer** `0.5` mm, as on the crank.
+
+6. Color it amber, `#e0a72e`, and hide it with **Space**.
 
 </Steps>
 
 :::tip[Check it]
-**Mass Properties:** 14.43 ml, 38.95 g. Center of gravity at X = 40.00, exactly the middle: both ends are the same. Problem 5 calculates this volume by hand.
+**Mass Properties:** 14.36 ml, 38.77 g. Center of gravity at X = 40.00, exactly the middle: both ends are the same. Before the chamfer it was 14.43 ml, and Problem 5 calculates that by hand.
 :::
 
 ## Part 6: Creating Link 4, the Follower
@@ -414,12 +425,14 @@ The follower is the crank again, only longer: it turns on a pivot pin at B and c
 
 3. Top face, **New Sketch**, **Circle** on the origin, `14`. **Pocket** `3` mm.
 
-4. Color it violet, `#8d6bb8`, and hide it.
+4. Both faces, **Chamfer** `0.5` mm.
+
+5. Color it violet, `#8d6bb8`, and hide it.
 
 </Steps>
 
 :::tip[Check it]
-**Mass Properties:** 12.57 ml, 33.94 g. Then change `Link4` to 90 in the table: the plate grows and nothing breaks. Set it back to 70.
+**Mass Properties:** 12.51 ml, 33.77 g. Then change `Link4` to 90 in the table: the plate grows and nothing breaks. Set it back to 70.
 :::
 
 ## Part 7: Creating the Pins
@@ -451,6 +464,8 @@ Give each pin its own **New Body**, start on the **XY-plane** with a circle on t
 
 3. Click the top face, **New Sketch**, circle `13`, **Pad** `2.3` mm: the head that holds the link down.
 
+4. Click the round side of the head, **Chamfer** `0.4` mm: one click takes both of its edges.
+
 </Steps>
 
 **CrankPin.** The coupler turns on it, and you turn the machine by its knob.
@@ -461,7 +476,7 @@ Give each pin its own **New Body**, start on the **XY-plane** with a circle on t
 
 2. Top face, **New Sketch**, circle `16`, **Pad** `12` mm: the knob.
 
-3. Its top edge, **Fillet** `2` mm. No sharp edge for the hand.
+3. Click the round side of the knob, **Fillet** `2` mm. Both edges are round now, the lower one too, where your fingers hold it.
 
 </Steps>
 
@@ -480,7 +495,7 @@ Give each pin its own **New Body**, start on the **XY-plane** with a circle on t
 </Steps>
 
 :::tip[Check it]
-**Mass Properties**, volumes: PivotPin 1.17 ml, CrankPin 3.22 ml, PinD 0.96 ml. In `Steel-Generic` the three weigh 9.2, 25.5 and 7.6 g. Seven bodies in the tree, none with a red mark.
+**Mass Properties**, volumes: PivotPin 1.16 ml, CrankPin 3.18 ml, PinD 0.96 ml. In `Steel-Generic` the three weigh 9.2, 25.1 and 7.6 g. Seven bodies in the tree, none with a red mark.
 :::
 
 ## Part 8: Assembly
@@ -556,6 +571,10 @@ Watch the two ends of the swing:
 - The angle between the coupler and the follower stays between 46.6° and 137.8°, inside the usual 40° to 140°. Near 90° the coupler pushes the follower round. Near 0° or 180° it would only push it against its pivot.
 
 Stop, then **OK**: the machine goes back to where it started.
+
+:::caution[Keep fingers out while it turns]
+The coupler passes 0.5 mm above the crank and the follower, like the blades of scissors. No chamfer helps against that. By hand, hold only the knob. If a motor turns the machine, it needs a cover over the moving links before anybody switches it on.
+:::
 
 ## Part 9: Technical Drawing
 
@@ -642,9 +661,10 @@ Pin D is not cut. It stands behind the cut, so you see only its outline.
    6	1	Crank pin with knob	Steel 1.4305	8 p6, ground
    7	1	Pin D, clip groove	Steel 1.4305	8 p6, ground
    8	1	E-clip DIN 6799-6	Spring steel	bought, not drawn
+   9	4	Screw ISO 4762 M4	Steel A2	bought, not drawn
    ```
 
-5. **On the page:** click `ItemList` in the tree, **Spreadsheet View**, range `A1` to `E9`, **OK**. Then **X** `338`, **Y** `120`.
+5. **On the page:** click `ItemList` in the tree, **Spreadsheet View**, range `A1` to `E10`, **OK**. Then **X** `338`, **Y** `120`.
 
 6. **A small picture.** Turn the 3D view to the corner (**0**). Back on the page click `Assembly`, **New View**, the **camera** button, scale Custom 1 : 2. **X** `338`, **Y** `224`.
 
@@ -664,7 +684,8 @@ Pin D is not cut. It stands behind the cut, so you see only its outline.
     Pins in base, crank and follower: ⌀8 H7 8.000 / 8.015,
     pin ⌀8 p6 8.015 / 8.024: pressed in.
     Links on the pins: ⌀8.4 H8 8.400 / 8.422: they turn.
-    Base: 4x ⌀4.5 through, 8 from the edges. Break sharp edges 0.2.
+    Base: 4x ⌀4.5 through, step ⌀8 x 4.6, 8 from the edges.
+    All edges 0.5 x 45°, plate rim 1 x 45°. Deburr all parts.
     ```
 
 11. **Title block.** **TechDraw → Page → Update Template Fields**: your name, the date and the title. Then double-click every sample name that is left, such as the material and the person who approved it.
@@ -948,6 +969,8 @@ The coupler is cut from 8 mm aluminum plate with round ends. It turns on steel p
 - Two holes of 8.4 mm, aluminum 2.70 g/cm³
 - ISO 286, over 6 up to 10 mm: H8 is 0 to +22 µm, p6 is +15 to +24 µm
 
+Take the plate as it is cut, before its edges are chamfered.
+
 **Find:** the volume and the mass, and the smallest and largest clearance between hole and pin.
 
 <details>
@@ -969,7 +992,7 @@ The coupler is cut from 8 mm aluminum plate with round ends. It turns on steel p
 
 4. **Clearance.** Smallest hole on the largest pin: $8.400 - 8.024 = 0.376$ mm. Largest hole on the smallest pin: $8.422 - 8.015 = 0.407$ mm. ✅
 
-5. **Answer and check.** <span data-check="14427" data-unit="mm³" data-label="Volume" /> <span data-check="38.95" data-unit="g" data-label="Mass" /> <span data-check="0.376" data-unit="mm" data-tol="0.001" data-label="Smallest clearance" /> <span data-check="0.407" data-unit="mm" data-tol="0.001" data-label="Largest clearance" /> **Mass Properties** on `Link3_Coupler` shows 14.43 ml and, with `Aluminum-Generic`, 38.95 g. The gap is never zero, so the coupler always turns. ✅
+5. **Answer and check.** <span data-check="14427" data-unit="mm³" data-label="Volume" /> <span data-check="38.95" data-unit="g" data-label="Mass" /> <span data-check="0.376" data-unit="mm" data-tol="0.001" data-label="Smallest clearance" /> <span data-check="0.407" data-unit="mm" data-tol="0.001" data-label="Largest clearance" /> **Mass Properties** on `Link3_Coupler` shows 14.36 ml and, with `Aluminum-Generic`, 38.77 g. The 0.5 mm chamfer took the difference, less than 0.2 g. The gap is never zero, so the coupler always turns. ✅
 
 </Steps>
 
