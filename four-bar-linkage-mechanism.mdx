@@ -646,7 +646,7 @@ Pin D is not cut. It stands behind the cut, so you see only its outline.
 
 <Steps>
 
-1. **180 and 150.** Measure from side to side, because the corners are round: one edge alone gives 164. The rim also draws two lines at each side, and the inner ones give 178 and 148. Zoom in, click the **outer** line on the left, then **Ctrl** and the outer line on the right, **V**, **F**, **Dimension**, and a free place. **Esc** ends the tool. Then the top and the bottom the same way.
+1. **180 and 150.** Measure from side to side, because the corners are round: one edge alone gives 164. The rim also draws two lines at each side, and the inner ones give 178 and 148. Zoom in, click the **outer** line on the left, then **Ctrl** and the outer line on the right, **V**, **F**, **Dimension**, and a free place. **Esc** ends the tool. Then the top and the bottom the same way. Watch the status line at the bottom of the window: it must say *Edge*. If it says *Face*, you hit the strip between the two lines.
 
 2. **100, pivot to pivot.** Click the plan, so that its small center dots show. Click the dot of A, **Ctrl** and the dot of B, **Dimension**. Two circles give 86.5 or 113.5, the distance between their rims.
 
@@ -671,7 +671,7 @@ Pin D is not cut. It stands behind the cut, so you see only its outline.
 
 6. **A small picture.** Turn the 3D view to the corner (**0**). Back on the page click `Assembly`, **New View**, the **camera** button, scale Custom 1 : 2. **X** `338`, **Y** `224`.
 
-7. **Balloons.** Click `View` in the tree, **Balloon Annotation**, then the part. The number counts up by itself, so take the parts in the order of the list, 1 to 7. Number 8, the clip, points to the groove of pin D, which only the cut shows: click `Section` first. If its circle lands on the frame, set its **X** `86` and **Y** `17`.
+7. **Balloons.** Click `View` in the tree, **Balloon Annotation**, then the part. The number counts up by itself, so take the parts in the order of the list, 1 to 7. Number 8, the clip, points to the groove of pin D, which only the cut shows: click `Section` first. If its circle lands on the frame, set its **X** `86` and **Y** `17`. Last, click `View` again and put number 9, the screws, at one of the four holes. The screws are bought and not drawn, but the number shows where they go.
 
 8. **Fits.** In `⌀8 H7/p6`, 8 is the size in millimeters, H7 is the hole and p6 is the pin. To see what the letters do, open [Limits and fits](/learn/concepts/limits-and-fits/), set **Basic size** to 8 mm and press **H7/p6**: no gap is left, so the pin stays. On the sheet a fit is a balloon without a circle. Click `Section003`, the top layer, and put one on the pivot pin inside the base. Double-click it: text `⌀8 H7/p6`, size `3.5`, bubble shape **None**. The same way `⌀8.4 H8` on the crank's hole.
 
@@ -683,10 +683,9 @@ Pin D is not cut. It stands behind the cut, so you see only its outline.
 10. **Notes.** Click an **empty** place on the sheet, or the text ties itself to the last frame. **Rich Text Annotation**, size 10, at the bottom left, and paste:
 
     ```text
-    FITS, ISO 286-2 (mm). Small picture 1 : 2.
-    Pins in base, crank and follower: ⌀8 H7 8.000 / 8.015,
-    pin ⌀8 p6 8.015 / 8.024: pressed in.
-    Links on the pins: ⌀8.4 H8 8.400 / 8.422: they turn.
+    FITS, ISO 286-2 (mm). Pins ⌀8 p6 8.015 / 8.024. Small picture 1 : 2.
+    Pressed into base, crank and follower: ⌀8 H7 8.000 / 8.015.
+    Links that turn on the pins: ⌀8.4 H8 8.400 / 8.422.
     Base: 4x ⌀4.5 through, step ⌀8 x 4.6, 8 from the edges.
     All edges 0.5 x 45°, plate rim 1 x 45°. Deburr all parts.
     ```
