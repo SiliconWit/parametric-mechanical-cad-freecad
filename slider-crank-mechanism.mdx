@@ -319,8 +319,40 @@ The panel must say **Fully constrained**, and the lines turn green. If a number 
 
 </Steps>
 
+### Volume, mass and balance point: Mass Properties
+
+One tool tells you how much material a part has, what it weighs and where it balances. It is also the quickest check of your model: one wrong hole changes the volume.
+
+<Steps>
+
+1. **Give the part its material.** Right-click `Crank` in the tree, then **Material**. Open the list with the small arrow, go to **Standard > Metal > Aluminum** and click `Aluminum-Generic`. **OK**. The part changes color.
+
+2. **Select the part.** Click `Crank` in the tree. Its eye must be open; if the name is grey, press **Space** to show it.
+
+3. **Measure.** Click **Mass Properties**, the small weight in the top toolbar. The panel opens on the right.
+
+4. **Read it**, then click **Close**. Nothing in the model has changed.
+
+</Steps>
+
+<img src="/media/cad/slider-crank/mass-properties.webp" width="646" height="414" loading="lazy" alt="The Mass Properties panel for the crank: volume 48.91 ml, mass 132.07 g, density 2700 kg/m³, surface area 129.23 cm², center of gravity X −0.31, Y 0.00, Z 4.98 mm." style={{ display: 'block', width: '100%', maxWidth: '440px', height: 'auto', margin: '1rem auto' }} />
+
+| Line | Your crank | What it tells you |
+|---|---|---|
+| **Volume** | 48.91 ml | The material in the part. 1 ml is 1000 mm³, so this is 48 910 mm³ |
+| **Density** | 2700 kg/m³ | Comes from the material you chose. Look at it before you trust the mass |
+| **Mass** | 132.07 g | Volume times density: 48.91 × 2.70 |
+| **Center of Gravity, X** | −0.31 mm | Not 0: the pin hole took metal from one side, so the crank balances a little to the other side |
+| **Center of Gravity, Z** | 4.98 mm | Just under the middle of 10 mm: the counterbore took metal from the top |
+
+:::caution[Three things that catch people]
+- **The panel is empty.** The part is hidden. Close the panel, show the part with **Space**, and click the weight again.
+- **The mass is far too small.** With no material FreeCAD counts with 1000 kg/m³, the density of water, and the crank shows 48.91 g. The volume is still right.
+- **Two materials have the same name.** Those under **Machining** have no density. Take the one under **Standard > Metal**.
+:::
+
 :::tip[Check it]
-Select `Crank` and click **Mass Properties** (the weight). It says **48.91 ml**; 1 ml is 1000 mm³. The center of gravity is at X = −0.31 mm and not at 0: the pin hole took metal from one side. Problem 5 calculates it.
+Volume **48.91 ml**, center of gravity X = **−0.31 mm**. If the volume differs, check the two holes and the counterbore. From here on, each part of this lesson gives you its volume to compare. Problem 5 calculates both numbers by hand.
 :::
 
 ## Part 5: Creating the Connecting Rod
@@ -1001,7 +1033,7 @@ The crank you modeled is made in steel for a small engine trainer. The pin hole 
 
    $$x_c = -\frac{\pi \times 4^2 \times 10 \times 30}{48\,913} = -\frac{15\,080}{48\,913} = -0.308 \text{ mm}$$ ✅
 
-5. **Answer and check.** <span data-check="48913" data-unit="mm³" data-label="Volume" /> <span data-check="384.0" data-unit="g" data-label="Mass" /> <span data-check="0.308" data-unit="mm" data-label="Distance of the center of mass from the axis" /> The center of mass is 0.308 mm from the axis, on the side away from the pin. Click your `Crank`, then **Mass Properties**: 48.91 ml, center of gravity X = −0.31 mm. The rod and the pin add mass on the pin side, so a real crank is balanced with a counterweight on the far side. ✅
+5. **Answer and check.** <span data-check="48913" data-unit="mm³" data-label="Volume" /> <span data-check="384.0" data-unit="g" data-label="Mass" /> <span data-check="0.308" data-unit="mm" data-label="Distance of the center of mass from the axis" /> The center of mass is 0.308 mm from the axis, on the side away from the pin. Check it with **Mass Properties**: 48.91 ml, center of gravity X = −0.31 mm. With the material `Steel-Generic` (**Standard > Metal > Steel**) the mass reads 386.4 g and not 384.0 g, because FreeCAD's steel is 7900 kg/m³ and this problem gives 7850. The rod and the pin add mass on the pin side, so a real crank is balanced with a counterweight on the far side. ✅
 
 </Steps>
 
