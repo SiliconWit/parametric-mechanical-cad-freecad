@@ -1,10 +1,10 @@
 ---
 title: "Scissor Lift Mechanism Design"
-description: "Design a parametric scissor lift mechanism with repeating geometry and scalable stages in FreeCAD"
+description: "Design a scissor lift in FreeCAD: one arm used twice, slots that stop it at a safe height, a screw that raises it, and a drawing a workshop can build from"
 contributors: "sam-macharia,francis-maina,sila-mulwa"
 pubDate: 2025-12-17
 tags: ["freecad", "scissor-lift", "kinematics", "parametric-design", "mechanism-design"]
-excerpt: "Create a fully parametric scissor lift mechanism with multiple stages, learning symmetry, repeating geometry, and parameter-controlled scalability."
+excerpt: "Model a scissor lift from one table: the arm, the slots that act as stops, the screw and its nut block, an assembly that rises level, and the workshop drawing."
 heroImage: "https://cdn.siliconwit.com/product-development/2d-mechanisms-analyzer/scissor-lift-mechanism-simulator.png"
 ---
 
@@ -13,18 +13,13 @@ import TawkWidget from '../../../../components/TawkWidget.astro';
 import UniversalContentContributors from '../../../../components/UniversalContentContributors.astro';
 import InArticleAd from '../../../../components/InArticleAd.astro';
 import Copyright from '../../../../components/Copyright.astro';
-import BionicText from '../../../../components/BionicText.astro';
-import TailwindWrapper from '../../../../components/TailwindWrapper.jsx';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/starlight/components';
+import LessonAudio from '../../../../components/LessonAudio.astro';
 
 <UniversalContentContributors 
   contributors={frontmatter.contributors}
 />
-
-
-
-import YouTube from '../../../../components/YouTube.jsx';
 
 A scissor lift that is sized for its raised position stalls at the bottom. When the arms lie almost flat, the actuator must push with several times the weight of the load, and a lift drawn with all its joints as plain pins cannot move at all. Both facts come from the geometry of the crossed arms. In this lesson you model a single-stage scissor lift in FreeCAD from one arm that is used twice, with every size taken from a spreadsheet. You calculate its height and its actuator force from one angle, and you see why two of its joints must slide. #FreeCAD #ScissorLift #VerticalMotion #RepeatingGeometry
 
@@ -32,15 +27,17 @@ A scissor lift that is sized for its raised position stalls at the bottom. When 
 Before designing the 3D model, try your link lengths in the [Scissor Lift Mechanism Simulator](/learn/simulators/scissor-lift/) to verify force requirements, check stability at different heights, and compare actuator types. For structured kinematic and force experiments with Python analysis, see the [Scissor Lift Experiments](/education/mechanism-design-simulation/scissor-lift-experiments).
 :::
 
+<LessonAudio src="/media/lesson-audio/parametric-mechanical-cad-freecad/scissor-lift-mechanism-2f21f0b0.mp3" minutes={4} />
+
 ## Learning Objectives
 
 By the end of this lesson, you will be able to:
 
-1. Design symmetrical mechanisms with repeating geometry
-2. Create parametric links with multiple pin connections
-3. Control stage count and dimensions via spreadsheet parameters
-4. Assemble pin-jointed collapsible structures
-5. Manage multiple instances of the same parametric part
+1. Calculate the height of a scissor lift and the force on its screw from one angle
+2. Keep a hole in the middle at every length with a rule, not a number
+3. Place slots so that their ends stop the lift at a safe height
+4. Assemble crossed arms with the right joints, so that the platform rises level
+5. Make an assembly drawing with a section, fits and an item list
 
 ## Engineering Context: Why This Mechanism Matters
 
@@ -48,8 +45,6 @@ By the end of this lesson, you will be able to:
 
 
 A scissor lift raises a platform straight up with crossed arms that open and close as scissors do. Car jacks, work platforms, lifting tables and loading docks use it, because it is short when lowered and needs no tall guide.
-
-<YouTube videoId="LKaQgUK1B2M" title="Scissor Lift Mechanism Design in FreeCAD" />
 
 ### The Engineering Problem
 
@@ -100,914 +95,483 @@ This is for arms without weight and pins without friction. It is why a scissor j
 
 ### Dimensions for this lesson
 
-The lesson builds one stage ($n = 1$) with arms of $L = 200 \text{ mm}$, and places the base pins 160 mm apart in the start position:
+The lesson builds one stage ($n = 1$) with arms of $L = 200 \text{ mm}$, and lets it work between 15° and 70°:
 
-1. Arm angle: $\cos\theta = 160 / 200 = 0.80$, so $\theta = 36.9^\circ$ ✅
-2. Height at the start: $h = 200 \times \sin 36.9^\circ = 200 \times 0.60 = 120 \text{ mm}$ ✅
-3. Lowest and highest: $200 \times \sin 15^\circ = 51.8 \text{ mm}$ and $200 \times \sin 70^\circ = 187.9 \text{ mm}$ ✅
-4. Actuator force at the start: $F = W / \tan 36.9^\circ = 1.33\,W$. At 15° it is $W / \tan 15^\circ = 3.73\,W$ ✅
+1. Lowest: $h = 200 \times \sin 15^\circ = 51.8 \text{ mm}$, with the pins $200 \times \cos 15^\circ = 193.2 \text{ mm}$ apart ✅
+2. Highest: $h = 200 \times \sin 70^\circ = 187.9 \text{ mm}$, with the pins $200 \times \cos 70^\circ = 68.4 \text{ mm}$ apart ✅
+3. The screw pulls the pin $193.2 - 68.4 = 124.8 \text{ mm}$, and the platform rises $187.9 - 51.8 = 136.1 \text{ mm}$. One turn of an M8 screw is 1.25 mm, so that takes $124.8 / 1.25 \approx 100$ turns ✅
+4. Force on the screw: at 15° $F = W / \tan 15^\circ = 3.73\,W$, at 70° only $W / \tan 70^\circ = 0.36\,W$ ✅
 
 ## What You'll Build
 
 <InArticleAd />
 
+A lift that rises when you turn a knob, and a drawing a workshop can build from. One table drives all of it.
 
-One arm, a base and a top platform, an assembly of one stage that rises and falls, and a drawing with a parts list.
+| Part | How many | Job |
+|---|---|---|
+| Base | 1 | Stands still. Two walls hold the fixed pin and the slot |
+| Scissor arm | 2 | One part, used twice |
+| Top platform | 1 | The motion you want |
+| Shaft | 4 | Two fixed pins, two sliding pins |
+| Center pin | 1 | The arms cross on it |
+| Nut block, lead screw | 1 each | You turn the screw, the nut pulls the lower sliding pin |
+
+The parts lie in layers across the lift, 0.5 mm clear of each other, so nothing rubs:
+
+```text
+  back wall   arm 2       arm 1      front wall
+  ┌──────┐  ┌────────┐  ┌────────┐  ┌──────┐
+  │  6   │  │   8    │  │   8    │  │  6   │
+  └──────┘  └────────┘  └────────┘  └──────┘
+          0.5        0.5         0.5
+```
+
+Between the walls: 0.5 + 8 + 0.5 + 8 + 0.5 = **17.5 mm**. Outside the walls: 17.5 + 2 × 6 = **29.5 mm**. You will type both.
+
+:::note[Before you start]
+You need **FreeCAD 26.3**, from [freecad.org](https://www.freecad.org/downloads.php). If it is no longer offered there, use [our kept copy](https://drive.google.com/drive/folders/1icWUWti9JaqonnNeIJRDKqSI1il188ux). Every step below was followed by hand in this version. The [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/) explains the tools one by one. Here they are only named.
+:::
 
 ## Part 1: Design Strategy and Planning
 
 <InArticleAd />
 
+**One arm, used twice.** If you model two arms, a later change to one is easily forgotten in the other, and the center pins no longer meet. You model one and place it twice.
 
-### Understanding Scissor Geometry
+**The middle is a rule, not a number.** The center hole must stay in the middle at every arm length, or the platform tilts as it rises. A typed 100 mm is right only while the arm is 200 mm long. A Symmetric rule is right always.
 
-Both arms of a stage are the same part. If you model two arms separately, a later change to one is easily forgotten in the other, and then the center pins no longer meet. So you model **one** arm and place it in the assembly twice. A change to the arm then reaches every copy.
+**The slot ends are the stops.** Below 15° the screw must pull with almost four times the load, and above 70° the lift stands on a narrow foot. So the ends of the slot are not chosen by eye. They are calculated from these two angles: when the pin reaches the end of the slot, the lift stops.
 
-The center hole must stay exactly in the middle of the arm at every arm length, or the platform tilts as it rises. A typed distance of 100 mm is right only while the arm is 200 mm long. A midpoint constraint is right at every length.
-
-The order of work: spreadsheet, arm, base, top platform, assembly, drawing, and then tests of the parameters.
+:::caution[Where the fingers go]
+Crossed arms close like scissors. At the lowest position the platforms of this lift stay 27.8 mm apart, more than the thickness of a finger. That is the second reason for the lower stop. If you change `MinAngle`, check this gap.
+:::
 
 ## Part 2: Creating the Parameter Spreadsheet
 
 <InArticleAd />
 
-
-### Building Your Parameter Table
-
 <Steps>
 
-1. **Create a new document**
+1. **File → New**, then **File → Save**, name `ScissorLift`.
 
-   File → New (or Ctrl+N)
+2. Workbench **Spreadsheet**, then **Spreadsheet → New Spreadsheet**. Type the table:
 
-   Save it as `ScissorLift.FCStd`
+   | | A | B | C |
+   |---|---|---|---|
+   | **1** | Parameter | Value | Unit |
+   | **2** | ArmLength | 200 | mm |
+   | **3** | ArmWidth | 30 | mm |
+   | **4** | ArmThickness | 8 | mm |
+   | **5** | PinDiameter | 8 | mm |
+   | **6** | HoleDiameter | =B5+0.4 | mm |
+   | **7** | BaseWidth | 400 | mm |
+   | **8** | BaseThickness | 8 | mm |
+   | **9** | MinAngle | 15 | deg |
+   | **10** | MaxAngle | 70 | deg |
 
-2. **Switch to Spreadsheet workbench**
+3. **Give each value its name.** Click **B2**, type `ArmLength` in the **Alias** box at the top right, **Enter**. The same for B3 to B10, each with the name in its row.
 
-3. **Insert a spreadsheet**
-
-   Spreadsheet → Create Spreadsheet
-
-4. **Double-click "Spreadsheet" in the tree to open it**
+4. Click the tab **ScissorLift : 1**, then an empty place in the 3D view.
 
 </Steps>
 
-### Entering Parameters
-
-<Tabs>
-  <TabItem label="Setup">
-
-    Type this table. ArmLength is the $L$ of the calculation, and it alone sets the motion. The other values are sizes for strength and fit.
-
-    | | A | B | C |
-    |---|---|---|---|
-    | **1** | Parameter | Value | Unit |
-    | **2** | ArmLength | 200 | mm |
-    | **3** | ArmWidth | 30 | mm |
-    | **4** | ArmThickness | 8 | mm |
-    | **5** | PinDiameter | 8 | mm |
-    | **6** | PinRadius | =B5/2 | mm |
-    | **7** | StageCount | 2 | count |
-    | **8** | BaseWidth | 400 | mm |
-    | **9** | BaseThickness | 15 | mm |
-
-    Cell B6 holds a formula, not a number. A sketch needs the radius of a hole, and a workshop buys pins by diameter. With the formula you type the diameter once and the radius follows.
-
-    StageCount is only a note in this lesson: the assembly you build has one stage, and the value does not drive the model.
-
-</TabItem>
-  <TabItem label="Creating Aliases">
-
-    FreeCAD knows the cell that holds 200 only as B2. An **alias** gives the cell a name, so that a sketch can ask for `Spreadsheet.ArmLength`.
-
-    <Steps>
-
-    1. Click cell **B2**
-    2. Right-click → **Properties**
-    3. In "Alias" field, type: `ArmLength`
-    4. Click **OK**
-    5. Repeat for B3 to B9, each with the name in column A of its row. The alias works on the formula cell B6 as on any other
-
-    </Steps>
-
-</TabItem>
-</Tabs>
-
-**Close the spreadsheet** when done (click the Close button).
+ArmLength and the two angles set the motion. The others are sizes for strength and fit. B6 holds a formula: a pin is pressed into a hole of its own size and turns in a hole 0.4 mm wider, so you type the pin once and both holes follow.
 
 ## Part 3: Creating the Scissor Arm
 
 <InArticleAd />
 
+### Arm: design intent
 
-### Design Intent
+A flat bar 8 mm thick with round ends and three holes on one line. The outline is a **slot**: the round ends leave no corner that could catch the other arm as they pass.
 
-The arm is a flat bar with three pin holes: one at each end, for the base and the top platform, and one in the middle, where the two arms cross. The sketch starts with a **centerline**, a line of length ArmLength that makes no solid. The three holes and the outline take their positions from this line, so one dimension places everything.
-
-A sketch is exact only when its **constraints** (rules such as "this point is on that line" or "this distance is 200 mm") fix every point. Until then the solver reports **degrees of freedom**, the ways in which the sketch can still move. A sketch with degrees of freedom left can change shape without warning when a value changes.
-
-### Step-by-Step: Scissor Arm Part
+### Arm: steps
 
 <Steps>
 
-1. **Create a Body**
+1. Workbench **Part Design**, **New Body**, **F2**, `ScissorArm`. **New Sketch** on the **XY-plane**.
 
-   - In the **Part Design workbench**, click **New Body**
-   - Right-click → Rename → type `ScissorArm`
+2. **Slot**: click the **origin**, then the **red axis** to the right, then a little higher for the width.
 
-2. **Create a Sketch**
+3. **Dimension**: the two end centers, `=Spreadsheet.ArmLength` (200). Then one round end, the radius: `=Spreadsheet.ArmWidth / 2` (15).
 
-   - Select the "ScissorArm" body, click **New Sketch**, select **XY_Plane**, **OK**
+4. **Circle**: one on each end center, and one near the middle but **outside the bar**: on the bar it would tie itself to the edge. **Escape** once.
 
-   FreeCAD changes to the **Sketcher workbench** by itself
+5. Click one end center, the other end center, then the center of the middle circle, and press **Symmetric** (**S**). Now it is the middle, at any length.
+
+6. Click the three circles, **Equal**. **Dimension** on one of them: `=Spreadsheet.HoleDiameter` (8.4). Check: **Fully constrained**. **OK**.
+
+7. **Pad**, **Length** `=Spreadsheet.ArmThickness` (8). **OK**.
+
+8. **No sharp edge.** Top face, **5**, **Ctrl** and the lower face, **Chamfer** `0.5` mm. The rims of the holes are in it too.
 
 </Steps>
 
-### Drawing the Centerline Reference
-
-<Tabs>
-  <TabItem label="Construction Line">
-
-    **Draw horizontal reference:**
-
-    <Steps>
-
-    1. **Line tool** (press G, L)
-
-    2. Click at **origin** (0, 0)
-
-    3. Move horizontally to the **right**
-
-    4. Click to place endpoint
-
-    5. Press **Escape**
-
-    6. Select the line
-
-    7. **Make it horizontal:** Press **H** key
-
-    </Steps>
-
-</TabItem>
-  <TabItem label="Parametric Length">
-
-    **Dimension the centerline:**
-
-    <Steps>
-
-    1. Select the line, press **K, D** (distance)
-
-    2. Click the small **ƒx** button, type `Spreadsheet.ArmLength`, press **Enter**
-
-    </Steps>
-
-</TabItem>
-  <TabItem label="Make Construction">
-
-    **Convert to construction geometry:**
-
-    <Steps>
-
-    1. **Select the line** (click on it)
-
-    2. Press **G, N** (or click Construction Mode button)
-
-    3. The line turns **blue/dashed**
-
-    </Steps>
-
-    Construction geometry guides other geometry and does not become part of the solid.
-
-</TabItem>
-</Tabs>
-
-### Adding the Three Pin Holes
-
-<Tabs>
-  <TabItem label="Center Hole">
-
-    **Draw the crossing pivot:**
-
-    <Steps>
-
-    1. **Circle tool** (press G, C)
-
-    2. Click somewhere near the **middle** of the line
-
-    3. Move mouse out and click to set size
-
-    4. Press **Escape**
-
-    5. **Center on the midpoint:**
-       - Click the **left endpoint** of the centerline, then its **right endpoint**, then the **circle center**
-       - Press **S** (symmetric): the two ends are symmetric about the circle center, so the center sits at the midpoint. Sketcher has no separate midpoint tool
-
-    6. **Radius dimension:**
-       - Radius constraint tool
-       - Click the circle
-       - Click **ƒx** button
-       - Type: `Spreadsheet.PinRadius`
-       - Enter
-
-    </Steps>
-
-
-</TabItem>
-  <TabItem label="Left End Hole">
-
-    **Draw the base connection:**
-
-    <Steps>
-
-    1. **Circle tool**
-
-    2. Click near the **left end** of the centerline
-
-    3. Click to set size
-
-    4. Press **Escape**
-
-    5. **Coincident constraint:**
-       - Coincident tool
-       - Click **circle center**
-       - Click **left endpoint** of centerline
-
-    6. **Radius:**
-       - Radius constraint
-       - Click the circle
-       - ƒx → `Spreadsheet.PinRadius`
-       - Enter
-
-    </Steps>
-
-</TabItem>
-  <TabItem label="Right End Hole">
-
-    **Draw the top platform connection:**
-
-    <Steps>
-
-    1. **Circle tool**
-
-    2. Click near the **right end** of centerline
-
-    3. Click to set size
-
-    4. Press **Escape**
-
-    5. **Coincident constraint:**
-       - Circle center → Right endpoint of centerline
-
-    6. **Radius:**
-       - ƒx → `Spreadsheet.PinRadius`
-
-    </Steps>
-
-</TabItem>
-</Tabs>
-
-### Creating the Arm Body
-
-<Tabs>
-  <TabItem label="Rectangle Profile">
-
-    **Draw the structural beam:**
-
-    <Steps>
-
-    1. **Rectangle tool**
-
-    2. Draw a rectangle that encompasses all three circles
-
-    3. Should extend past the leftmost and rightmost circles
-
-    4. Press **Escape**
-
-    </Steps>
-
-</TabItem>
-  <TabItem label="Symmetric Constraint">
-
-    **Center the rectangle on the center hole:**
-
-    <Steps>
-
-    1. Click the **top left corner**, then the **bottom right corner**, then the **center of the middle hole**
-
-    2. Press **S** (symmetric)
-
-    </Steps>
-
-    The two opposite corners are now symmetric about the middle hole, so the bar is centered on it both ways. When ArmWidth changes, the bar grows equally on both sides and the holes stay in the middle. Do not make the top and bottom edges symmetric about the centerline: the Rectangle tool already holds its sides vertical, so that constraint repeats one, and the solver reports a redundant constraint and stops.
-
-</TabItem>
-  <TabItem label="Width Dimension">
-
-    **Set the parametric width:**
-
-    <Steps>
-
-    1. Click the **bottom left corner**, then the **top left corner**, press **I** (vertical distance)
-
-    2. **ƒx**, type `Spreadsheet.ArmWidth`, **Enter**
-
-    </Steps>
-
-</TabItem>
-  <TabItem label="Length Lock">
-
-    The solver still shows 1 degree of freedom: the length of the bar. Its ends must lie beyond the end holes, or the holes cut through the ends of the arm.
-
-    - Click the **bottom left corner**, then the **bottom right corner**, press **L**, **ƒx**: `Spreadsheet.ArmLength + Spreadsheet.ArmWidth`
-
-    The arm is now ArmLength + ArmWidth long overall (230 mm), with 200 mm between the end holes and 15 mm of bar beyond each.
-
-</TabItem>
-</Tabs>
-
-### Finalizing the Sketch
-
-<Steps>
-
-1. **Check the solver**
-
-   Look at "Solver Messages" panel:
-   - Should say **"Fully constrained"**
-   - If it says "X degrees of freedom", review constraints
-
-2. **Verify the design**
-
-   You should see:
-   - Horizontal construction line (blue/dashed)
-   - Three circles on the line
-   - Rectangle centered about the line
-   - All dimensions showing formulas
-
-3. **Close the sketch**
-
-   Click the **Close** button in the toolbar
-
-</Steps>
-
-### Creating 3D: Pad Operation
-
-<Tabs>
-  <TabItem label="Applying Pad">
-
-    <Steps>
-
-    1. **Select the sketch** in the tree (under ScissorArm body)
-
-    2. Click **Pad** tool in Part Design toolbar
-
-    3. In the Pad panel (left side):
-       - Type: **Dimension**
-       - Click the **ƒx** button next to Length
-       - Type: `Spreadsheet.ArmThickness`
-       - Click **OK**
-
-    4. Click **OK** to complete the pad
-
-    </Steps>
-
-    Press **V** then **F** to fit the view. You see a bar with three holes.
-
-    **Check it:** one solid 230 × 30 × 8 mm. **Tools → Measure** on the two end hole edges reads 200 mm, and on the left and middle hole edges 100 mm. If the middle reads 100 now but not after ArmLength changes, the center was placed by a typed distance, not by the symmetric constraint.
-
-</TabItem>
-</Tabs>
-
-## Part 4: Creating the Base Platform
-
-<InArticleAd />
-
-
-### Design Intent
-
-The base is a bar of length `Spreadsheet.BaseWidth` with two pin holes for the lower ends of the arms. Each hole is 80 mm from the center, so the two are 160 mm apart. This is the base spread of the calculation: it sets the arms at 36.9° and the platform at 120 mm in the start position. The left hole holds a fixed pin. The right hole only marks where the sliding end starts.
-
-### Creating the Base
-
-<Steps>
-
-1. **Create new Body**
-
-   - Part Design workbench, **New Body**, rename it `BasePlatform`
-
-2. **Create Sketch**
-
-   - Select BasePlatform body, **New Sketch** → XY_Plane
-
-</Steps>
-
-### Drawing the Base Platform
-
-<Tabs>
-  <TabItem label="Main Rectangle">
-
-    <Steps>
-
-    1. **Rectangle tool**
-
-    2. Draw rectangle roughly centered at origin
-
-    3. Press **Escape**
-
-    4. **Center it:** the **bottom left corner**, the **top right corner**, then the **origin**, press **S**
-
-    5. **Width dimension:**
-       - Distance: left edge to right edge
-       - ƒx → `Spreadsheet.BaseWidth`
-       - Enter
-
-    6. **Depth dimension:**
-       - Distance: top edge to bottom edge
-       - Type: `60` mm (fixed depth)
-       - Enter
-
-    </Steps>
-
-</TabItem>
-  <TabItem label="Pin Mount Holes">
-
-    For a single-stage lift, we need two pin holes for the bottom pivots.
-
-    **Left pin hole:**
-
-    <Steps>
-
-    1. **Circle tool**
-
-    2. Draw circle on the left side
-
-    3. Press **Escape**
-
-    4. **Horizontal constraint:**
-       - Circle center and origin (centers on X-axis)
-
-    5. **Distance from origin:**
-       - Distance: origin to circle center
-       - Type: `80` mm (horizontal spacing)
-       - Enter
-
-    6. **Radius:**
-       - ƒx → `Spreadsheet.PinRadius`
-
-    </Steps>
-
-    **Right pin hole:**
-
-    The right hole is the mirror image of the left one, so let two constraints say so. Then one dimension places both holes.
-
-    <Steps>
-
-    1. Draw another circle on the right
-
-    2. **Equal constraint:** Both circles (equal radii)
-
-    3. **Symmetric constraint:** Both circle centers, Y-axis
-
-    </Steps>
-
-</TabItem>
-  <TabItem label="Check & Finish">
-
-    **Verify and complete:**
-
-    :::caution[Check Solver]
-    Solver should show: **"Fully constrained"**
-
-    The sketch should have:
-    - Rectangle centered at origin
-    - Two symmetric pin holes
-    - All parametric dimensions in place
-    :::
-
-    <Steps>
-    1. Confirm "Fully constrained"
-    2. **Close sketch**
-    </Steps>
-
-</TabItem>
-</Tabs>
-
-### Padding the Base
-
-<Steps>
-
-1. **Select the sketch** in the tree
-
-2. **Pad tool**
-
-3. Length: ƒx → `Spreadsheet.BaseThickness`
-
-4. **OK**
-
-</Steps>
-
-## Part 5: Creating the Top Platform
-
-<InArticleAd />
-
-
-### Design Intent
-
-Similar to the base, but this platform moves vertically and carries the load.
-
-### Quick Creation Steps
-
-<Steps>
-
-1. **Body:** Create and rename to `TopPlatform`
-
-2. **Sketch on XY_Plane:**
-
-   - **Rectangle:** Centered at origin (symmetric constraints)
-   - **Width:** ƒx → `Spreadsheet.BaseWidth` (or create `TopWidth` parameter)
-   - **Depth:** `60` mm
-
-   - **Two pin holes:**
-     - Symmetric about Y-axis
-     - Horizontal constraint (on X-axis)
-     - Distance from center: `80` mm each
-     - Radius: ƒx → `Spreadsheet.PinRadius`
-
-3. **Check:** Fully constrained
-
-4. **Pad:** ƒx → `Spreadsheet.BaseThickness`
-
-</Steps>
-
-## Part 6: Assembly - Single Stage
-
-<InArticleAd />
-
-
-An assembly joins the parts with constraints between parts, so that you can drag the platform and watch it rise. The arm is placed twice: once rising from left to right, and once from right to left.
-
-:::caution[Which Assembly workbench these steps use]
-These steps use the Assembly workbench built into FreeCAD 1.0 and later, run in 1.1. In 0.21 you install an add-on: in Assembly3 a Revolute joint is Axial Alignment and the sliding end is Points on Line; in A2plus they are axisCoincident and pointOnLine.
+:::tip[Check it]
+**Mass Properties:** 52.18 ml, center of gravity at X = 100.00: the middle hole is in the middle.
 :::
 
-### Assembly Strategy
+Color it amber, `#e0a72e`: it passes the motion on. Then hide it.
 
-The base is fixed. The first arm rises from the left base pin to the right end of the top platform. The second arm rises from the right end of the base to the left pin of the top platform. The two arms share the center pin.
-
-:::caution[One end of each platform must slide]
-Count the joints before you assemble. There are 4 links (base, two arms, top platform). If all five connections are fixed pin joints, the mobility is $3(4-1) - 2(5) = -1$: the assembly is a rigid frame and cannot lift. With the holes 160 mm apart and 200 mm arms it fits only at one height, $\sqrt{200^2 - 160^2} = 120 \text{ mm}$.
-
-A real scissor lift lets one end of each platform slide (a roller or a pin in a horizontal slot). Here the two right-hand connections slide: the second arm on the base, and the first arm on the top platform. A pin in a slot removes one degree of freedom, not two, so the mobility becomes $3(4-1) - 2(3) - 1(2) = 1$. In the assembly, do not use a Revolute joint for these two connections. Use a joint that keeps the arm's pin on the line through the two platform holes and lets it slide (in FreeCAD 1.1, a Distance joint from the pin hole to the platform face, below), and in a part you intend to build, replace the right-hand hole of each platform with a horizontal slot.
-:::
-
-### Creating the Assembly
-
-<Tabs>
-  <TabItem label="Setup">
-
-    <Steps>
-
-    1. **Switch to Assembly workbench**
-
-       Use workbench dropdown
-
-    2. **Create new assembly**
-
-       Assembly → **New Assembly**
-
-    3. **Add parts**
-
-       **Insert Component** (**I**):
-       - BasePlatform (once)
-       - ScissorArm (twice: two links to the same part)
-       - TopPlatform (once)
-
-       In the list, click ScissorArm twice: each click adds one more copy
-
-    </Steps>
-
-</TabItem>
-  <TabItem label="Fixing Base">
-
-    <Steps>
-
-    1. Select **BasePlatform** in assembly tree
-
-    2. Click **Toggle Grounded** (**G**)
-
-    3. Base is now locked in place (ground link)
-
-    </Steps>
-
-    :::note[Why Fix the Base?]
-    Every mechanism needs a ground reference. The base platform provides this fixed foundation from which all vertical motion is measured.
-    :::
-
-</TabItem>
-  <TabItem label="First Arm Position">
-
-    **Position the left-rising arm:**
-
-    <Steps>
-
-    1. **Revolute Joint** (**R**): the **left pin hole** edge on the front face of the BasePlatform, then the **left end hole** edge on the back face of the first ScissorArm
-
-    2. The arm now lies flat along the base. Drag its free end up until it leans up to the right
-
-    </Steps>
-
-    :::tip[Naming Parts]
-    Rename your ScissorArm instances in the assembly to "ScissorArm_Left" and "ScissorArm_Right" to avoid confusion!
-    :::
-
-</TabItem>
-  <TabItem label="Second Arm Position">
-
-    **Position the right-rising arm.** Join the crossing first, then the sliding end:
-
-    <Steps>
-
-    1. **Center:** **Revolute Joint**, the **center hole** edge on the front face of the first arm, then the **center hole** edge on the back face of the second. The second arm now lies exactly on the first. Drag its end round the center pin until the two arms cross, the second rising from the right of the base to the left
-
-    2. **Sliding end on the base:** **Distance Joint** (**D**), the **cylindrical wall** of the second arm's left end hole, then the **upper long face** of the BasePlatform (the face toward the top platform). Distance `26` mm: the pin line is 30 mm below that face, and the hole wall is 4 mm from the pin line. The pin now stays on the line of the base holes and can slide along it
-
-    </Steps>
-
-</TabItem>
-  <TabItem label="Center Crossing">
-
-    The center joint was made in the step before. Check that the arms cross at their middle holes and pivot on each other.
-
-    :::caution[Assembly Critical Point]
-    Without this center constraint the two arms move independently. With it they act as a scissor and amplify the motion.
-    :::
-
-</TabItem>
-  <TabItem label="Top Platform">
-
-    **Connect to the top platform:**
-
-    <Steps>
-
-    1. Second arm's **right end hole** → TopPlatform **left pin hole**
-       - **Revolute Joint**. If the platform turns with the arm, drag it level
-
-    2. First arm's **right end hole** → TopPlatform
-       - **Distance Joint**, the cylindrical wall of the hole, then the **lower long face** of the TopPlatform, Distance `26` mm, so this end can slide along the platform
-
-    </Steps>
-
-</TabItem>
-  <TabItem label="Testing Motion">
-
-    **Test the scissor action:**
-
-    Try dragging the top platform or an arm in the assembly view:
-    - Arms should rotate about their pivots
-    - Center crossing should move
-    - Top platform should rise and fall, and stay level
-
-    **Check it:** drag the first arm. **Tools → Measure** from the base left hole edge to the TopPlatform left hole edge gives the height $h = 200 \sin\theta$. In FreeCAD 1.1 this model gave 51.8 mm at 15°, 120.0 mm at 36.9° (the start, with the base pins 160 mm apart) and 187.9 mm at 70°, with the platform level and no part touching another. A platform that tilts as it rises means a sliding joint is on the wrong face; arms that lie on each other mean the second arm was not dragged into the cross before the next joint.
-
-    :::tip[Troubleshooting Motion]
-    **If mechanism won't move:**
-    - Check that only BasePlatform is grounded
-    - The three fixed pins are Revolute joints (not Fixed), the two sliding ends are Distance joints
-    - Remove any redundant constraints
-    - Verify you have 4 arm-to-platform connections + 1 crossing connection, and that the two right-hand platform connections slide (five fixed pins lock the lift at 120 mm)
-    :::
-
-</TabItem>
-</Tabs>
-
-## Part 7: Technical Drawing
+## Part 4: Creating the Base
 
 <InArticleAd />
 
+### Base: design intent
 
-### Creating Professional Documentation
+A plate with two walls. The walls carry a pressed-in pin on the left and a slot on the right. At the left end stands a block in which the screw turns. All four walls of the lift, two below and two above, have the same outline.
+
+### Base: steps
 
 <Steps>
 
-1. **Switch to TechDraw workbench**
+1. **The plate.** **New Body**, `Base`. **New Sketch** on the **XY-plane**. **Rectangle**, **U** for round corners, radius `8`, close to its real size, 400 × 80. **Dimension**:
+   - left edge to right edge `=Spreadsheet.BaseWidth` (400)
+   - top edge to bottom edge `80`
+   - origin to the left edge `200`
+   - origin to the bottom edge `40`
 
-2. **Create a page:**
+   **OK**. **Pad** `=Spreadsheet.BaseThickness`, tick **Reversed**: the plate goes down, so its top lies at height 0 and every height that follows counts from there.
 
-   - **New Page From Template** (Insert Page in 0.21)
-   - Choose an A3 landscape template (assembly drawings need space)
+2. **The wall, seen from the side.** Click `Pad` in the tree and press **Space**: hidden, the plate cannot catch your clicks. **New Sketch** on the **XZ-plane**. **Rectangle** with its lower edge on the red axis. **Dimension**:
+   - green axis to the left edge `100`
+   - height `42`
+   - left edge to right edge `=Spreadsheet.ArmLength * cos(Spreadsheet.MinAngle) + 42` (235.19)
 
-3. **Add assembly views:**
+3. **The fixed pin's hole,** in the same sketch. **Circle** at the left. **Dimension**: `80` from the green axis, `30` above the red axis, diameter `=Spreadsheet.PinDiameter` (8).
 
-   - Select the assembly, then **New View**
-   - Create **Front view** (collapsed position)
-   - Create **Side view**
-   - Position views by dragging
+4. **The slot.** **Slot** tool, to the right of the hole, along the wall. Click the hole's center and the center of one slot end, **Horizontal**. **Dimension**, always from the center of the **hole**:
+   - to the near end `=Spreadsheet.ArmLength * cos(Spreadsheet.MaxAngle)` (68.40)
+   - to the far end `=Spreadsheet.ArmLength * cos(Spreadsheet.MinAngle)` (193.19)
+   - the round end, the radius `=Spreadsheet.HoleDiameter / 2` (4.2)
 
-4. **Add detail view of arm:**
+   These are the formula $x = L\cos\theta$ at the two angles. Check: **Fully constrained**. **OK**.
 
-   - Select the ScissorArm body, then **New View**
-   - Show dimensions and hole positions
-   - Use Dimension tools: Horizontal, Vertical, Radius
+5. **Pad.** **Start** Offset, `8.75`, **Length** `6`. **OK**. The wall does not stand on the middle line but 8.75 mm in front of it: half of the 17.5 mm that the arms need.
 
-5. **Add parts list:**
+6. **No sharp edge on the wall.** Press **6** and click the short top edge at the wall's end; press **3**, hold **Ctrl** and click the one at the other end: **Fillet** `8` mm. Then press **1** and click the wall's top edge, the slot and the hole; press **4** and click the same three with **Ctrl**: **Chamfer** `0.5` mm. The pin slides along the slot, and a sharp rim would scrape it.
 
-   Create a table showing:
+7. **The other wall.** **Mirror**, **Transform body**, **Plane**: Base XZ-plane. **OK**. The finished wall is there twice, and the arms fit between them.
 
-   | Part | Qty | Material |
-   |------|-----|----------|
-   | Scissor Arm | 2 | Steel |
-   | Base Platform | 1 | Steel |
-   | Top Platform | 1 | Steel |
-   | Pin (8mm dia) | 5 | Steel |
+8. **The bearing block.** Click the plate's top face, **New Sketch**, and zoom in on its left end. **Rectangle**. **Dimension**: its top edge `18`, its right edge `20`, the origin to its left edge `200`, its lower right corner to the red axis `10`. Half of 20: the block stands in the middle. **OK**. **Pad** `15` mm.
 
-6. **Title block:**
+9. **The hole for the screw.** Press **6** to look from the left. Click the block's outer end face, **New Sketch**. A **Circle** with its center on the green axis, `7` above the origin, diameter `8.4`. **OK**. **Pocket** `18` mm, the length of the block.
 
-   - Double-click text fields
-   - Enter: Part name, material, scale, your name, date
-
-7. **Export:**
-
-   - **Export Page as PDF** (TechDraw menu)
+10. **Four holes to bolt it down.** Click the plate's top face, **New Sketch**. **G**, **N**, a **Rectangle** round the origin, two opposite corners and the origin **Symmetric**, `376` × `60`. **G**, **N** again, a small **Circle** on each corner. **OK**. **Hole**: **Diameter** `5.5`, Through all, for M5.
 
 </Steps>
 
-## Part 8: Testing Parametric Control
+### Base: the last edges
+
+<Steps>
+
+1. The plate's top edge and its bottom edge, one click each: **Chamfer** `1` mm.
+
+2. The bearing block: click its top face, which takes four edges at once. Hold **Ctrl** and click the two standing edges and the rim of the hole. Press **6** and, still with **Ctrl**, click the same three at the left end. **Chamfer** `0.5` mm.
+
+3. Color it grey, `#b4b8bd`: it stands still. Hide it.
+
+</Steps>
+
+## Part 5: The Top Platform
 
 <InArticleAd />
 
+The base turned over: the same plate, and two walls that hang from it. In this part the pins lie at height 0, on the red axis.
 
-A parametric model must update correctly when a parameter changes. These tests check that your scissor lift does.
+<Steps>
 
-### Verification Tests
+1. Hide the base. **New Body**, `TopPlatform`. **New Sketch** on the **XY-plane**, the same plate as before: **Rectangle**, **U**, radius `8`, length `=Spreadsheet.BaseWidth`, height `80`, origin to the left edge `200` and to the lower edge `40`. **OK**.
 
-<Tabs>
-  <TabItem label="Test 1: Arm Length">
+2. **Pad**: **Start** Offset `22`, **Length** `=Spreadsheet.BaseThickness`. The plate stands 22 above the pins.
 
-    <Steps>
+3. Hide `Pad` with **Space**. **New Sketch** on the **XZ-plane**. A **Rectangle** across the red axis:
+   - upper edge `=Spreadsheet.ArmLength * cos(Spreadsheet.MinAngle) + 42`
+   - left edge to the green axis `100`
+   - right edge `34`, lower edge to the red axis `12`
 
-    1. **Open Spreadsheet**
+4. **Circle** on the red axis, `80` from the green axis, `=Spreadsheet.PinDiameter`. Then a **Slot** with both centers on the red axis, and the same three formulas as on the base: `MaxAngle`, `MinAngle`, `=Spreadsheet.HoleDiameter / 2`. **OK**.
 
-       Double-click Spreadsheet in tree
+5. **Pad**: **Start** Offset `8.75`, **Length** `6`.
 
-    2. **Change ArmLength**
+6. **Finish the wall first.** Press **6**, click the short lower edge of the wall; press **3**, hold **Ctrl** and click the one at the other end: **Fillet** `8` mm. Press **1** and click the wall's lower edge, the slot and the hole; press **4** and, with **Ctrl**, click the same three: **Chamfer** `0.5` mm.
 
-       - Click cell B2
-       - Type: `250`
-       - Press Enter
+7. **Mirror**, **Transform body**, on the Base XZ-plane.
 
-    3. **Recompute**
+8. The plate's top edge and its bottom edge, **Chamfer** `1` mm.
 
-       Press **Ctrl+R** or click Recompute button
+9. Color it violet, `#8d6bb8`: this is the motion you want. Hide it.
 
-    4. **Observe changes:**
+</Steps>
 
-       - All scissor arms are longer
-       - The maximum lift height increases
-       - The pin holes stay in their places
-       - The assembly keeps all its constraints
-
-    </Steps>
-
-    ✅ The mechanism scales with arm length.
-
-</TabItem>
-  <TabItem label="Test 2: Arm Width">
-
-    <Steps>
-
-    1. **Change ArmWidth**
-
-       - Cell B3: Type `40`
-       - Enter
-
-    2. **Recompute** (Ctrl+R)
-
-    3. **Verify:**
-
-       - The scissor arms are wider and stronger
-       - Symmetric constraints maintained
-       - All holes still centered
-       - Assembly still functions
-
-    </Steps>
-
-    ✅ The arms follow the spreadsheet.
-
-</TabItem>
-  <TabItem label="Test 3: Pin Size">
-
-    <Steps>
-
-    1. **Change PinDiameter**
-
-       - Cell B5: Type `10`
-       - Enter (PinRadius follows its formula). If your two sliding joints use 26 mm, set them to 25 mm (30 less the new 5 mm hole radius)
-
-    2. **Recompute**
-
-    3. **Verify:**
-
-       - All holes in arms are now larger
-       - All holes in platforms match
-       - PinRadius followed its formula
-
-    </Steps>
-
-    ✅ The calculated parameters update.
-
-</TabItem>
-  <TabItem label="Test 4: Base Width">
-
-    <Steps>
-
-    1. Set **BaseWidth = 500**
-    2. Recompute
-
-    </Steps>
-
-    The platforms grow wider.
-
-    Try extreme values:
-    - ArmLength = 150, ArmWidth = 20 (compact design)
-    - ArmLength = 300, ArmWidth = 50 (heavy-duty version)
-
-    Everything should update without errors.
-
-    :::caution[If Updates Fail]
-    **Problem:** Some parts don't update
-
-    **Check:**
-    - Did you use formulas (`Spreadsheet.ArmLength`) not hardcoded values?
-    - Are all sketches fully constrained?
-    - Try recomputing individual bodies
-    - Check for any hardcoded dimensions that should be parametric
-    :::
-
-</TabItem>
-</Tabs>
-
-## Learning Outcomes
+## Part 6: Pins, Nut and Screw
 
 <InArticleAd />
 
+**Shaft**, used four times. It is pressed into its walls or into the nut block, and the arm turns on it.
 
-In this lesson you have:
+<Steps>
 
-<CardGrid>
-  <Card title="✅ Designed Symmetric Parts" icon="approve-check">
-    Used symmetric constraints and construction geometry
-  </Card>
+1. **The head.** **New Body**, `Shaft`. **New Sketch** on the **XY-plane**, a **Circle** on the origin, `13`. **Pad** `2` mm.
 
-  <Card title="✅ Created Reusable Components" icon="pencil">
-    One arm design, multiple instances
-  </Card>
+2. **The bar.** Click the top face, **New Sketch**, a **Circle** on the origin, `=Spreadsheet.PinDiameter`. **Pad** `31.94` mm.
 
-  <Card title="✅ Built Parametric Mechanisms" icon="setting">
-    Spreadsheet-driven scalable design
-  </Card>
+3. The top edge of the bar, **Chamfer** `0.5` mm. The round side of the head, **Chamfer** `0.4` mm: one click, both edges.
 
-  <Card title="✅ Assembled Crossed Links" icon="puzzle">
-    Pin-jointed scissor configuration
-  </Card>
+4. **The groove for the clip.** **New Sketch**, open **Origin** in the tree and click the **XZ-plane**, then **View Section**. A small **Rectangle** at the right edge: `0.74` high, `3` from the green axis, `1.5` wide, its lower right corner `31.7` above the red axis. **OK**. **Groove**, **OK**. It is the groove DIN 6799 asks for with clip 6, the same as in the slider crank, so you buy one kind of clip.
 
-  <Card title="✅ Generated Documentation" icon="document">
-    Professional assembly drawings with parts list
-  </Card>
+</Steps>
 
-  <Card title="✅ Tested Scalability" icon="star">
-    Verified parametric updates across assembly
-  </Card>
-</CardGrid>
+**CenterPin.** The same, shorter: the bar `18.94` mm, the groove at `18.7`.
 
-## Design Verification Checklist
+**NutBlock.** Its foot passes under the arms and carries the thread. Its tab stands beside arm 2 and pulls the shaft.
+
+<Steps>
+
+1. **New Body**, `NutBlock`. **New Sketch** on the **YZ-plane**. With **Polyline** draw an L: a foot round the origin, and on its right a tall tab. Hold a corner first: the bottom `6.5` below the origin, the left corner `8.25` to its left. Then the foot `16.5` wide and `13` high, the top `33` above the origin, and last the tab, `8`. **Circle** on the origin, `8`. **OK**. **Pad** `24` mm, **Symmetric to plane**.
+
+2. **New Sketch** on the **XZ-plane**, a **Circle** `23` above the origin, `=Spreadsheet.PinDiameter`. **Pocket**, **Through all**, **Symmetric to plane**.
+
+3. The two upper corners of the tab, **Fillet** `8` mm. Then hold **Ctrl** and click both end faces and both rims of the pin hole: **Chamfer** `0.5` mm.
+
+</Steps>
+
+**LeadScrew.** An M8 rod with a knob. The thread is not modeled: the drawing says M8 × 1.25, and a drawn thread only makes the file slow.
+
+<Steps>
+
+1. **New Body**, `LeadScrew`, circle `20`, **Pad** `15` mm: the knob. Its round side, **Fillet** `2` mm.
+
+2. Top of the knob, **New Sketch**, circle `8`. **Pad** `=Spreadsheet.ArmLength * cos(Spreadsheet.MinAngle) + 132.5` (325.69). It must reach the nut when the lift is at its lowest, so it follows the table. **Chamfer** `1` mm on the end.
+
+3. The groove for the clip behind the bearing, as on the shaft: `33.7` above the red axis.
+
+</Steps>
+
+Colors: shafts and center pin `#dde1e5`, nut block amber `#e0a72e`, lead screw teal `#2fa79b`, because you turn it.
+
+## Part 7: Assembly
 
 <InArticleAd />
 
+### Count before you click
 
-Use this checklist to verify your design:
+Five things move: two arms, the platform, the nut block and the screw. The shafts and the center pin are pressed in, so each one counts with the part that holds it. In space a free part has 6 freedoms, so there are $5 \times 6 = 30$. Two must stay: the lift, and the turning screw. So the joints together take 28.
 
-:::note[Verification Questions]
+| Joint | Between | Takes |
+|---|---|---|
+| Revolute | Base and arm 1 | 5 |
+| Revolute | Arm 1 and arm 2, at the center | 5 |
+| Revolute | Base and lead screw | 5 |
+| Cylindrical | Lead screw and nut block | 4 |
+| Ball | Shaft in the nut block and arm 2 | 3 |
+| Revolute | Shaft in the platform and arm 2 | 5 |
+| Perpendicular | Platform and base | 1 |
 
-**Mechanism Function:**
-- [ ] Do both scissor arms rotate smoothly about all pivots?
-- [ ] Does the top platform rise and fall symmetrically?
-- [ ] Is the center crossing pivot functioning correctly?
+The fifth one closes a loop. A pin in a hole looks like a Cylindrical joint, but that takes 4. The other joints already keep the arm upright, so FreeCAD answers with **Over-constrained** in red. The Ball takes 3, and the count is right.
 
-**Parametric Behavior:**
-- [ ] Changing ArmLength updates all arms and spacing correctly?
-- [ ] Changing ArmWidth updates arm geometry symmetrically?
-- [ ] Changing PinDiameter updates all holes (arms and platforms)?
-- [ ] PinRadius automatically calculates from PinDiameter?
+:::tip[Which rim to click]
+A chamfer leaves two edges at every hole. Take the wide one, on the flat face: that is where the parts touch. Zoom in before you click.
+:::
 
-**Model Quality:**
-- [ ] All sketches show "Fully constrained"?
-- [ ] No regeneration errors when recomputing?
-- [ ] Assembly moves without binding or interference?
+### The lower half
 
-**Documentation:**
-- [ ] Can you export a PDF drawing of the assembly?
-- [ ] Drawing shows critical dimensions?
-- [ ] Parts list includes all components?
+<Steps>
 
+1. **Base.** Workbench **Assembly**, **Create Assembly** (**A**), **Insert Component** (**I**), `Base`. FreeCAD asks whether to ground it: **Yes**.
+
+2. **First shaft.** Insert `Shaft` and pull it up by the blue arrow, clear of the base. **OK**. **Fixed**: the round line where the bar meets its head, then the wide rim of the round hole in the front wall, on the outer face. **OK**. The panel says **Fully constrained**.
+
+3. **Arm 1.** Insert `ScissorArm` and pull it up. **Revolute**: the wide rim at its end, on top, then the wide rim of the round hole in the back wall, on the inner face. **Offset** `0.5` mm, **OK**. The panel says **1**. Look from the front (**1**) and pull the arm up, about 30°.
+
+4. **Arm 2.** Insert `ScissorArm` again and pull it to the front by the green arrow. **Revolute**: the wide rim of its center hole, then the one on arm 1. **Offset** `0.5` mm, **OK**. From the front, pull its upper end over to the left, until the two make an X.
+
+5. **Center pin.** Insert `CenterPin`, pull it to the front. **Fixed**: the round line where the bar meets the head, then the wide rim of the center hole, on the front. **OK**.
+
+6. **Nut block and its shaft.** Insert `NutBlock` and `Shaft`, pull both to the front. **Fixed**: the round line where the bar meets the head, then the wide rim of the hole in the tab. **Offset** `15` mm, **OK**.
+
+7. **Lead screw.** Insert `LeadScrew`, pull it to the front. **Revolute**: the round line where the bar meets the knob, then the wide rim of the hole in the bearing, on its inner side. **Offset** `18.5` mm: the bearing is 18 mm long, and half a millimeter is air. **OK**.
+
+8. **The block on the screw.** Click `Base001` in the tree and press **Space**: the base hides. **Cylindrical**: the wide rim of the threaded hole, then the flat end of the screw. The block hangs upside down. Click the **round arrow** in the panel twice: each click is a quarter turn. **OK**.
+
+9. **Arm 2 on its shaft.** **Ball**: the outer edge of the shaft's head, then the wide rim of the arm's lower hole. Open **Show advanced offsets**, **Offset1**, and set **Z** to `8.5` mm. **OK**. The panel says **2**. Show the base again with **Space**.
+
+</Steps>
+
+### The platform
+
+<Steps>
+
+1. Insert `TopPlatform` and pull it up. Insert `Shaft` and pull it to the front. **OK**.
+
+2. **Fixed**: the round line where the bar meets the shaft's head. Look from the front (**1**), then the wide rim of the platform's round hole. If the shaft points outward, click the **two small arrows** in the panel: they reverse it. **OK**.
+
+3. **Revolute**: the flat end of the shaft's head, then the wide rim of arm 2's upper hole. Turn the platform upright with the round arrow. **Offset** `8.5` mm, **OK**. The panel says **3**: the platform can still tip.
+
+4. **Perpendicular**: the small end face of the platform, then the top of the base plate. The platform lies level, and the panel says **2**.
+
+5. Insert the last `Shaft`, pull it to the front. **Fixed**: the round line where the bar meets its head, then, from the front, the wide rim of arm 1's hole, seen through the slot. **Offset** `15` mm, **OK**.
+
+</Steps>
+
+### Let it lift
+
+<Steps>
+
+1. **Simulation**, then the green **plus**. **Joint**: the first Revolute, arm 1 on the base. **Type**: Angular. **Formula**: `initialValue + 0.4*(1 - cos(2*pi*time))`. The angle is in radians: 0.8 radians are 46°, up and down once. **OK**.
+
+2. **Generate**, then drag the **frame** slider to the middle. That is the highest point.
+
+3. Press play. The platform stays level all the way.
+
+</Steps>
+
+At the highest point both sliding shafts stand at the end of their slots. That end came from `MaxAngle` in the table.
+
+:::caution[Keep fingers out]
+As the lift goes down, the arms close like scissors, and the walls of base and platform come together. At the lowest position 27.8 mm stay open between them, wider than a finger. A lift that carries a person needs more than this: guards, and a stop that holds when the screw fails.
+:::
+
+## Part 8: Technical Drawing
+
+<InArticleAd />
+
+The workshop does not open your model. It reads a drawing. One sheet must show how the lift works, how high it goes, and which hole holds its shaft and which one lets it turn.
+
+### Hold the lift still
+
+A drawing shows one position. Here the shafts stand 80 mm above each other, and one more joint holds the lift there.
+
+<Steps>
+
+1. **Angle** joint. Type the angle **first**, as a formula: `=asin(80 / Spreadsheet.ArmLength)`. The arm is the long side of a right triangle and 80 mm is its height, so the angle is 23.58°.
+
+2. Now pick the narrow upper face of the front arm, then the top of the base plate. **OK**, save.
+
+</Steps>
+
+If you pick first and type later, FreeCAD tries 0° in between, and the arms tangle. One freedom is left, the turning of the screw, and the drawing does not show it. To let the lift move again, delete this joint.
+
+:::tip[Check it]
+**Measure** from the lowest face of the base to the top face of the platform: **148** mm. That is 80 mm between the shafts, 30 below, 30 above and the plate of 8.
+:::
+
+### The page and the front view
+
+<Steps>
+
+1. If `Assembly` is bold in the tree, it is still open. Double-click it until the name is thin.
+
+2. Workbench **TechDraw**. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. If this is your first sheet, set the drawing rules once, as in the [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#the-page-and-the-plan), and the finer lines, as in the [four-bar linkage](/education/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism/#the-page-and-the-plan).
+
+3. **Front view.** Click `Assembly`, **New View**, scale **Custom** 1 : 2, **OK**. In its properties **X** `133`, **Y** `224`.
+
+4. **Section A-A.** Click the front view, **Section View**, the picture with **both arrows to the right**, **Identifier** A, **Scale** `1`. **X** `-80` puts the cut through the two shafts that do not slide. Y 0 and Z 66 stay. **OK**. Then **X** `310`, **Y** `190`, and **Cut Surface Display** *Hide*: this view gives the outline and the letters.
+
+</Steps>
+
+The arrows say where you look. To the right you see the nut block at the end of the screw. To the left the bearing of the knob stands there, and the nut block would be missing from the whole sheet.
+
+### Hatching: three layers
+
+Three cuts on the same place, like tracing paper, in this order:
+
+| Layer | Parts | Letter | Cut Surface Display |
+|---|---|---|---|
+| 1 | Both arms, nut block, lead screw | B | *PatHatch*, `Diagonal5` |
+| 2 | Base, platform | C | *PatHatch*, `Diagonal4` |
+| 3 | `Shaft001` and `Shaft003` | D | *Color*, white: a shaft cut along its length is not hatched |
+
+For each layer:
+
+<Steps>
+
+1. Open `Assembly` in the tree, click the parts (hold **Ctrl**), **New View**, **OK**. Set its **Y** to `-110`: it lies below the sheet and does not print.
+
+2. With that view selected, **Section View**, **both arrows to the right**, the letter from the table, and the **same cut position**: `-80`, `0`, `66`. **OK**.
+
+3. In its properties: **X** `310`, **Y** `190`, **Caption** empty, **Cut Surface Display** and **Name Geom Pattern** from the table. Tick **Lock Position**, so that a drag cannot pull the layers apart.
+
+</Steps>
+
+### Sizes, list and frames
+
+<Steps>
+
+1. **400.** Zoom in on the left end of the base plate and click its outer line, then **Ctrl** and the outer line on the right end. **Dimension**, and a free place below. **Esc** ends the tool.
+
+2. **148 and 80.** The lowest line and the highest line the same way: `148`. For `80` click the small center dots of the two **sliding** shafts, not their circles: center to center is what the arm decides.
+
+3. **80, the width.** In the section, both ends of the base plate.
+
+4. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows, click cell A1 and press **Ctrl+V**. The e-clip is bought, so it has a row and no model.
+
+   ```text
+   Item	Qty	Name	Material	Note
+   1	1	Base	EN AW-6082 T6	bores 8 H7, slot 8.4 H8
+   2	1	Top platform	EN AW-6082 T6	bores 8 H7, slot 8.4 H8
+   3	2	Scissor arm, 200	EN AW-6082 T6	3x 8.4 H8
+   4	4	Shaft, head 13	Steel 1.4305	8 p6, ground
+   5	1	Center pin, head 13	Steel 1.4305	8 p6, ground
+   6	1	Nut block	Bronze CuSn8	8 H7, M8 x 1.25-6H
+   7	1	Lead screw, knob 20	Steel 1.4305	M8 x 1.25-6g
+   8	6	E-clip DIN 6799-6	Spring steel	bought, not drawn
+   ```
+
+5. **On the page:** click `ItemList` in the tree, **Spreadsheet View**, range `A1` to `E9`, **OK**. Then **X** `95`, **Y** `112`.
+
+6. **A small picture.** Turn the 3D view to the corner (**0**). Back on the page click `Assembly`, **New View**, the **camera** button, scale Custom 1 : 5. **X** `212`, **Y** `112`.
+
+7. **Balloons.** Click `View` in the tree, **Balloon Annotation**, then the part, 1 to 5 in the order of the list. For 6, the nut block, click `Section003` first: only the cut shows it. Then 7, the knob, in the front view, and 8, a clip groove, on `Section003` again. Drag each circle clear.
+
+8. **Fits.** A balloon on `Section003`, on the shaft inside the platform's wall. Double-click it: text `⌀8 H7/p6`, size `3.5`, bubble shape **None**. The shaft is a hair larger than the hole, so it stays. The same way `⌀8.4 H8` on the arm's hole: there it turns. What the letters mean: [Limits and fits](/learn/concepts/limits-and-fits/).
+
+9. **Frames.** Save these two files: <a href="/media/cad/scissor-lift/symbols/datum-a.svg" download>datum A</a> and <a href="/media/cad/scissor-lift/symbols/parallelism-frame.svg" download>level with A</a>. **TechDraw → TechDraw Views → Insert SVG** puts one in the middle of the sheet. Click it in the tree and type its place.
+   - *Datum A*: **X** `277`, **Y** `109`. It touches the base from below, in the section.
+   - Write the note `top face` as a balloon without a circle that points to the platform, then put *level with A* beside it: **X** `236`, **Y** `277`.
+
+10. **Notes.** Click an **empty** place on the sheet. **Rich Text Annotation**, size 10, at the bottom left, and paste:
+
+    ```text
+    FITS, ISO 286-2 (mm). Shafts and center pin ⌀8 p6 8.015 / 8.024.
+    Pressed into base, platform and nut block: ⌀8 H7 8.000 / 8.015.
+    Arms and slots, free on the shafts: ⌀8.4 H8 8.400 / 8.422.
+    Height 119.8 to 255.9, drawn at 148. Base: 4x ⌀5.5 through, 376 x 60.
+    All edges 0.5 x 45°, plate rims 1 x 45°. Deburr all parts.
+    ```
+
+11. **No crosses in the corners.** FreeCAD marks the center of every round corner, and nobody drills there. Click `View`, then **Ctrl** and `View004`. On the **View** tab of the properties take the tick from **Arc Center Marks**.
+
+12. **Scales.** The title block says 1 : 2. The other two views say their own: **Caption** of `Section` `A - A  (1 : 1)`, of `View004` `1 : 5`.
+
+13. **Title block.** **TechDraw → Page → Update Template Fields**: the title, the date, and as **Created by** a link to the model, here `siwit.co/CAD3`. Double-click every sample text that is left, also the department, and the revision `AAA`: the first one is `A`. In the **Owner** box, double-click the second of the four small blue lines and type who owns the drawing: here SiliconWit, on your own sheet your company or school. **Approved by** is the person who answers for the drawing: here Dr. Sam Macharia, on your own sheet you.
+
+14. **TechDraw → Page → Export Page as PDF.** Open the PDF before you send it, because the screen and the print can differ.
+
+</Steps>
+
+## Part 9: Testing Parametric Control
+
+<InArticleAd />
+
+Change a value, calculate what must happen, then look.
+
+| Change | Calculate first | Then look |
+|---|---|---|
+| `ArmLength` to `250` | Slot ends at 250 cos 70° = 85.5 mm and 250 cos 15° = 241.5 mm from the fixed pin. Highest lift 250 sin 70° = 234.9 mm | Arms, slots, walls and screw grow together. The middle hole is still in the middle |
+| `ArmWidth` to `40` | Nothing in the motion | Only the arms get wider. Do two arms still pass each other at the lowest position? |
+| `PinDiameter` to `10` | Turning holes 10.4 mm, pressed holes 10 mm | Arms, walls, shafts and nut block follow. The head, 13 mm, and the grooves do not: a 10 mm pin needs another clip |
+| `MinAngle` to `10` | The force at the lowest place grows from 3.73 *W* to 5.67 *W* | The slot gets longer. Measure the gap between the platforms again before a finger does |
+
+Undo each change with **Ctrl+Z** before the next one.
+
+:::note[A part does not follow]
+Open its sketch and look for a size without the formula sign. That number was typed by hand.
+:::
+
+:::tip[Instrument it]
+The model says how high the platform stands for every turn of the screw. On the built lift, a distance sensor under the platform shows whether that is true, and a load cell between the nut block and its pin shows the pull that grows as the arms go flat. Plot both beside $h = L\sin\theta$ and $F = W/\tan\theta$. The difference is friction and play. The [scissor lift experiments](/education/mechanism-design-simulation/scissor-lift-experiments/) set up these curves.
 :::
 
 ## Engineering problems
@@ -1015,7 +579,7 @@ Use this checklist to verify your design:
 <InArticleAd />
 
 
-Each problem uses the formulas and the model of this lesson: $h = nL\sin\theta$, $x = L\cos\theta$ and $F = Wn/\tan\theta$. Check the heights by changing the base spread in the assembly and measuring the platform.
+Each problem uses the formulas and the model of this lesson: $h = nL\sin\theta$, $x = L\cos\theta$ and $F = Wn/\tan\theta$. Check the heights in the [Scissor Lift Simulator](/learn/simulators/scissor-lift/), or by dragging your own lift.
 
 ### Problem 1: Height range of a two-stage lift table
 
@@ -1152,7 +716,7 @@ A lift for a sensor test rig has one stage with 200 mm arms. The platform must s
 
    $$\frac{173.2}{2} = 86.6 \text{ mm}$$ ✅
 
-4. **Answer and check.** <span data-check="173.2" data-unit="mm" data-label="Base spread" /> <span data-check="30.0" data-unit="°" data-label="Arm angle" /> <span data-check="86.6" data-unit="mm" data-label="Hole from the base center" /> In the base sketch, write the distance as an expression, `sqrt(Spreadsheet.ArmLength^2 - Spreadsheet.StartHeight^2) / 2`, with a new alias `StartHeight`. Then a longer arm moves the holes by itself. The lesson's 160 mm spread gives 120 mm; a smaller start height needs a wider spread. ✅
+4. **Answer and check.** <span data-check="173.2" data-unit="mm" data-label="Base spread" /> <span data-check="30.0" data-unit="°" data-label="Arm angle" /> <span data-check="86.6" data-unit="mm" data-label="Hole from the base center" /> In the base sketch, write the distance as an expression, `sqrt(Spreadsheet.ArmLength^2 - Spreadsheet.StartHeight^2) / 2`, with a new alias `StartHeight`. Then a longer arm moves the holes by itself. A 160 mm spread gives 120 mm; a smaller start height needs a wider spread. ✅
 
 </Steps>
 
@@ -1160,23 +724,15 @@ A lift for a sensor test rig has one stage with 200 mm arms. The platform must s
 
 ### Problem 4: Degrees of freedom in the arm sketch
 
-The arm sketch has a construction center line, three pin holes and a rectangle for the bar. You want to know where the solver should stand after each group of constraints.
-
-```text
-   ┌──────────────────────────────────────────┐
-   │  ●╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌●╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌●   │ 30
-   └──────────────────────────────────────────┘
-     ├─────── 100 ──────┼─────── 100 ──────┤
-   ├──────────────── 230 overall ─────────────┤
-```
+The arm sketch has a slot and three circles. You want to know where the solver should stand after each group of rules.
 
 **Given:**
-- Geometry: one line (4), three circles (3 each), four rectangle lines (4 each)
-- Line: start on the origin (2), horizontal (1), length (1)
-- Middle hole symmetric about the line ends (2) and radius (1); each end hole on a line end (2) and radius (1)
-- Rectangle tool: 4 coincident corners (2 each) and 2 horizontal, 2 vertical (1 each); then corners symmetric about the middle hole (2) and the width (1)
+- The **Slot** tool draws the outline with its tangents and equal ends already in it. What is left free: the two end centers (2 each) and the radius (1)
+- Each circle has 3: its center (2) and its diameter (1)
+- Rules: the first end center on the origin (2), the second on the red axis (1); a circle on each end center (2 each); the third circle Symmetric between them (2); **Equal** on three circles (2)
+- Sizes: the arm length, the end radius, one hole diameter (1 each)
 
-**Find:** the degrees of freedom of the free geometry, those left before the overall length is added, and those left after it.
+**Find:** the degrees of freedom of the free geometry, those left before you type a size, and those left after the last one.
 
 <details>
 <summary>**Solution**</summary>
@@ -1185,19 +741,17 @@ The arm sketch has a construction center line, three pin holes and a rectangle f
 
 1. **Free geometry.**
 
-   $$4 + 3 \times 3 + 4 \times 4 = 29$$ ✅
+   $$2 + 2 + 1 + 3 \times 3 = 14$$ ✅
 
-2. **Line and holes.**
+2. **Rules.**
 
-   $$4 + 3 + 3 + 3 = 13, \qquad 29 - 13 = 16$$ ✅
+   $$2 + 1 + 2 + 2 + 2 + 2 = 11, \qquad 14 - 11 = 3$$ ✅
 
-3. **Rectangle.**
+3. **Sizes.** Three are left, and there are three things to type: length, radius, diameter.
 
-   $$12 + 2 + 1 = 15, \qquad 16 - 15 = 1$$ ✅
+   $$3 - 3 = 0$$ ✅
 
-   The one left is the length of the bar, as the lesson's solver shows.
-
-4. **Answer and check.** <span data-check="29" data-unit="" data-tol="0" data-label="Degrees of freedom of the free geometry" /> <span data-check="1" data-unit="" data-tol="0" data-label="Left before the overall length" /> <span data-check="0" data-unit="" data-tol="0" data-label="Left after it" /> The length `Spreadsheet.ArmLength + Spreadsheet.ArmWidth` removes the last one: 230 mm with 15 mm of bar beyond each end hole. ✅
+4. **Answer and check.** <span data-check="14" data-unit="" data-tol="0" data-label="Degrees of freedom of the free geometry" /> <span data-check="3" data-unit="" data-tol="0" data-label="Left before you type a size" /> <span data-check="0" data-unit="" data-tol="0" data-label="Left after the last size" /> In a good sketch the number left before the sizes equals the number of values you want to control. ✅
 
 </Steps>
 
@@ -1205,40 +759,37 @@ The arm sketch has a construction center line, three pin holes and a rectangle f
 
 ### Problem 5: Mass of the arms
 
-The arms of the lesson's lift are cut from aluminium plate. The designer adds the weight of the arms to the load when sizing the actuator.
-
-```text
-   ┌──────────────────────────────────────────┐
-   │  ●╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌●╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌●   │  30 × 8 mm section
-   └──────────────────────────────────────────┘
-                230 mm, holes ⌀8
-```
+The arms are cut from aluminum plate. The designer adds the weight of the arms to the load when choosing the screw.
 
 **Given:**
-- Arm $230 \times 30 \times 8$ mm with three holes of 8 mm diameter
-- Aluminium 2.70 g/cm³, $g = 9.81$ m/s²
+- Arm 200 mm between the end holes, 30 mm wide, 8 mm thick, round ends of radius 15 mm, three holes of 8.4 mm. Take the edges as not yet broken
+- Aluminum 2.70 g/cm³, $g = 9.81$ m/s²
 - One stage has two arms
 
-**Find:** the volume and mass of one arm, and the weight of the two arms of a stage.
+**Find:** the volume and mass of one arm, and the weight of the two arms.
 
 <details>
 <summary>**Solution**</summary>
 
 <Steps>
 
-1. **Volume.**
+1. **The outline.** A rectangle between the end centers, and two half circles that make one full circle:
 
-   $$V = 230 \times 30 \times 8 - 3 \times \pi \times 4^2 \times 8 = 55\,200 - 1206 = 53\,994 \text{ mm}^3$$ ✅
+   $$A = 200 \times 30 + \pi \times 15^2 = 6000 + 706.9 = 6706.9 \text{ mm}^2$$ ✅
 
-2. **Mass of one arm.**
+2. **Volume,** without the three holes:
 
-   $$m = 53\,994 \times 0.00270 = 145.8 \text{ g}$$ ✅
+   $$V = 6706.9 \times 8 - 3 \times \pi \times 4.2^2 \times 8 = 53\,655 - 1330 = 52\,325 \text{ mm}^3$$ ✅
 
-3. **Weight of two arms.**
+3. **Mass of one arm.**
 
-   $$2 \times 0.1458 \times 9.81 = 2.86 \text{ N}$$ ✅
+   $$m = 52\,325 \times 0.00270 = 141.3 \text{ g}$$ ✅
 
-4. **Answer and check.** <span data-check="53994" data-unit="mm³" data-label="Volume of one arm" /> <span data-check="145.8" data-unit="g" data-label="Mass of one arm" /> <span data-check="2.86" data-unit="N" data-label="Weight of two arms" /> FreeCAD reads the same volume from `Arm.Shape.Volume`. The arms weigh under 3 N, small against a load of hundreds of newtons, so the formula without arm weight is close enough here. On a steel lift with long arms the arms can weigh as much as the load, and then they count. ✅
+4. **Weight of two arms.**
+
+   $$2 \times 0.1413 \times 9.81 = 2.77 \text{ N}$$ ✅
+
+5. **Answer and check.** <span data-check="52325" data-unit="mm³" data-label="Volume of one arm" /> <span data-check="141.3" data-unit="g" data-label="Mass of one arm" /> <span data-check="2.77" data-unit="N" data-label="Weight of two arms" /> **Mass Properties** shows 52.18 ml for your arm: the broken edges take the last 0.14 ml. Under 3 N is small against a load of hundreds of newtons. On a steel lift with long arms, the arms can weigh as much as the load, and then they count. ✅
 
 </Steps>
 
@@ -1248,145 +799,20 @@ The arms of the lesson's lift are cut from aluminium plate. The designer adds th
 
 <InArticleAd />
 
-
-Ready for more? Try these enhancements:
-
-<Tabs>
-  <TabItem label="Beginner">
-
-    <Steps>
-
-    1. **Add fillets**
-
-       Use Fillet tool to round sharp corners (3mm radius)
-
-    2. **Add chamfers**
-
-       Chamfer the edges of holes for easier pin insertion
-
-    3. **Create the pins**
-
-       Design separate pin parts (cylinders with heads)
-
-    </Steps>
-
-</TabItem>
-  <TabItem label="Intermediate">
-
-    <Steps>
-
-    1. **Add a second stage**
-
-       Use 4 arms total for double lift height
-
-    2. **Create linear actuator mount**
-
-       Add base geometry for a screw drive or hydraulic cylinder
-
-    3. **Design safety locks**
-
-       Add features for height-locking pins
-
-    </Steps>
-
-</TabItem>
-  <TabItem label="Advanced">
-
-    <Steps>
-
-    1. **Motion study**
-
-       Calculate lift height as function of base spacing angle
-
-    2. **Mechanical advantage analysis**
-
-       Derive force amplification at different heights
-
-    3. **Multi-stage parametric**
-
-       Make StageCount parameter actually control number of stages
-
-    </Steps>
-
-</TabItem>
-</Tabs>
+- **A second stage.** Four arms, two center pins, and the ends of the lower pair carry the upper pair. The height doubles, and so does the force.
+- **Hold the load.** What stops this lift from coming down when nobody holds the knob? Look up self-locking screws, and check whether M8 × 1.25 is one.
+- **The other drive.** Try a cylinder that pushes up at the center pin in the [simulator](/learn/simulators/scissor-lift/), and compare the force at 15° with the screw's.
 
 ## Common Issues and Solutions
 
 <InArticleAd />
 
-
-<Tabs>
-  <TabItem label="Sketch Issues">
-
-    **"Center hole not at midpoint"**
-
-    :::caution[Solution]
-    - Use the **Symmetric** constraint, not approximate positioning
-    - Select the two ends of the centerline, then the circle center, press **S**
-    - Verify the constraint icon appears
-    :::
-
-    **"Rectangle not symmetric"**
-
-    :::caution[Solution]
-    - Use **Symmetric** on two opposite corners, then the center hole
-    - Order matters: two corners, then the center
-    - If the solver says "redundant", a symmetric constraint repeats a side the Rectangle tool already holds vertical
-    :::
-
-</TabItem>
-  <TabItem label="Parametric Issues">
-
-    **"PinRadius doesn't update with PinDiameter"**
-
-    :::caution[Solution]
-    - Check cell B6 contains formula: `=B5/2`
-    - Verify alias is on B6, not B5
-    - Delete and recreate the formula if needed
-    - Recompute after spreadsheet changes
-    :::
-
-    **"Arms don't scale uniformly"**
-
-    :::caution[Solution]
-    - Verify all dimensions use formulas (ƒx icon visible)
-    - Check for hardcoded values that should be parametric
-    - Ensure both arm instances reference same source part
-    - Try "Mark to Recompute" on body, then Ctrl+R
-    :::
-
-</TabItem>
-  <TabItem label="Assembly Issues">
-
-    **"Arms don't cross properly"**
-
-    :::caution[Solution]
-    - Verify center hole exists on both arms
-    - Check the Revolute joint on the center holes
-    - Ensure arms are oriented correctly (one rises left, one rises right)
-    - May need to flip one arm orientation
-    :::
-
-    **"Platform holes don't match arm holes"**
-
-    :::caution[Solution]
-    - All holes must use same `Spreadsheet.PinRadius`
-    - Check spacing matches collapsed geometry
-    - For single stage: platform holes 80 mm from center (the sliding ends move away from this position as the lift rises or falls)
-    - Verify all radius constraints reference parameter
-    :::
-
-    **"Can't add ScissorArm twice"**
-
-    :::caution[Solution]
-    - In **Insert Component**, click ScissorArm twice
-    - Do not duplicate the body: a copy no longer follows the original
-    - A2plus (0.21): import the same part file twice
-    :::
-
-</TabItem>
-</Tabs>
+| What you see | Why | What to do |
+|---|---|---|
+| The middle hole is not in the middle | It was placed by a number | Delete the number, use **Symmetric** |
+| The lift does not move | Two fixed pins on one platform: a triangle | One end of each platform must slide |
+| One arm does not follow the other | The body was copied | Insert `ScissorArm` twice in the assembly |
+| The screw's hole also cut the walls | The bearing sketch lies too far from the middle line | The hole's center must be on the middle line, 7 above the plate |
 
 ## Next Steps
 
@@ -1397,27 +823,7 @@ Ready for more? Try these enhancements:
 - **Run experiments:** Follow the [Scissor Lift Experiments](/education/mechanism-design-simulation/scissor-lift-experiments) for nine structured lab exercises with Python data analysis.
 - **More machines:** All our [mechanism simulators](/learn/simulators/#mechanisms), to try before you build.
 
-In the lesson on the **Toggle Clamp Mechanism**, you'll explore:
-
-<CardGrid>
-  <Card title="Over-Center Locking" icon="star">
-    Mechanisms that lock in position geometrically
-  </Card>
-
-  <Card title="Force Amplification" icon="pencil">
-    Mechanical advantage through linkage geometry
-  </Card>
-
-  <Card title="Motion Limits" icon="document">
-    Constraining range and adding hard stops
-  </Card>
-
-  <Card title="Contact Geometry" icon="puzzle">
-    Designing cam surfaces and follower paths
-  </Card>
-</CardGrid>
-
-
+The next mechanism is the [toggle clamp](/education/parametric-mechanical-cad-freecad/toggle-clamp-mechanism/). A light push of the hand becomes a strong grip that holds itself.
 
 <InArticleAd />
 <ParametricMechanicalCadFreecadComments />
