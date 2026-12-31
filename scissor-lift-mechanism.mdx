@@ -99,7 +99,7 @@ The lesson builds one stage ($n = 1$) with arms of $L = 200 \text{ mm}$, and let
 
 1. Lowest: $h = 200 \times \sin 15^\circ = 51.8 \text{ mm}$, with the pins $200 \times \cos 15^\circ = 193.2 \text{ mm}$ apart ✅
 2. Highest: $h = 200 \times \sin 70^\circ = 187.9 \text{ mm}$, with the pins $200 \times \cos 70^\circ = 68.4 \text{ mm}$ apart ✅
-3. The screw pulls the pin $193.2 - 68.4 = 124.8 \text{ mm}$, and the platform rises $187.9 - 51.8 = 136.1 \text{ mm}$. One turn of an M8 screw is 1.25 mm, so that takes $124.8 / 1.25 \approx 100$ turns ✅
+3. The screw pulls the pin $193.2 - 68.4 = 124.8 \text{ mm}$, and the platform rises $187.9 - 51.8 = 136.1 \text{ mm}$. One turn of a Tr8 × 1.5 lead screw is 1.5 mm, so that takes $124.8 / 1.5 \approx 83$ turns ✅
 4. Force on the screw: at 15° $F = W / \tan 15^\circ = 3.73\,W$, at 70° only $W / \tan 70^\circ = 0.36\,W$ ✅
 
 ## What You'll Build
@@ -329,27 +329,57 @@ The base turned over: the same plate, and two walls that hang from it. In this p
 
 <Steps>
 
-1. **New Body**, `NutBlock`. **New Sketch** on the **YZ-plane**. With **Polyline** draw an L: a foot round the origin, and on its right a tall tab. Hold a corner first: the bottom `6.5` below the origin, the left corner `8.25` to its left. Then the foot `16.5` wide and `13` high, the top `33` above the origin, and last the tab, `8`. **Circle** on the origin, `8`. **OK**. **Pad** `24` mm, **Symmetric to plane**.
+1. **New Body**, `NutBlock`. **New Sketch** on the **YZ-plane**. With **Polyline** draw an L: a foot round the origin, and on its right a tall tab. Hold a corner first: the bottom `6.5` below the origin, the left corner `8.25` to its left. Then the foot `16.5` wide and `13` high, the top `33` above the origin, and last the tab, `8`. **OK**. **Pad** `24` mm, **Symmetric to plane**.
 
 2. **New Sketch** on the **XZ-plane**, a **Circle** `23` above the origin, `=Spreadsheet.PinDiameter`. **Pocket**, **Through all**, **Symmetric to plane**.
 
 3. The two upper corners of the tab, **Fillet** `8` mm. Then hold **Ctrl** and click both end faces and both rims of the pin hole: **Chamfer** `0.5` mm.
 
+4. **The bore, now that the block is finished.** **New Sketch** on the **YZ-plane**, a **Circle** on the origin, `6.5`. **OK**. **Pocket**, **Through all**, **Symmetric to plane**. Both its rims, **Chamfer** `0.95` mm: wider than the thread, so the rim stays a whole circle, and the screw finds its way in.
+
+5. **The groove of the thread.** **New Sketch** on the **XZ-plane**, then **View Section**. With **Polyline** draw four corners above the bore, near the left end of the block: wide below, narrow above. The two slopes **Equal**, then `30` between them. The narrow side `0.6` wide and `4.15` above the red axis, the wide side `3.15` above it. The left corner of the narrow side `14.8` from the green axis. **OK**.
+
+6. **Subtractive Helix**, **Axis**: Horizontal sketch axis, **Pitch** `1.5`, **Height** `29`. **OK** takes about twenty seconds.
+
 </Steps>
 
-**LeadScrew.** An M8 rod with a knob. The thread is not modeled: the drawing says M8 × 1.25, and a drawn thread only makes the file slow.
+**LeadScrew.** A rod with a knob, and a thread made for moving a load. The sides of an M8 thread lean 30° each and wedge themselves tight: good for a bolt, bad for a drive. A trapezoidal thread stands steeper, only 15° each side, so less of your force is lost. **Tr8 × 1.5** means 8 mm outside, and 1.5 mm of travel in one turn.
 
 <Steps>
 
-1. **New Body**, `LeadScrew`, circle `20`, **Pad** `15` mm: the knob. Its round side, **Fillet** `2` mm.
+1. **The knob.** **New Body**, `LeadScrew`, **New Sketch** on the **XY-plane**, circle `20`. **Pad** `15` mm.
 
-2. Top of the knob, **New Sketch**, circle `8`. **Pad** `=Spreadsheet.ArmLength * cos(Spreadsheet.MinAngle) + 132.5` (325.69). It must reach the nut when the lift is at its lowest, so it follows the table. **Chamfer** `1` mm on the end.
+2. **The grip.** The top face, **New Sketch**, a circle `4` with its center on the red axis, `10.6` from the origin. **Pocket**, **Through all**: one groove for a finger. Click that pocket in the tree, **Polar Pattern**, **Occurrences** `10`. Then **Fillet** `1` mm with **Use all edges**: nothing is sharp under your hand.
 
-3. The groove for the clip behind the bearing, as on the shaft: `33.7` above the red axis.
+3. Top of the knob, **New Sketch**, circle `8`. **Pad** `=Spreadsheet.ArmLength * cos(Spreadsheet.MinAngle) + 132.5` (325.69). It must reach the nut when the lift is at its lowest, so it follows the table. **Chamfer** `1` mm on the end.
+
+4. The groove for the clip behind the bearing, as on the shaft: `33.7` above the red axis.
+
+5. **The groove of the thread.** **New Sketch** on the **XZ-plane**, then **View Section**. The same shape as in the nut, turned round: narrow inside, wide outside. The slopes **Equal**, `30` between them. The narrow side `0.47` wide and `3.1` from the green axis, the wide side `4.1`, just outside the rod. The lower inner corner above the red axis: `=Spreadsheet.ArmLength * cos(Spreadsheet.MaxAngle) + 119.77`. The thread begins where the nut stands when the lift is at its highest.
+
+6. **Subtractive Helix**, **Pitch** `1.5`, **Height** `=Spreadsheet.ArmLength * (cos(Spreadsheet.MinAngle) - cos(Spreadsheet.MaxAngle)) + 29.5`. Only the part the nut travels on gets a thread. **OK** takes about twenty seconds.
+
+:::note[Room to turn]
+Compare the narrow sides: `0.6` in the nut, `0.47` on the screw. That tenth of a millimeter is play. Without it the thread fits on the screen and never turns in the workshop.
+:::
 
 </Steps>
 
-Colors: shafts and center pin `#dde1e5`, nut block amber `#e0a72e`, lead screw teal `#2fa79b`, because you turn it.
+**Clip.** The smallest part keeps every pin in its hole. It is DIN 6799, size 6, and you use it six times: four shafts, the center pin and the lead screw.
+
+<Steps>
+
+1. **New Body**, `Clip`. **New Sketch** on the **XY-plane**, two circles on the origin, `6` and `12`. **Pad** `0.7` mm.
+
+2. The top face, **New Sketch**. A **Rectangle** with its upper corners on the red axis, down past the ring: `5.26` wide, `2.63` from the green axis, `8` long. This is a little less than the `6` mm groove of the pin, and that is the snap.
+
+3. In the same sketch two circles with their centers on the sides of the rectangle, both `1.9` above the red axis. One `3.2`, then both **Equal**. They leave three fingers that bend. **OK**, **Pocket**, **Symmetric**, **Through all**.
+
+4. The two outer corners of the opening, **Fillet** `0.8` mm.
+
+</Steps>
+
+Colors: shafts, center pin and clip `#dde1e5`, nut block amber `#e0a72e`, lead screw teal `#2fa79b`, because you turn it.
 
 ## Part 7: Assembly
 
@@ -357,19 +387,20 @@ Colors: shafts and center pin `#dde1e5`, nut block amber `#e0a72e`, lead screw t
 
 ### Count before you click
 
-Five things move: two arms, the platform, the nut block and the screw. The shafts and the center pin are pressed in, so each one counts with the part that holds it. In space a free part has 6 freedoms, so there are $5 \times 6 = 30$. Two must stay: the lift, and the turning screw. So the joints together take 28.
+Five things move: two arms, the platform, the nut block and the screw. The shafts and the center pin are pressed in, so each one counts with the part that holds it. In space a free part has 6 freedoms, so there are $5 \times 6 = 30$. Only one must stay: you turn the screw, and everything follows. So the joints together take 29.
 
 | Joint | Between | Takes |
 |---|---|---|
 | Revolute | Base and arm 1 | 5 |
-| Revolute | Arm 1 and arm 2, at the center | 5 |
+| Cylindrical | Arm 1 and arm 2, at the center | 4 |
 | Revolute | Base and lead screw | 5 |
-| Cylindrical | Lead screw and nut block | 4 |
+| Slider | Nut block along the bearing | 5 |
+| Screw | Lead screw and nut block | 1 |
 | Ball | Shaft in the nut block and arm 2 | 3 |
 | Revolute | Shaft in the platform and arm 2 | 5 |
 | Perpendicular | Platform and base | 1 |
 
-The fifth one closes a loop. A pin in a hole looks like a Cylindrical joint, but that takes 4. The other joints already keep the arm upright, so FreeCAD answers with **Over-constrained** in red. The Ball takes 3, and the count is right.
+The Ball closes a loop: base, arm 1, arm 2, block and back to the base. It also decides how far arm 2 stands from arm 1. So the joint at the center must not decide that too, and it is Cylindrical, not Revolute. With a Revolute FreeCAD answers **Over-constrained** in red.
 
 :::tip[Which rim to click]
 A chamfer leaves two edges at every hole. Take the wide one, on the flat face: that is where the parts touch. Zoom in before you click.
@@ -385,17 +416,21 @@ A chamfer leaves two edges at every hole. Take the wide one, on the flat face: t
 
 3. **Arm 1.** Insert `ScissorArm` and pull it up. **Revolute**: the wide rim at its end, on top, then the wide rim of the round hole in the back wall, on the inner face. **Offset** `0.5` mm, **OK**. The panel says **1**. Look from the front (**1**) and pull the arm up, about 30°.
 
-4. **Arm 2.** Insert `ScissorArm` again and pull it to the front by the green arrow. **Revolute**: the wide rim of its center hole, then the one on arm 1. **Offset** `0.5` mm, **OK**. From the front, pull its upper end over to the left, until the two make an X.
+4. **Hold it at 80 mm.** **Angle** joint. Type the angle **first**, as a formula: `=180 deg - asin(80 / Spreadsheet.ArmLength)`. The arm is the long side of a right triangle and 80 mm is its height, so it stands at 23.58°. FreeCAD measures this angle from the other side, so it shows 156.42°. Now pick the narrow upper face of the arm, then the top of the base plate. **OK**. The panel says **Fully constrained**. If you pick first and type later, FreeCAD tries 0° in between, and the arm turns away. The hold comes this early for a reason: later the screw would need many turns to reach this height, and the solver does not make them.
 
-5. **Center pin.** Insert `CenterPin`, pull it to the front. **Fixed**: the round line where the bar meets the head, then the wide rim of the center hole, on the front. **OK**.
+5. **Arm 2.** Insert `ScissorArm` again and pull it to the front by the green arrow. **Cylindrical**: the wide rim of its center hole, then the one on arm 1. Click the **round arrow** in the panel once: a quarter turn, and the two make an X. **OK**. Arm 2 turns and still slides on the pin; step 10 sets its place.
 
-6. **Nut block and its shaft.** Insert `NutBlock` and `Shaft`, pull both to the front. **Fixed**: the round line where the bar meets the head, then the wide rim of the hole in the tab. **Offset** `15` mm, **OK**.
+6. **Center pin.** Insert `CenterPin`, pull it to the front. **Fixed**: the round line where the bar meets the head, then the wide rim of the center hole, on the front. **OK**.
 
-7. **Lead screw.** Insert `LeadScrew`, pull it to the front. **Revolute**: the round line where the bar meets the knob, then the wide rim of the hole in the bearing, on its inner side. **Offset** `18.5` mm: the bearing is 18 mm long, and half a millimeter is air. **OK**.
+7. **Nut block and its shaft.** Insert `NutBlock` and `Shaft`, pull both to the front. **Fixed**: the round line where the bar meets the head, then the wide rim of the hole in the tab. **Offset** `15` mm, **OK**.
 
-8. **The block on the screw.** Click `Base001` in the tree and press **Space**: the base hides. **Cylindrical**: the wide rim of the threaded hole, then the flat end of the screw. The block hangs upside down. Click the **round arrow** in the panel twice: each click is a quarter turn. **OK**.
+8. **Lead screw.** Insert `LeadScrew`, pull it to the front. **Revolute**: the round line where the bar meets the knob, then the wide rim of the hole in the bearing, on its inner side. **Offset** `18.5` mm: the bearing is 18 mm long, and half a millimeter is air. **OK**.
 
-9. **Arm 2 on its shaft.** **Ball**: the outer edge of the shaft's head, then the wide rim of the arm's lower hole. Open **Show advanced offsets**, **Offset1**, and set **Z** to `8.5` mm. **OK**. The panel says **2**. Show the base again with **Space**.
+9. **The block slides.** **Slider**: the wide rim of the threaded hole, then the wide rim of the hole in the bearing, on its inner side. If the block hangs upside down, click the **round arrow** in the panel twice: each click is a quarter turn. **OK**. The panel says **4**. Now select `Base001` in the tree and press **Space**: it hides. From the front (**1**) pull the block to the right, under the lower end of arm 2. It slides and does not turn. This matters: the solver takes the nearest answer, and from the left it would fold both arms together.
+
+10. **Arm 2 on its shaft.** **Ball**: the outer edge of the shaft's head, then the wide rim of the arm's lower hole. Open **Show advanced offsets**, **Offset1**, and set **Z** to `8.5` mm. **OK**. The arm and its shaft come together, and the two arms stand half a millimeter apart. The panel says **1**: the screw still turns alone.
+
+11. **The thread.** **Screw** (**W**): the flat end of the screw, then the wide rim of the threaded hole. **Thread pitch** `1.5`, **OK**. The panel says **Fully constrained**: the hold on the arm now holds the screw too. Select `Base001` and press **Space** again: the base is back.
 
 </Steps>
 
@@ -407,11 +442,37 @@ A chamfer leaves two edges at every hole. Take the wide one, on the flat face: t
 
 2. **Fixed**: the round line where the bar meets the shaft's head. Look from the front (**1**), then the wide rim of the platform's round hole. If the shaft points outward, click the **two small arrows** in the panel: they reverse it. **OK**.
 
-3. **Revolute**: the flat end of the shaft's head, then the wide rim of arm 2's upper hole. Turn the platform upright with the round arrow. **Offset** `8.5` mm, **OK**. The panel says **3**: the platform can still tip.
+3. **Revolute**: the flat end of the shaft's head, then the wide rim of arm 2's upper hole. Click the **round arrow** twice: the platform comes the right way up, still tipped along the arm. **Offset** `8.5` mm, **OK**. The panel says **1**: the platform can still tip. Look from the front (**1**) and pull its low end up until it lies about level. Do not skip this: from a steep start the solver twists the whole lift.
 
-4. **Perpendicular**: the small end face of the platform, then the top of the base plate. The platform lies level, and the panel says **2**.
+4. **Perpendicular**: look from the left (**6**) and click the small end face of the platform. Look from the corner (**0**), then the top of the base plate. The platform lies level, and the panel says **Fully constrained**.
 
 5. Insert the last `Shaft`, pull it to the front. **Fixed**: the round line where the bar meets its head, then, from the front, the wide rim of arm 1's hole, seen through the slot. **Offset** `15` mm, **OK**.
+
+</Steps>
+
+### The clips
+
+Nothing keeps the shafts in their holes yet. That is the job of the clip: it snaps into the groove at the free end, on the back of the lift.
+
+<Steps>
+
+1. Insert `Clip`, pull it to the front, clear of the lift. **Fixed**: the outer round line of the clip. Press **4** to look from behind, then the flat end of the first shaft. **Offset** `1.5` puts the clip in its groove. If its open side points inward, click the **two small arrows**. **OK**.
+
+2. The same on the other three shafts and on the center pin.
+
+3. **The lead screw.** The last clip sits just behind the bearing: the outer round line of the clip, then the far rim of the groove in the screw. No offset. The knob on one side of the bearing, the clip on the other: the screw can turn, and it cannot walk out.
+
+</Steps>
+
+### Two arms, two colors
+
+Both arms are one part, so they have one color, and an X in one color is hard to read.
+
+<Steps>
+
+1. Click `ScissorArm002` in the tree and open the **View** tab below it. Set **Override Material** to *Yes*.
+
+2. Click the row **Shape Appearance**, then once more on its color. HTML `#b5651d`, **OK**. Only this copy turns to copper. Go back to the **Data** tab.
 
 </Steps>
 
@@ -419,11 +480,15 @@ A chamfer leaves two edges at every hole. Take the wide one, on the flat face: t
 
 <Steps>
 
-1. **Simulation**, then the green **plus**. **Joint**: the first Revolute, arm 1 on the base. **Type**: Angular. **Formula**: `initialValue + 0.4*(1 - cos(2*pi*time))`. The angle is in radians: 0.8 radians are 46°, up and down once. **OK**.
+1. **Let it go.** Open `Joints` in the tree, click the Angle joint, and set **Suppressed** to *Yes*. The panel says **1**: only the knob is free.
 
-2. **Generate**, then drag the **frame** slider to the middle. That is the highest point.
+2. **Simulation**, then the green **plus**. **Joint**: the first Revolute, arm 1 on the base. **Type**: Angular. **Formula**: `initialValue + 0.4*(1 - cos(2*pi*time))`. The angle is in radians: 0.8 radians are 46°, up and down once. **OK**.
 
-3. Press play. The platform stays level all the way.
+3. **Generate**, then drag the **frame** slider to the middle. That is the highest point.
+
+4. Press play. The platform stays level all the way, the nut block walks along the screw, and the knob turns with it.
+
+5. **Hold it again.** Drag the **frame** slider back to the start and press **OK**. The Angle joint, **Suppressed** *No*. The lift stands at 80 mm, ready for its drawing.
 
 </Steps>
 
@@ -439,35 +504,37 @@ As the lift goes down, the arms close like scissors, and the walls of base and p
 
 The workshop does not open your model. It reads a drawing. One sheet must show how the lift works, how high it goes, and which hole holds its shaft and which one lets it turn.
 
-### Hold the lift still
-
-A drawing shows one position. Here the shafts stand 80 mm above each other, and one more joint holds the lift there.
-
-<Steps>
-
-1. **Angle** joint. Type the angle **first**, as a formula: `=asin(80 / Spreadsheet.ArmLength)`. The arm is the long side of a right triangle and 80 mm is its height, so the angle is 23.58°.
-
-2. Now pick the narrow upper face of the front arm, then the top of the base plate. **OK**, save.
-
-</Steps>
-
-If you pick first and type later, FreeCAD tries 0° in between, and the arms tangle. One freedom is left, the turning of the screw, and the drawing does not show it. To let the lift move again, delete this joint.
+The lift already stands still, because the hold is on: 80 mm between the shafts.
 
 :::tip[Check it]
 **Measure** from the lowest face of the base to the top face of the platform: **148** mm. That is 80 mm between the shafts, 30 below, 30 above and the plate of 8.
+:::
+
+### A file for the drawing
+
+<Steps>
+
+1. If `Assembly` is bold in the tree, it is still open. Double-click it until the name is thin.
+
+2. **File → Save As**, `ScissorLift-drawing`. From here you work in this second file. `ScissorLift` stays as it is, with every thread.
+
+3. Open the body `LeadScrew`, click `SubtractiveHelix001` and set **Suppressed** to *Yes*. Then the same for `SubtractiveHelix` in the body `NutBlock`. The turns are gone, and every joint still holds.
+
+</Steps>
+
+:::tip[Threads on a drawing]
+A normal drawing does not show the turns of a thread. At this size they become a black block. Where a thread is in sight, ISO 6410 draws two thin lines instead. Here the front wall covers it, so the list carries the size: Tr8 x 1.5.
 :::
 
 ### The page and the front view
 
 <Steps>
 
-1. If `Assembly` is bold in the tree, it is still open. Double-click it until the name is thin.
+1. Workbench **TechDraw**. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. If this is your first sheet, set the drawing rules once, as in the [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#the-page-and-the-plan), and the finer lines, as in the [four-bar linkage](/education/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism/#the-page-and-the-plan).
 
-2. Workbench **TechDraw**. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. If this is your first sheet, set the drawing rules once, as in the [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#the-page-and-the-plan), and the finer lines, as in the [four-bar linkage](/education/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism/#the-page-and-the-plan).
+2. **Front view.** Click `Assembly`, **New View**, scale **Custom** 1 : 2, **OK**. In its properties **X** `133`, **Y** `224`.
 
-3. **Front view.** Click `Assembly`, **New View**, scale **Custom** 1 : 2, **OK**. In its properties **X** `133`, **Y** `224`.
-
-4. **Section A-A.** Click the front view, **Section View**, the picture with **both arrows to the right**, **Identifier** A, **Scale** `1`. **X** `-80` puts the cut through the two shafts that do not slide. Y 0 and Z 66 stay. **OK**. Then **X** `310`, **Y** `190`, and **Cut Surface Display** *Hide*: this view gives the outline and the letters.
+3. **Section A-A.** Click the front view, **Section View**, the picture with **both arrows to the right**, **Identifier** A, **Scale** `1`. **X** `-80` puts the cut through the two shafts that do not slide. Y 0 and Z 66 stay. **OK**. Then **X** `310`, **Y** `190`, and **Cut Surface Display** *Hide*: this view gives the outline and the letters.
 
 </Steps>
 
@@ -481,7 +548,7 @@ Three cuts on the same place, like tracing paper, in this order:
 |---|---|---|---|
 | 1 | Both arms, nut block, lead screw | B | *PatHatch*, `Diagonal5` |
 | 2 | Base, platform | C | *PatHatch*, `Diagonal4` |
-| 3 | `Shaft001` and `Shaft003` | D | *Color*, white: a shaft cut along its length is not hatched |
+| 3 | `Shaft001`, `Shaft003`, `Clip001`, `Clip003` | D | *Color*, white: a shaft cut along its length is not hatched, and a clip is too thin for it |
 
 For each layer:
 
@@ -503,9 +570,11 @@ For each layer:
 
 2. **148 and 80.** The lowest line and the highest line the same way: `148`. For `80` click the small center dots of the two **sliding** shafts, not their circles: center to center is what the arm decides.
 
+   Both numbers are read from the right side of the sheet. FreeCAD may turn one the other way, so set it yourself: open `View` in the tree, click `Dimension001`, **Angle Override** *Yes*, **Line Angle** `90`. The same for `Dimension002`.
+
 3. **80, the width.** In the section, both ends of the base plate.
 
-4. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows, click cell A1 and press **Ctrl+V**. The e-clip is bought, so it has a row and no model.
+4. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows, click cell A1 and press **Ctrl+V**. The clips are bought parts. They have a row like every other part.
 
    ```text
    Item	Qty	Name	Material	Note
@@ -514,16 +583,16 @@ For each layer:
    3	2	Scissor arm, 200	EN AW-6082 T6	3x 8.4 H8
    4	4	Shaft, head 13	Steel 1.4305	8 p6, ground
    5	1	Center pin, head 13	Steel 1.4305	8 p6, ground
-   6	1	Nut block	Bronze CuSn8	8 H7, M8 x 1.25-6H
-   7	1	Lead screw, knob 20	Steel 1.4305	M8 x 1.25-6g
-   8	6	E-clip DIN 6799-6	Spring steel	bought, not drawn
+   6	1	Nut block	Bronze CuSn8	8 H7, Tr8 x 1.5-7H
+   7	1	Lead screw, knob 20	Steel 1.4305	Tr8 x 1.5-7e
+   8	6	E-clip DIN 6799-6	Spring steel	bought
    ```
 
 5. **On the page:** click `ItemList` in the tree, **Spreadsheet View**, range `A1` to `E9`, **OK**. Then **X** `95`, **Y** `112`.
 
 6. **A small picture.** Turn the 3D view to the corner (**0**). Back on the page click `Assembly`, **New View**, the **camera** button, scale Custom 1 : 5. **X** `212`, **Y** `112`.
 
-7. **Balloons.** Click `View` in the tree, **Balloon Annotation**, then the part, 1 to 5 in the order of the list. For 6, the nut block, click `Section003` first: only the cut shows it. Then 7, the knob, in the front view, and 8, a clip groove, on `Section003` again. Drag each circle clear.
+7. **Balloons.** Click `View` in the tree, **Balloon Annotation**, then the part, 1 to 5 in the order of the list. For 6, the nut block, click `Section003` first: only the cut shows it. Then 7, the knob, in the front view, and 8, a clip, on `Section003` again. Drag each circle clear.
 
 8. **Fits.** A balloon on `Section003`, on the shaft inside the platform's wall. Double-click it: text `⌀8 H7/p6`, size `3.5`, bubble shape **None**. The shaft is a hair larger than the hole, so it stays. The same way `⌀8.4 H8` on the arm's hole: there it turns. What the letters mean: [Limits and fits](/learn/concepts/limits-and-fits/).
 
@@ -541,7 +610,7 @@ For each layer:
     All edges 0.5 x 45°, plate rims 1 x 45°. Deburr all parts.
     ```
 
-11. **No crosses in the corners.** FreeCAD marks the center of every round corner, and nobody drills there. Click `View`, then **Ctrl** and `View004`. On the **View** tab of the properties take the tick from **Arc Center Marks**.
+11. **No crosses in the corners.** FreeCAD marks the center of every round corner, and nobody drills there. Click `View`, then with **Ctrl** also `View004`, `Section`, `Section001`, `Section002` and `Section003`. On the **View** tab of the properties take the tick from **Arc Center Marks**.
 
 12. **Scales.** The title block says 1 : 2. The other two views say their own: **Caption** of `Section` `A - A  (1 : 1)`, of `View004` `1 : 5`.
 
@@ -565,6 +634,14 @@ Change a value, calculate what must happen, then look.
 | `MinAngle` to `10` | The force at the lowest place grows from 3.73 *W* to 5.67 *W* | The slot gets longer. Measure the gap between the platforms again before a finger does |
 
 Undo each change with **Ctrl+Z** before the next one.
+
+**The longer arm needs three clicks more.** The nut moves 54 mm to its new place. That is 36 turns of the screw, too many for the solver in one step.
+
+1. Open `Assembly`, then `Joints`. Click the **Screw** joint and set **Suppressed** to *Yes*. The nut may now slide.
+2. Type `250` in the spreadsheet.
+3. Right-click the name of the file at the top of the tree, **Mark to Recompute**, then **Refresh** (**F5**). It takes about twenty seconds.
+
+**Check:** the platform is level, and **Measure** still says 148 mm from the lowest face to the top. Go back the same way: `200`, **Mark to Recompute**, **Refresh**, and at the end **Suppressed** *No*.
 
 :::note[A part does not follow]
 Open its sketch and look for a size without the formula sign. That number was typed by hand.
@@ -800,7 +877,7 @@ The arms are cut from aluminum plate. The designer adds the weight of the arms t
 <InArticleAd />
 
 - **A second stage.** Four arms, two center pins, and the ends of the lower pair carry the upper pair. The height doubles, and so does the force.
-- **Hold the load.** What stops this lift from coming down when nobody holds the knob? Look up self-locking screws, and check whether M8 × 1.25 is one.
+- **Hold the load.** What stops this lift from coming down when nobody holds the knob? Look up self-locking screws, and check whether Tr8 × 1.5 is one.
 - **The other drive.** Try a cylinder that pushes up at the center pin in the [simulator](/learn/simulators/scissor-lift/), and compare the force at 15° with the screw's.
 
 ## Common Issues and Solutions
