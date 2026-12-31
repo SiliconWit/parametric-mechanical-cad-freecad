@@ -1,10 +1,10 @@
 ---
 title: "Toggle Clamp Mechanism Design"
-description: "Design an over-center toggle clamp mechanism with mechanical advantage and self-locking behavior in FreeCAD"
+description: "Design a hold-down toggle clamp in FreeCAD: calculate where it locks, let one table set the bend of the arm and the stop, and draw it for a workshop"
 contributors: "sam-macharia,francis-maina,sila-mulwa"
 pubDate: 2025-12-17
 tags: ["freecad", "toggle-clamp", "over-center", "parametric-design", "mechanism-design"]
-excerpt: "Create a fully parametric toggle clamp with over-center locking behavior, learning mechanical advantage, motion limits, and clearance-aware design."
+excerpt: "Model a toggle clamp that holds by itself: the over-center lock from three triangles, a bent handle and arm, twin link bars, a stop pin, and the workshop drawing."
 heroImage: "https://cdn.siliconwit.com/product-development/2d-mechanisms-analyzer/toggle-clamp-mechanism-simulator.png"
 ---
 
@@ -13,962 +13,850 @@ import TawkWidget from '../../../../components/TawkWidget.astro';
 import UniversalContentContributors from '../../../../components/UniversalContentContributors.astro';
 import InArticleAd from '../../../../components/InArticleAd.astro';
 import Copyright from '../../../../components/Copyright.astro';
-import BionicText from '../../../../components/BionicText.astro';
-import TailwindWrapper from '../../../../components/TailwindWrapper.jsx';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/starlight/components';
+import TailwindWrapper from '../../../../components/TailwindWrapper.jsx';
+import LessonAudio from '../../../../components/LessonAudio.astro';
 
 <UniversalContentContributors 
   contributors={frontmatter.contributors}
 />
 
-
-
-A workpiece that moves during welding or drilling is scrap, and sometimes an injury. A screw clamp holds firmly but is slow to close. A spring clamp is fast but weak. A toggle clamp is fast and firm: one push of the handle gives a large clamping force, and the clamp stays shut with no hand on it. It does this with four bars and four pins that go "over center": two bars come into one straight line and then a little past it. In this lesson you calculate where that line falls for given bar lengths, and then model the clamp in FreeCAD so that every size comes from one table of values. #FreeCAD #ToggleClamp #OverCenter #SelfLocking
+A workpiece that moves while you drill it is scrap, and sometimes an injury. A screw clamp holds it but closes slowly. A spring clamp closes fast but holds weakly. A toggle clamp does both: one push of the hand, a strong grip, and it stays shut when you let go. The secret is a few degrees. Two bars come into one straight line and then go a little past it. In this lesson you calculate where that line falls, and you build the clamp in FreeCAD so that the bend of the arm and the place of the stop follow from it. #FreeCAD #ToggleClamp #OverCenter #SelfLocking
 
 :::tip[Simulate before you build]
-Before modeling, try your geometry in the [Toggle Clamp Mechanism Simulator](/learn/simulators/toggle-clamp/) to check the over-center force amplification, the lock margin, and the pin and link stresses. For structured experiments with Python analysis, see the [Mechanism Design and Simulation](/education/mechanism-design-simulation/) course.
+Try your lengths in the [Toggle Clamp Mechanism Simulator](/learn/simulators/toggle-clamp/) first: it shows the lock, the force at the pad and the stress in the pins. For experiments with Python analysis, see the [Toggle Clamp Experiments](/education/mechanism-design-simulation/toggle-clamp-experiments/).
 :::
+
+<LessonAudio src="/media/lesson-audio/parametric-mechanical-cad-freecad/toggle-clamp-mechanism-0e4fae83.mp3" minutes={5} />
 
 ## Learning Objectives
 
 By the end of this lesson, you will be able to:
 
-1. Find the dead center angle of an over-center linkage from its link lengths
-2. Build parts whose sizes all come from one spreadsheet of named values
-3. Explain why the force at the clamp arm rises steeply near dead center
-4. Set the open and the locked position of the mechanism with angles
-5. Make a drawing that shows the mechanism in both positions
+1. Calculate the handle angle at which a toggle clamp reaches dead center, and where it locks
+2. Let a table calculate the bend of a part, so that the arm lies level when it is locked
+3. Place a stop where the handle must rest
+4. Assemble a closed linkage with two equal bars, so that nothing twists
+5. Make an assembly drawing with a section, fits and an item list
 
 ## Engineering Context: Why This Mechanism Matters
 
 <InArticleAd />
+
 
 <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
   <TailwindWrapper>
     ![Animation of a toggle clamp opening and closing. When the red handle is pushed down, the clamp arm swings down and the rubber tip of its screw presses on the work.](https://cdn.siliconwit.com/education/parametric-mechanical-CAD-with-FreeCAD/toggle-clamp-mechanism.gif)
   </TailwindWrapper>
 </div>
-
-The animation shows a clamp as it is sold. It works on the same principle as the clamp of this lesson, but its handle and clamp arm have other shapes and proportions than the plain bars you will model.
-
-### Real-World Applications
-
-Toggle clamps hold parts in welding jigs, on drilling and milling machines, in woodworking, and in test fixtures that press a circuit board onto its test pins.
+The animation shows a clamp as it is sold. Yours works in the same way. Toggle clamps hold parts in welding jigs, on drilling machines, in woodworking, and in test fixtures that press a circuit board onto its pins.
 
 ### The Engineering Problem
 
-> **Design Challenge:** Hold a workpiece with a large force from a small push of the hand, and keep it held after the hand lets go.
+Hold a workpiece with a large force from a small push of the hand, and keep it held after the hand lets go.
 
-### Over-Center Mechanism Principle
+## Mechanism Fundamentals
 
-Stand with your knees bent and your muscles must work to hold you up. Straighten your knees and the bones carry your weight with almost no effort. Two bars that come into one straight line behave in the same way. A knee stops at straight, but this linkage is made to go a little past it.
+<InArticleAd />
 
-The clamp of this lesson has four links joined by pins:
 
-- The **base** is fixed. It carries two pivots 40 mm apart: O for the handle and Q for the clamp arm.
-- The **handle** turns about O. Its far hole C is 120 mm from O.
-- The **main link** is 80 mm long. It joins C on the handle to P on the clamp arm.
-- The **clamp arm** turns about Q. Hole P is 30 mm from Q, and the pad that touches the work is 100 mm from Q.
+### Components and motion
+
+Stand with bent knees and your muscles work to hold you up. Straighten them and the bones carry you. Two bars in one straight line do the same. A knee stops at straight. This linkage goes a little past it.
+
+Four links, four pins. **O** and **Q** stand still on the base. The handle turns on O and carries pin **A**. The link joins A to **B** on the clamp arm. The arm turns on Q and carries the pad.
 
 ```text
- Open position, handle 45° above horizontal (not to scale)
-
-                         C
-                       ╱ │
-        handle       ╱   │  main link
-        120 mm     ╱     │  80 mm
-                 ╱       │
-               ╱         │
-   O ─────── Q ───────── P ─────────────► pad
-   │← 40 mm →│←  30 mm  →│
-       base              clamp arm, pad 100 mm from Q
+                      B
+        link 60     ●
+               ╱    ╲  35
+     A    ╱          ╲
+     ●               ╲
+ 28 ╱                  ╲
+   ●───────────────────●──────────────────┐
+   O   pivots 70 apart  Q   pad, 110 from Q ▼
 ```
 
-As you push the handle down, the mechanism passes through three states:
+Push the handle down and the clamp goes through three states:
 
-1. **Before center (open).** The handle and the main link make a clear angle at C. The clamp arm moves fast, with little force.
-2. **At dead center.** The handle and the main link lie in one straight line. The clamp arm is at the end of its travel, and the force it can give is at its largest.
-3. **Past center (locked).** The handle goes a few degrees further, to a stop. The push from the work now tries to move the handle further closed, against the stop, so the clamp cannot open by itself.
+1. **Open.** The handle and the link stand at an angle. The arm moves far, with little force.
+2. **Dead center.** O, A and B lie in one line. The arm stands still for a moment, and the force is at its largest.
+3. **Locked.** The handle goes 5° further and rests on a stop. The workpiece now pushes the handle *against* the stop, so it cannot open the clamp.
+
+### Where is dead center?
+
+At dead center O, A and B are in one line, so O to B is $28 + 60 = 88$ mm. Then O, Q and B make a triangle with three known sides, and the cosine rule gives its angle at O:
+
+$$
+\cos\theta_{dc} = \frac{88^2 + 70^2 - 35^2}{2 \times 88 \times 70} = 0.9269 \qquad \theta_{dc} = 22.05^\circ
+$$
+
+### Dimensions for this lesson
+
+1. Dead center is at 22.05°. The clamp locks 5° past it: $22.05 - 5 = 17.05°$ ✅
+2. Locked, pin A is $\sqrt{28^2 + 70^2 - 2 \times 28 \times 70 \times \cos 17.05°} = 44.00$ mm from Q ✅
+3. The arm must be **level** when it is locked, so that the pad stands flat on the work. Two more triangles at Q give the bend of the arm:
+
+   $$180° - \sin^{-1}\frac{28 \sin 17.05°}{44.00} - \cos^{-1}\frac{44.00^2 + 35^2 - 60^2}{2 \times 44.00 \times 35} = 71.06°$$ ✅
+
+4. The handle opens 110°, to 127.05°, and the arm rises 69° ✅
+
+You do not type 71.06 into the arm. The table calculates it, and when a length changes the arm bends to the new angle and stays level.
 
 ## What You'll Build
 
 <InArticleAd />
 
 
-You will build a spreadsheet of named values, four parts (base, handle, main link, clamp arm), an assembly with four pins, and a drawing that shows the clamp open and locked.
+A clamp that locks, and a drawing a workshop can build from.
 
-The model is **parametric**: a size is typed once, as a named value in the spreadsheet, and each sketch refers to that name. Change the value and every part that uses it follows. Without this, one changed length means editing each sketch by hand, and one forgotten sketch gives parts that no longer fit together.
+| Part | How many | Job |
+|---|---|---|
+| Base | 1 | Stands still. Two walls hold the pivots and the stop |
+| Handle, grip | 1 each | You push it |
+| Link bar | 2 | One part, used twice. Passes the push on |
+| Clamp arm | 1 | The motion you want: it presses |
+| Long pin | 3 | Pivot O, pivot Q, and the stop |
+| Short pin | 2 | Joints A and B |
+| Spindle, nut | 1 and 2 | Sets the height of the pad |
 
-## Part 1: Getting Started with FreeCAD
+The parts lie in layers. The handle and the arm share the middle, with one link bar on each side:
 
-<InArticleAd />
+```text
+ wall         link    handle, arm    link          wall
+ ┌────┐       ┌────┐  ┌──────────┐  ┌────┐       ┌────┐
+ │ 6  │       │ 4  │  │    8     │  │ 4  │       │ 6  │
+ └────┘       └────┘  └──────────┘  └────┘       └────┘
+        3.0        0.5            0.5       3.0
+```
 
+The 3 mm beside each link is room for the heads and clips of the short pins, which must pass the walls.
 
-### Installing FreeCAD
-
-<Steps>
-
-1. **Download FreeCAD 1.0 or later**
-
-   Get it from [www.freecad.org](https://www.freecad.org/). It is free and runs on Linux, macOS and Windows. These steps were checked in FreeCAD 1.1.
-
-2. **Create a new document**
-
-   File → New (Ctrl+N), then save it as "ToggleClamp.FCStd"
-
-</Steps>
-
-### Understanding Workbenches for This Project
-
-FreeCAD groups its tools into **workbenches**, chosen with the dropdown in the top toolbar. This lesson uses Spreadsheet (the table of values), Sketcher (flat outlines), Part Design (solid parts), Assembly (parts joined by pins) and TechDraw (the drawing on paper).
-
-A **constraint** is a rule that you attach to a sketch: this line is horizontal, this hole is 40 mm from that one. FreeCAD moves the lines until every rule is true, so you draw roughly and the rules give the exact shape.
-
-## Part 2: Parametric Design Strategy
-
-<InArticleAd />
-
-
-The angles of this clamp cannot be chosen freely. Once the link lengths are fixed, geometry decides where dead center is, and the closed angle must lie a few degrees past it. A guessed closed angle either stops before dead center, so the clamp springs open, or cannot be reached at all.
-
-### Linkage Analysis
-
-<Tabs>
-  <TabItem label="Critical Positions">
-
-**Where is dead center?** At dead center the main link lies back along the handle, so hole P is on the handle line, $120 - 80 = 40$ mm from O. Hole P is also always 30 mm from Q. So O, Q and P make a triangle with three known sides, and its angle at O is the handle angle at dead center, $\theta_{dc}$.
-
-The cosine rule gives an angle of a triangle from its three sides. With $OP = 40$ mm, $OQ = 40$ mm and $QP = 30$ mm:
-
-$$
-\cos\theta_{dc} = \frac{OP^2 + OQ^2 - QP^2}{2 \times OP \times OQ} = \frac{40^2 + 40^2 - 30^2}{2 \times 40 \times 40} = \frac{2300}{3200} = 0.719
-$$
-
-So $\theta_{dc} = 44.0^\circ$. The handle moves down to reach it, so in the model the dead center angle is about -44°.
-
-- **Open position:** handle 45° above horizontal, about 34° away from the main link. Clamp arm about 12° above horizontal, clear of the work.
-- **Locked position:** handle at about -49°, which is -44° and 5° more. The clamp arm has swung down through about 124° to about -112°. The pad is then about 93 mm below the line of the pivots, past the edge of the base plate. The work sits there.
-
-</TabItem>
-<TabItem label="Parameter Strategy">
-
-Two distances are typed straight into the sketches as plain numbers: the 40 mm between the pivots and the 30 mm from Q to hole P. Both decide where dead center is, so the calculation holds only while they keep these values.
-
-</TabItem>
-</Tabs>
-
-## Part 3: Creating the Parameter Spreadsheet
-
-<InArticleAd />
-
-
-### Building Your Parameter Table
-
-The spreadsheet is the one place where sizes are typed, so build it before any sketch.
-
-<Steps>
-
-1. **Switch to the Spreadsheet workbench** with the workbench dropdown.
-
-2. **Insert a spreadsheet:** Spreadsheet → Create Spreadsheet. An object named "Spreadsheet" appears in the tree on the left.
-
-3. **Open it** with a double-click on "Spreadsheet" in the tree.
-
-</Steps>
-
-### Entering Parameters
-
-<Tabs>
-  <TabItem label="Parameter Table">
-
-Type this table. Column A is the name, column B the value, column C the unit. The closed angle in B13 is the dead center angle of -44° and the over-center angle of B14: $-44 - 5 = -49$.
-
-| Row | A | B | C | Meaning |
-|-----|---|---|---|---------|
-| **1** | Parameter | Value | Unit | Headers |
-| **2** | HandleLength | 120 | mm | Handle, O to C |
-| **3** | MainLinkLength | 80 | mm | Main link, C to P |
-| **4** | ClampArmLength | 100 | mm | Clamp arm, Q to the pad |
-| **5** | LinkWidth | 25 | mm | Width of all links |
-| **6** | LinkThickness | 8 | mm | Thickness of all links |
-| **7** | PinDiameter | 8 | mm | Pivot pins |
-| **8** | PinRadius | =B7/2 | mm | Formula |
-| **9** | BaseWidth | 120 | mm | Base plate |
-| **10** | BaseHeight | 40 | mm | Base plate |
-| **11** | BaseThickness | 15 | mm | Base plate |
-| **12** | HandleAngleOpen | 45 | deg | Open position |
-| **13** | HandleAngleClosed | -49 | deg | Locked position |
-| **14** | OverCenterAngle | 5 | deg | Angle past dead center |
-
-</TabItem>
-<TabItem label="Creating Aliases">
-
-An **alias** is a name that you give to a cell. A sketch can then ask for `Spreadsheet.HandleLength` in place of cell B2. The name says what the value is, and it still points to the right value if you add a row later.
-
-Give an alias to every value cell:
-
-<Steps>
-
-1. Click cell **B2**
-2. Right-click → **Properties**
-3. In "Alias" field, type: `HandleLength`
-4. Click **OK**
-5. Repeat for B3 through B14. The alias of each cell is the name in column A of its row, for example `MainLinkLength` for B3 and `PinRadius` for B8.
-
-</Steps>
-
-</TabItem>
-<TabItem label="Best Practices">
-
-:::tip[Spreadsheet Best Practices]
-- Where one value follows from another, type a formula. B8 holds `=B7/2`, so the pin radius can never disagree with the pin diameter
-- The units in column C are notes for the reader. FreeCAD does not calculate with them
-- No sketch reads `HandleAngleClosed` or `OverCenterAngle`. They record the design, and you use them when you set the handle in the assembly
+:::note[Before you start]
+You need **FreeCAD 26.3**, from [freecad.org](https://www.freecad.org/downloads.php). If it is no longer offered there, use [our kept copy](https://drive.google.com/drive/folders/1icWUWti9JaqonnNeIJRDKqSI1il188ux). Every step below was followed by hand in this version. The [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/) explains the tools one by one. Here they are only named.
 :::
 
-</TabItem>
-</Tabs>
-
-**Close the spreadsheet** when done (click the Close button).
-
-## Part 4: Creating the Base
+## Part 1: Design Strategy and Planning
 
 <InArticleAd />
 
 
-The base is the fixed plate that everything else turns on. It needs a pivot hole for the handle (O), a pivot hole for the clamp arm (Q) 40 mm from the first, and holes to bolt it down.
+**Two link bars, not one.** The link carries more than 4 kN when the clamp locks. A single bar beside the handle would twist it. Two bars, one on each side, pull straight, and each pin is held at both ends.
 
-### Step-by-Step: Base Part
+**The handle is bent.** Straight, it would run through pin B at dead center, because that is what dead center means. Bent 50° at A, it stands up where a hand can reach it.
 
-Every part is made in the same way: a **Body** (the container for one solid part), then a **sketch** (a flat outline on a plane), then a **Pad**, which pushes the outline out to a thickness.
+**The stop is calculated.** Too early, and the clamp springs open. Too late, and it lets go of the work. The handle's lower edge must meet the stop pin at exactly 17.05°, so the place of that pin comes from the lock angle.
 
-<Steps>
-
-1. **Create a Body**
-
-   - Go to the **Part Design** workbench and click **New Body**
-   - Right-click → Rename → type `Base`
-
-2. **Create a Sketch**
-
-   - Select the "Base" body in the tree and click **New Sketch**
-   - When the dialog asks for a plane, select **XY_Plane** and click **OK**
-
-   FreeCAD changes to the **Sketcher** workbench by itself.
-
-</Steps>
-
-### Drawing the Base Profile
-
-<Tabs>
-  <TabItem label="Main Plate">
-
-**Goal: a rectangle centered on the origin, with its size taken from the spreadsheet.**
-
-<Steps>
-
-1. **Rectangle tool:** draw a rectangle around the origin. The size does not matter yet.
-
-2. **Center it:** click the bottom left corner, the top right corner, then the origin, and press **S** (Symmetric). Do not make two edges symmetric about an axis: the Rectangle tool already holds its sides horizontal and vertical, so that repeats a rule, and the solver stops with "redundant constraints".
-
-3. **Width from the spreadsheet:** add a Distance constraint on the width, click the **ƒx** button (it lets you type a name in place of a number), type `Spreadsheet.BaseWidth` and press Enter.
-
-4. **Height from the spreadsheet:** the same, with `Spreadsheet.BaseHeight`.
-
-</Steps>
-
-</TabItem>
-<TabItem label="Pivot Holes">
-
-**Goal: hole O at the origin and hole Q 40 mm to its right.**
-
-<Steps>
-
-1. **Handle pivot hole O:**
-
-   - Circle tool, click at the **origin**, press Escape
-   - Coincident constraint: center → origin
-   - Radius constraint: ƒx → `Spreadsheet.PinRadius`
-
-2. **Clamp arm pivot hole Q:**
-
-   - Circle tool, click about 40 mm to the right of the origin, press Escape
-   - Horizontal constraint: center → origin
-   - Distance from origin: `40` mm, the side OQ of the triangle that gave the dead center angle
-   - Radius: ƒx → `Spreadsheet.PinRadius`
-
-3. **Optional mounting holes:** 2 to 4 circles near the corners, radius `5` mm (a 10 mm hole, a loose fit for an M8 bolt), each with a distance of 8 to 10 mm from its two nearest edges.
-
-</Steps>
-
-</TabItem>
-<TabItem label="Finalize Sketch">
-
-A sketch is **fully constrained** when its rules leave nothing free to move. A sketch with a loose line looks correct today. But when a value in the spreadsheet changes, FreeCAD may move that line anywhere that still obeys the other rules, and the part changes shape with no warning.
-
-<Steps>
-
-1. **Check:** the "Solver Messages" panel must say **"Fully constrained"**, and the sketch turns green. If it reports degrees of freedom, drag each line with the mouse. The one that moves lacks a rule.
-
-2. **Close the sketch** with the **Close** button in the toolbar.
-
-</Steps>
-
-</TabItem>
-</Tabs>
-
-### Creating 3D: Pad Operation
-
-<Steps>
-
-1. Select the sketch in the tree (under the Base body).
-
-2. Click the **Pad** tool in the Part Design toolbar.
-
-3. In the Pad panel on the left, set Type to **Dimension** and Length to **ƒx** → `Spreadsheet.BaseThickness`.
-
-4. Click **OK**.
-
-</Steps>
-
-The outline is now a plate 15 mm thick. Press **V** then **F** to fit it in the view.
-
-## Part 5: Creating the Handle
+## Part 2: Creating the Parameter Spreadsheet
 
 <InArticleAd />
 
 
-The handle is the lever the hand pushes. It needs a pivot hole at one end (O) and a hole for the main link at the other end (C), HandleLength away.
-
-### Step-by-Step: Handle Part
-
 <Steps>
 
-1. **Create a new Body** in the Part Design workbench and rename it `Handle`.
+1. **File → New**, then **File → Save**, name `ToggleClamp`.
 
-2. **Create a Sketch:** select the Handle body, then New Sketch → XY_Plane.
+2. Workbench **Spreadsheet**, then **Spreadsheet → New Spreadsheet**. Type the table:
+
+   | | A | B | C |
+   |---|---|---|---|
+   | **1** | Parameter | Value | Unit |
+   | **2** | HandleJoint | 28 | mm |
+   | **3** | LinkLength | 60 | mm |
+   | **4** | ArmJoint | 35 | mm |
+   | **5** | PivotDistance | 70 | mm |
+   | **6** | PadReach | 110 | mm |
+   | **7** | PinDiameter | 8 | mm |
+   | **8** | HoleDiameter | =B7+0.4 | mm |
+   | **9** | OverCenter | 5 | deg |
+
+3. Four values are calculated. Copy each formula into column B:
+
+   ```text
+   B10  DeadCenter  =acos(((B2+B3)^2+B5^2-B4^2)/(2*(B2+B3)*B5))
+   B11  LockAngle   =B10-B9*1deg
+   B12  JointGap    =sqrt(B2^2+B5^2-2*B2*B5*cos(B11))
+   B13  ArmBend     =180deg-asin(B2*sin(B11)/B12)-acos((B12^2+B4^2-B3^2)/(2*B12*B4))
+   ```
+
+4. **Give each value its name.** Click **B2**, type `HandleJoint` in the **Alias** box at the top right, **Enter**. The same for B3 to B13, each with the name in its row.
+
+5. Click the tab **ToggleClamp : 1**, then an empty place in the 3D view.
 
 </Steps>
 
-### Drawing the Handle Profile
-
-<Tabs>
-  <TabItem label="Centerline Setup">
-
-**Goal: one reference line from O to C that carries the length and the angle of the handle.** The holes and the outline are then hung on this line.
-
-<Steps>
-
-1. **Line tool** (press G, L): click at the **origin**, draw upward and to the right, click to place the endpoint, press **Escape**.
-
-2. **Make it construction geometry:** select the line and press **G, N**. The line turns blue. A construction line is a reference only: it carries dimensions and does not become solid material.
-
-3. **Length:** Distance constraint, click both endpoints of the line, **ƒx** → `Spreadsheet.HandleLength`.
-
-4. **Angle:** Angle constraint, click the **construction line**, then the **horizontal X-axis** (the red line through the origin), **ƒx** → `Spreadsheet.HandleAngleOpen`.
-
-</Steps>
-
-The line is now 120 mm long at 45°, the open position. It is drawn at this angle only so that the sketch has nothing loose. In the assembly the handle turns about its pin.
-
-</TabItem>
-<TabItem label="Holes">
-
-**Goal: one hole at each end of the reference line.**
-
-<Steps>
-
-1. **Pivot hole O:** a circle at the **origin**, with Coincident (center → origin) and Radius ƒx → `Spreadsheet.PinRadius`, as on the base.
-
-2. **Hole C for the main link:** a circle at the **far endpoint** of the construction line, with Coincident (center → line endpoint) and Radius ƒx → `Spreadsheet.PinRadius`.
-
-</Steps>
-
-</TabItem>
-<TabItem label="Handle Body">
-
-**Goal: an outline around both holes, centered on the reference line.**
-
-<Steps>
-
-1. **Four lines** (G, L), joined end to end, around both circles. Not the Rectangle tool: it holds its edges horizontal and vertical, and this line is at 45°.
-
-2. **Directions:** the two long edges **parallel** (P) to the construction line, the two short edges **perpendicular** (N) to a long edge.
-
-3. **Distances:** select point O, then each long edge and the short edge behind it, and point C, then the short edge beyond it. Each **K, D**, **ƒx** → `Spreadsheet.LinkWidth / 2`. The bar is now LinkWidth wide and reaches 12.5 mm past each hole.
-
-4. **Optional:** draw a wider or rounded shape at the free end as a grip.
-
-</Steps>
-
-</TabItem>
-<TabItem label="Finalize">
-
-<Steps>
-
-1. **Check that the sketch is fully constrained.** Four joined lines have 8 freedoms; the two parallel and two perpendicular rules remove 4, the four distances the other 4. If the solver still reports some, a distance is missing.
-
-2. **Close the sketch.**
-
-3. **Pad the handle:** Pad tool, Length ƒx → `Spreadsheet.LinkThickness`, OK.
-
-</Steps>
-
-</TabItem>
-</Tabs>
-
-## Part 6: Creating the Main Link
-
-<InArticleAd />
-
-
-The main link carries the push from the handle to the clamp arm. It is a plain bar with one hole at each end, MainLinkLength apart. This length sets dead center: change it and the 40 mm from O to P at dead center changes with it.
-
-### Quick Creation Steps
-
-The steps are those of the handle, with a horizontal centerline.
-
-<Steps>
-
-1. **Create Body:** Create and rename to `MainLink`
-
-2. **Create Sketch on XY_Plane**
-
-3. **Draw the link profile:**
-
-   **Centerline (construction):**
-   - Line tool, start at the origin
-   - Draw to the right
-   - Make it construction (G, N)
-   - Horizontal constraint (select the line and press H)
-   - Length: ƒx → `Spreadsheet.MainLinkLength`
-
-   **Holes at both ends:**
-   - Circle at origin: Radius = ƒx → `Spreadsheet.PinRadius`
-   - Circle at far end: Coincident to endpoint, Radius = ƒx → `Spreadsheet.PinRadius`
-
-   **Link body:**
-   - Rectangle around both holes (the Rectangle tool works here: the line is horizontal)
-   - Four distances, ƒx → `Spreadsheet.LinkWidth / 2`: the first hole center to the top, bottom and left edges, the second to the right edge
-
-4. **Check:** the sketch must be fully constrained, as for the handle
-
-5. **Close and Pad:** Length = ƒx → `Spreadsheet.LinkThickness`
-
-</Steps>
-
-:::tip[The sketch does not decide the angle]
-The link is drawn horizontal only so that its sketch has nothing loose. The angle it takes in the clamp is decided by the two pins of the assembly. A part does not need a loose sketch in order to move.
+:::tip[Check it]
+B10 shows **22.05**, B11 **17.05**, B12 **44.00** and B13 **71.06**: the numbers from the triangles.
 :::
 
-## Part 7: Creating the Clamp Arm
+## Part 3: Creating the Link Bar
 
 <InArticleAd />
 
 
-The clamp arm is the output link. It needs a pivot hole at one end (Q), a hole for the main link (P) 30 mm from the pivot, and a pad at the far end, ClampArmLength from the pivot.
-
-### Step-by-Step: Clamp Arm Part
+A flat bar 4 mm thick with round ends. One part, used twice.
 
 <Steps>
 
-1. **New Body:** rename it `ClampArm`
+1. Workbench **Part Design**, **New Body**, **F2**, `LinkBar`. **New Sketch** on the **XZ-plane**.
 
-2. **Create Sketch on XY_Plane**
+2. **Slot**: click the **origin**, then the **red axis** to the right, then a little higher for the width. **Dimension**: the two end centers, `=Spreadsheet.LinkLength` (60). Then one round end, the radius: `9`.
 
-</Steps>
+3. **Circle**: one on each end center. Click both, **Equal**. **Dimension** on one of them: `=Spreadsheet.HoleDiameter` (8.4). Check: **Fully constrained**. **OK**.
 
-### Drawing the Clamp Arm Profile
+4. **Pad** `4` mm, **Symmetric to plane**.
 
-<Tabs>
-  <TabItem label="Centerline & Holes">
-
-**Goal: a reference line from Q to the pad, with hole P on it.**
-
-<Steps>
-
-1. **Centerline (construction):** a line from the origin to the right, made horizontal (press H) and construction (G, N), with Length ƒx → `Spreadsheet.ClampArmLength`.
-
-2. **Pivot hole at the origin:** a circle at the origin, Radius ƒx → `Spreadsheet.PinRadius`.
-
-3. **Hole P for the main link:**
-
-   - A circle with its center on the line, between the two ends
-   - Coincident (point on object): center → the line
-   - Distance from origin: `30` mm, the side QP of the triangle that gave the dead center angle
-   - Radius: ƒx → `Spreadsheet.PinRadius`
+5. **No sharp edge.** Front face (**1**), **Ctrl** and the back face (**4**), **Chamfer** `0.5` mm.
 
 </Steps>
 
-:::note[Why 30 mm]
-The clamp arm is a lever about Q. The main link pushes at 30 mm and the pad presses at 100 mm, so the pad moves 3.3 times as far as hole P and presses with 0.3 of the force there. A hole nearer to Q gives the pad more movement and less force, and it also moves dead center.
+:::tip[Check it]
+**Mass Properties:** 4.84 ml, center of gravity at X = 30.00.
 :::
 
-</TabItem>
-<TabItem label="Arm Body and Pad">
+Color it amber, `#e0a72e`: it passes the motion on. Then hide it.
 
-**Goal: an outline around the holes, with a wider end that spreads the force on the work.**
+## Part 4: Creating the Handle
+
+<InArticleAd />
+
+
+A short root from O to A, and from A a lever that rises at 50°. Its square end goes into the grip.
 
 <Steps>
 
-1. **Arm:** a rectangle around the centerline, with the four distances of the main link (`Spreadsheet.LinkWidth / 2` from the pivot center to the top, bottom and left edges, and from the far end of the centerline to the right edge).
+1. **The root.** **New Body**, `Handle`. **New Sketch** on the **XZ-plane**. **Slot** from the **origin** along the **red axis**. **Dimension**: length `=Spreadsheet.HandleJoint` (28), radius `10`. **OK**. **Pad** `8` mm, **Symmetric to plane**.
 
-2. **Check that the sketch is fully constrained,** close it and pad it: Pad tool, Length ƒx → `Spreadsheet.LinkThickness`, OK.
+2. **The lever.** Click `Pad` in the tree, **Space** hides it, then click an empty place: a part that is still selected would become the sketch's reference. **New Sketch** on the **XZ-plane**. **Line** from the red axis up to the right, then **G**, **N**: a helper line. **Dimension**: its lower end to the origin `=Spreadsheet.HandleJoint`, its length `130`, its angle to the red axis `50`.
 
-3. **Pad block:** a second sketch on XY_Plane, a rectangle 20 mm long and 40 mm across (LinkWidth + 15), centered on the far end of the arm line, 100 mm from Q. Pad it LinkThickness. It overlaps the arm, so the two pads join into one solid, and the block is wider than the arm. Two pads are cleaner than two overlapping rectangles in one sketch, which FreeCAD 1.1 pads with a "Refine failed" warning.
+3. **Rectangle**, and in the panel **Mode** *3 corners*: draw it along the helper line. Click the two corners of its lower end, then the lower end of the line, **Symmetric** (**S**). The same at the upper end. Click two sides that meet, **Perpendicular**: *3 corners* does not keep the corners square by itself. **Dimension** its width: `20`. **OK**. **Pad** `8` mm, **Symmetric to plane**.
+
+4. **The inside of the bend.** Press **2**, the view from the top, and click the short edge where the lever meets the root, **Fillet** `8` mm. Force runs round this corner, and a sharp one is where a crack begins.
+
+5. **No sharp edge.** Front face (**1**), **Ctrl** and the back face (**4**): **Chamfer** `0.5` mm. This comes before the hub: once the hub stands on the face, the ring where they meet cannot be cut, and the chamfer fails.
+
+6. **The hub.** Hide the chamfer with **Space**, click an empty place. **New Sketch** on the **XZ-plane**, a **Circle** on the origin, `18`. **Pad** `22` mm, **Symmetric to plane**. It fills the room between the walls, so the handle cannot slide sideways.
+
+7. **The holes.** **New Sketch** on the **XZ-plane**. A **Circle** on the origin, `=Spreadsheet.HoleDiameter`: here the handle turns. A **Circle** on the red axis, `=Spreadsheet.HandleJoint` from the origin, `=Spreadsheet.PinDiameter`: here the pin is pressed in. **OK**. **Pocket**, **Through all**, **Symmetric to plane**.
+
+8. **The last rims.** From the front (**1**) the end face of the hub and the rim of the pin hole, from the back (**4**) the same two, all with **Ctrl**: **Chamfer** `0.5` mm.
 
 </Steps>
 
-</TabItem>
-</Tabs>
+:::tip[Check it]
+**Mass Properties:** 28.35 ml.
+:::
+
+Color it teal, `#2fa79b`: you turn it. Hide it.
+
+**Grip.**
+
+<Steps>
+
+1. **New Body**, `Grip`. **New Sketch** on the **YZ-plane**. **Slot** upright through the origin, both centers on the green axis, one above and one below. **Dimension**: each center `4` from the origin, radius `9`. **OK**. **Pad** `90` mm.
+
+2. Press **6** and click the end face at the left. **New Sketch**, **Rectangle**, `8` wide and `20` high. One side `4` from the origin, the top edge `10` from the origin. **OK**. **Pocket** `85` mm.
+
+3. The rim of the closed end, **Fillet** `4` mm. The outer rim of the open end, **Fillet** `2` mm.
+
+</Steps>
+
+:::tip[Check it]
+**Mass Properties:** 21.97 ml.
+:::
+
+Color it dark, `#3a3d42`. Hide it.
+
+## Part 5: Creating the Clamp Arm
+
+<InArticleAd />
+
+
+The arm is bent at its pivot Q. The reach goes to the pad, the horn goes up to pin B. The angle between them is the number that you calculated.
+
+<Steps>
+
+1. **The reach.** **New Body**, `ClampArm`. **New Sketch** on the **XZ-plane**. **Slot** from the **origin** along the **red axis**. **Dimension**: length `=Spreadsheet.PadReach - 5` (105), radius `11`. **OK**. **Pad** `8` mm, **Symmetric to plane**.
+
+2. **The horn.** Hide `Pad`, click an empty place. **New Sketch** on the **XZ-plane**. **Slot** from the **origin** up to the right. **Dimension**: one straight side `=Spreadsheet.ArmJoint` (35). Keep the number close to the line, so that it measures along the side and not straight up. Then the round end `11`, and the other straight side to the red axis `=Spreadsheet.ArmBend` (71.06°). **OK**. **Pad** `8` mm, **Symmetric to plane**.
+
+3. **The bend.** Zoom in on the short edge between horn and reach, **Fillet** `12` mm.
+
+4. **No sharp edge.** Front face (**1**), **Ctrl** and the back face (**4**): **Chamfer** `0.5` mm, again before the hub.
+
+5. **The hub.** Hide the chamfer. **New Sketch** on the **XZ-plane**, a **Circle** on the origin, `18`. **Pad** `22` mm, **Symmetric to plane**.
+
+6. **The eye for the spindle.** Hide `Pad`. **New Sketch** on the **XZ-plane**. **Rectangle** at the end of the reach. **Dimension**: left edge to the origin `=Spreadsheet.PadReach - 12` (98), width `24`, height `24`, and the lower edge to the origin `12`. **OK**. **Pad** `16` mm, **Symmetric to plane**.
+
+7. **Two holes, to turn and to hold.** Hide `Pad`. **New Sketch** on the **XZ-plane**. A helper **Line** from the origin (**G**, **N**), length `=Spreadsheet.ArmJoint`, angle to the red axis `=Spreadsheet.ArmBend`. A **Circle** on the origin, `=Spreadsheet.HoleDiameter`, and a **Circle** on the end of the line, `=Spreadsheet.PinDiameter`. **OK**. **Pocket**, **Through all**, **Symmetric to plane**.
+
+8. **The hole for the spindle.** Hide `Pocket`. **New Sketch** on the **XY-plane**, a **Circle** on the red axis, `=Spreadsheet.PadReach` from the origin, `=Spreadsheet.HoleDiameter`. **Pocket**, **Through all**, **Symmetric to plane**.
+
+9. **The far corners of the eye.** The upper and the lower edge at its far end, **Fillet** `6` mm.
+
+10. **The last rims.** From the front (**1**): the end face of the hub, the face of the eye, the rim of the pin hole. From the back (**4**) the same three, all with **Ctrl**: **Chamfer** `0.5` mm.
+
+</Steps>
+
+:::tip[Check it]
+**Mass Properties:** 34.47 ml.
+:::
+
+Color it violet, `#8d6bb8`: this is the motion you want. Hide it.
+
+## Part 6: Creating the Base
+
+<InArticleAd />
+
+
+A plate with two walls. The pivots lie on the red axis, and the plate 45 mm below them.
+
+<Steps>
+
+1. **The plate.** **New Body**, `Base`. **New Sketch** on the **XY-plane**. **Rectangle**, **U** for round corners, radius `8`. **Dimension**: origin to the left edge `40`, to the right edge `=Spreadsheet.PivotDistance + 45` (115), to the lower edge `35`, height `70`. **OK**. **Pad**: **Start** Offset `-53`, **Length** `8`.
+
+2. **The wall.** Hide `Pad`. **New Sketch** on the **XZ-plane**. **Rectangle**. **Dimension**: origin to the left edge `18`, to the right edge `=Spreadsheet.PivotDistance + 18` (88), to the top edge `14`, to the lower edge `45`.
+
+3. **Two pivots,** in the same sketch. A **Circle** on the origin and one on the red axis, `=Spreadsheet.PivotDistance` from it. **Equal**, `=Spreadsheet.PinDiameter`.
+
+4. **The stop,** in the same sketch. A third **Circle**, below and to the right of the origin, **Equal**. **Dimension** its center:
+   - to the right of the green axis `=20 * cos(Spreadsheet.LockAngle) + 14 * sin(Spreadsheet.LockAngle)` (23.23)
+   - below the red axis `=14 * cos(Spreadsheet.LockAngle) - 20 * sin(Spreadsheet.LockAngle)` (7.52)
+
+   The handle is 20 wide and the pin 8, so the pin's center lies $10 + 4 = 14$ mm from the middle of the handle, 20 mm along it. Check: **Fully constrained**. **OK**.
+
+5. **Pad.** **Start** Offset `11.5`, **Length** `6`.
+
+6. **Finish the wall.** The two short top edges, **Fillet** `12` mm. Then the outline and the three holes, on the outer face and on the inner face, **Chamfer** `0.5` mm.
+
+7. **Mirror**, **Transform body**, on the Base XZ-plane.
+
+8. **Four holes to bolt it down.** Press **2** and click the plate, **New Sketch**. **G**, **N**, a helper **Rectangle**, **G**, **N** again, and a **Circle** on each corner, all four **Equal**, `5.5`. **Dimension** the rectangle from the origin: `30` to the left, `=Spreadsheet.PivotDistance + 35` to the right, `26` up and `26` down. **OK**. **Hole**: **Through all**, **Diameter** `5.5`, for M5.
+
+9. The plate's top edge and its bottom edge, **Chamfer** `1` mm.
+
+</Steps>
+
+:::tip[Check it]
+**Mass Properties:** 157.52 ml.
+:::
+
+Color it grey, `#b4b8bd`: it stands still. Hide it.
+
+## Part 7: Pins, Spindle and Nut
+
+<InArticleAd />
+
+
+**LongPin**, used three times. It is pressed into both walls.
+
+<Steps>
+
+1. **New Body**, `LongPin`. **New Sketch** on the **XY-plane**, a **Circle** on the origin, `13`. **Pad** `2` mm: the head.
+
+2. Its top face, **New Sketch**, a **Circle** on the origin, `=Spreadsheet.PinDiameter`. **Pad** `37.44` mm.
+
+3. The top edge of the bar, **Chamfer** `0.5` mm. The round side of the head, **Chamfer** `0.4` mm.
+
+4. **The groove for the clip.** **New Sketch** on the **XZ-plane**, then **View Section**. A small **Rectangle** at the right edge: `0.74` high, `3` from the green axis, `1.5` wide, its lower right corner `37.2` above the red axis. **OK**. **Groove**, **OK**. The same clip as in the slider crank, DIN 6799-6.
+
+</Steps>
+
+**ShortPin**, used twice. The same, shorter: the bar `19.44` mm, the groove at `19.2`.
+
+**Spindle.** An M8 rod with a rubber tip. The thread is not modeled, the drawing says it.
+
+<Steps>
+
+1. **New Body**, `Spindle`, on the **XY-plane** a circle `16`, **Pad** `12` mm: the tip. Click its round side, **Fillet** `2` mm: both edges are round.
+
+2. Top of the tip, **New Sketch**, circle `8`, **Pad** `56` mm. The end, **Chamfer** `1` mm.
+
+</Steps>
+
+**Nut.** **New Body**, `Nut`. **New Sketch** on the **XY-plane**. A **Circle** `8` on the origin, then a **Hexagon** on the origin with one corner on the red axis. End this tool with one **right click**: the keyboard is in its *Sides* box, so **Escape** would close the whole sketch. **Dimension** two opposite sides `13` apart. **Pad** `6.5` mm.
+
+Colors: pins, spindle and nut `#dde1e5`.
 
 ## Part 8: Assembly
 
 <InArticleAd />
 
 
-So far the four parts lie on top of each other at the origin. The assembly joins them with pins. Each pin lets two parts turn about one shared axis. With the base fixed and four pins in place, one movement remains: turn the handle, and the main link and the clamp arm must follow.
+### Count before you click
 
-:::note[Which Assembly workbench these steps name]
-These steps use the Assembly workbench built into FreeCAD 1.0 and later, run in 1.1. In 0.21 you install an add-on (Tools → Addon manager): in Assembly3 a Revolute joint is Axial Alignment, in A2plus axisCoincident. The plan is the same in every workbench: one fixed part and four pin joints.
+What is pressed in or screwed tight moves with the part that holds it. So four things move: the handle, the arm and two link bars. In space each has 6 freedoms, and only one must be left: the handle turns, and the rest follows. The second link bar always moves as the first does, so you fix it to the first one.
+
+### The base and its pins
+
+<Steps>
+
+1. Hide the nut. Workbench **Assembly**, **Create Assembly** (**A**), **Insert Component** (**I**), `Base`. FreeCAD asks whether to ground it: **Yes**.
+
+2. Insert `LongPin` and pull it to the front by the green arrow, clear of the base. **OK**. **Fixed**: the round line where the bar meets its head, then the wide rim of the left hole, on the front. A chamfer leaves two edges at a hole, and the parts touch at the wide one. If the head points inward, click the **two small arrows** in the panel. **OK**.
+
+3. The same pin twice more, in the right hole and in the lower one. The lower pin is the stop.
+
+</Steps>
+
+### The handle
+
+<Steps>
+
+1. Insert `Handle`, pull it up. **Revolute**: the flat head of the left pin, then the wide rim of the handle's hub, on the front. **Offset** `8.5` mm: from the outside of the head to the hub. **OK**.
+
+2. **Pull it up by hand.** From the front (**1**), drag the lever up a little. It turns, and does nothing else: that is the test of a Revolute joint.
+
+3. **Hold it where it locks.** **Angle** joint. Type the value **first**: `=Spreadsheet.LockAngle`. Then click the narrow upper face of the handle's root and the top of the base plate. **OK**. The panel says **Fully constrained**. The loop you close later then closes in the locked position. A handle that lies exactly flat gives a red panel: from 0° the solver does not know which way to turn, so pull it up first.
+
+4. Insert `Grip`, pull it to the front. **Fixed**: press **6** and click the bottom of the pocket, press **0** and click the flat end of the lever. Click each in its middle: the joint takes the point of the face nearest to the pointer, a corner as well as the center.
+
+5. Click `Base001` in the tree and press **Space**: it hides. Its front wall stands before the holes that come next.
+
+6. Insert `ShortPin`, pull it to the front. **Fixed**: the round line where the bar meets its head, then the wide rim of hole A, on the front. **Offset** `4.5` mm: the link bar is 4, and half a millimeter is air.
+
+</Steps>
+
+### The arm
+
+<Steps>
+
+1. Insert `ClampArm`, pull it up. **Revolute**: the flat head of the right pin, then the wide rim of the arm's hub. **Offset** `8.5` mm, as for the handle.
+
+2. Insert the second `ShortPin`. **Fixed** in hole B of the arm, **Offset** `4.5` mm.
+
+3. Insert `Spindle`. **Fixed**: its flat upper end, then the rim of the hole in the eye, on top. **Offset** `-13` mm: minus is up, here.
+
+4. Insert `Nut` twice. **Fixed**: the upper rim of the nut's hole, then the same rim on the eye. **Offset** `24` mm for the nut below the arm, `-6.5` mm for the one above.
+
+</Steps>
+
+### The link bars
+
+<Steps>
+
+1. Insert `LinkBar`, pull it to the front. **Ball**: the flat head of the pin at A, then the wide rim of the bar's left hole. Tick **Show advanced offsets**, then **Offset1**, Z `2` mm: the thickness of the head.
+
+   This is the loop, and a loop needs less than you think. Three parts can still move: the handle 1 way, the arm 1 way, the new link 6 ways. That is 8. One must stay, so the two joints of the link may take 7. A Ball takes 3 and a Cylindrical takes 4. With a Revolute, which takes 5, FreeCAD answers **Over-constrained** in red.
+
+2. **Cylindrical**: the flat head of the pin at B, then the bar's right hole. The loop is closed.
+
+3. Insert `LinkBar` again. **Fixed**: the round front line of its right end, then the same line of the first bar. **Offset** `13` mm: it goes to the back, behind the handle and the arm.
+
+4. `Base001`, **Space**: the base is back.
+
+</Steps>
+
+### Let it clamp
+
+<Steps>
+
+1. **Take the hold off.** Open `Joints` in the tree, click the Angle joint, and set **Suppressed** to *Yes*. The handle is free again, and it still stands at 17.05°.
+
+2. **Simulation**, then the green **plus**. **Joint**: the handle on the base. **Type**: Angular. **Formula**: `initialValue - 0.96*(1 - cos(2*pi*time))`. In radians 1.92 is 110°, open and shut once. The handle must swing up and back. If it swings down through the base, your joint counts the other way: change the first minus to a plus. **OK**.
+
+3. **Generate**, then press play. Look at the pad near the end: the handle still moves, and the pad almost stands still. There the force is.
+
+4. **Put the hold back.** The Angle joint, **Suppressed** *No*. The clamp stands locked, ready for its drawing.
+
+</Steps>
+
+:::caution[Keep fingers out]
+The arm comes down with far more force than your hand gives, and near dead center a finger under the pad is broken before you feel it on the handle. Set the height of the spindle with the clamp **open**.
 :::
 
-### Creating the Assembly
+## Part 9: Technical Drawing
 
-<Tabs>
-  <TabItem label="Setup and Base">
+<InArticleAd />
 
-<Steps>
+A workshop reads a drawing, not your model. One sheet must show how the linkage lies when it is locked, how far the clamp reaches, and which holes grip their pin and which ones let it turn.
 
-1. **Switch to the Assembly workbench** with the workbench dropdown.
+The clamp already stands locked, because the hold is on. So the drawing can start at once.
 
-2. **Create a new assembly:** Assembly → **New Assembly**
-
-3. **Add the parts:** **Insert Component** (**I**): Base, Handle, MainLink and ClampArm.
-
-4. **Ground the base:** select **Base** and click **Toggle Grounded** (**G**). Movement is measured from something that stands still. Without a fixed part, a drag on the handle moves the whole clamp across the screen.
-
-</Steps>
-
-</TabItem>
-<TabItem label="Four Pins">
-
-Each pin is a joint between two circular hole edges. Pick the edge on the **front** face of the part that is already placed, then the edge on the **back** face (the sketch plane side) of the part that comes on top of it. So the parts stand in layers: base, handle, main link, clamp arm. In one layer the handle passes through the clamp arm near dead center, because hole P then lies on the handle line.
+### The page and the front view
 
 <Steps>
 
-1. **Pin at O:** **Revolute Joint** (**R**): Base hole at the origin, then the Handle pivot hole. The handle now turns about O.
+1. If `Assembly` is bold in the tree, it is still open. Double-click it until the name is thin.
 
-2. **Pin at C:** Revolute: Handle far hole, then MainLink hole 1.
+2. Workbench **TechDraw**. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. If this is your first sheet, set the drawing rules once, as in the [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#the-page-and-the-plan), and the finer lines, as in the [four-bar linkage](/education/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism/#the-page-and-the-plan).
 
-3. **Pin at P:** Revolute: MainLink hole 2 (front face), then the ClampArm 30 mm hole. The clamp arm now lies on top of the main link.
+3. **Front view.** Click `Assembly`, **New View**, scale **Custom** 1 : 2, **OK**. In its properties **X** `133`, **Y** `224`.
 
-4. **Pin at Q:** **Cylindrical Joint** (**C**): Base second pivot hole, 40 mm from the origin, then the ClampArm pivot hole. This is the last pin of the loop; the clamp arm stands 16 mm above the base here, so a real clamp has a spacer on this pin.
+4. **Show what the wall hides.** The same view, **Hard Hidden** *Yes*. The root of the handle and the link appear behind the wall as dashed lines. Most drawings are clearer without hidden lines. This one is not: the linkage is the whole point of the machine.
+
+5. **Section A-A.** Click the front view, **Section View**, the picture with **both arrows to the left**, **Identifier** A, **Scale** `2`. **X** `26.77`, Y `0`, Z `0` puts the cut through the pin at A. **OK**. Then **X** `316`, **Y** `207`, and **Cut Surface Display** *Hide*: this view gives the outline and the letters.
 
 </Steps>
 
-</TabItem>
-<TabItem label="Testing Motion">
+Where does 26.77 come from? The pin at A is 28 mm from the pivot, along a handle that stands at 17.05°: 28 × cos 17.05° = 26.77.
 
-Drag the handle and compare what you see with the calculated angles.
+### Hatching: three layers
+
+Three cuts on the same place, like tracing paper, in this order:
+
+| Layer | Parts | Letter | Cut Surface Display |
+|---|---|---|---|
+| 1 | `Handle001` | B | *PatHatch*, `Diagonal5` |
+| 2 | `Base001`, `LinkBar001`, `LinkBar002` | C | *PatHatch*, `Diagonal4` |
+| 3 | `ShortPin001`, `LongPin003` | D | *Color*, white: a pin cut along its length is not hatched |
+
+For each layer:
 
 <Steps>
 
-1. **Open position:** drag the handle to about 45° up. The handle and the main link are about 34° apart, and the clamp arm points about 12° above horizontal.
+1. Open `Assembly` in the tree, click the parts (hold **Ctrl**), **New View**, **OK**. Set its **Y** to `-110`: it lies below the sheet and does not print.
 
-2. **Closed position:** drag the handle down to about -49°. At about -44° the handle and the main link lie in one line (dead center) and the clamp arm reaches the end of its travel, about -112°. At -49° the clamp arm has moved back by only about 0.5°.
+2. With that view selected, **Section View**, **both arrows to the left**, the letter from the table, and the **same cut position**: `26.77`, `0`, `0`. **OK**.
+
+3. In its properties: **X** `316`, **Y** `207`, **Scale Type** *Custom*, **Scale** `2`, **Caption** empty, **Cut Surface Display** and **Name Geom Pattern** from the table. Tick **Lock Position**, so that a drag cannot pull the layers apart.
 
 </Steps>
 
-A CAD assembly has no forces, so you cannot feel the lock. You can see its sign: near -44° the clamp arm almost stops while the handle still moves.
+The stop pin looks thin in this cut. It is not: the cut passes beside its middle.
 
-**Check it:** in FreeCAD 1.1 this model gave a clamp arm angle of 12.3° with the handle at 45°, -79.2° at 0°, -111.7° at -40°, -112.0° at -44° and -111.5° at -49°, the same as the cosine rule, with no two parts touching. Read the arm angle with **Tools → Measure** on the arm's top edge and a base edge (mode Angle). Right after the four pins the solver may give the arm at 112° (the other way of joining the bars); drag it to about 12° above horizontal, as the tip below says.
+### Sizes, list and frames
 
-:::tip[If the handle will not reach -49°]
-- Check the two typed distances: 40 mm between the base holes and 30 mm from Q to hole P
-- If the handle and the main link never come into one line near -44°, the linkage has taken its second position, because these four bars can be joined in two ways. Open the handle to 45°, drag the clamp arm until it points about 12° above horizontal, and close the handle again
+<Steps>
+
+1. **155.** Zoom in on the left end of the base plate and click its outer line, then **Ctrl** and the outer line on the right end. **Dimension**, and a free place below. **Esc** ends the tool.
+
+2. **70, the pivots.** Click the small center dots of the left and the right pin, not their circles.
+
+3. **42, the room under the arm.** The lowest line of the base, **Ctrl** and the lower line of the arm. The spindle fills what your work leaves open.
+
+4. **70, the width.** In the section, both ends of the base plate.
+
+5. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows, click cell A1 and press **Ctrl+V**. The e-clip is bought, so it has a row and no model.
+
+   ```text
+   Item	Qty	Name	Material	Note
+   1	1	Base	EN AW-6082 T6	bores 8 H7
+   2	1	Handle	Steel S355	8.4 H8 at O, 8 H7 at A
+   3	1	Grip	PVC, black	dipped or pushed on
+   4	2	Link bar, 60	Steel S355	2x 8.4 H8
+   5	1	Clamp arm	Steel S355	8.4 H8 at Q, 8 H7 at B
+   6	3	Pin, head 13, 39.4	Steel 1.4305	8 p6, one is the stop
+   7	2	Pin, head 13, 21.4	Steel 1.4305	8 p6
+   8	1	Spindle, rubber tip	Steel, NBR	M8 x 1.25-6g
+   9	2	Nut M8, ISO 4032	Steel 8	bought
+   10	5	E-clip DIN 6799-6	Spring steel	bought, not drawn
+   ```
+
+6. **On the page:** click `ItemList` in the tree, **Spreadsheet View**, range `A1` to `E11`, **OK**. Then **X** `95`, **Y** `98`.
+
+7. **A small picture.** Turn the 3D view to the corner (**0**). Back on the page click `Assembly`, **New View**, the **camera** button, scale Custom 1 : 4. **X** `212`, **Y** `112`.
+
+8. **Balloons.** Click `View` in the tree, **Balloon Annotation**, then the part, 1 to 9 in the order of the list. For 10, the groove of a clip, click `Section003` first: only the cut shows it. Drag each circle clear.
+
+9. **Fits.** A balloon on `Section003`, on the pin inside the handle. Double-click it: text `⌀8 H7/p6`, size `3.5`, bubble shape **None**. There the pin is a hair larger than the hole, so it stays. The same way `⌀8.4 H8` on the pin inside the left bar: there the bar turns. What the letters mean: [Limits and fits](/learn/concepts/limits-and-fits/).
+
+10. **Frames.** Save these three files: <a href="/media/cad/toggle-clamp/symbols/datum-a.svg" download>datum A</a>, <a href="/media/cad/toggle-clamp/symbols/datum-b.svg" download>datum B</a> and <a href="/media/cad/toggle-clamp/symbols/position-frame.svg" download>position, A and B</a>. Click `Page` in the tree first, or the symbol becomes part of another view. **TechDraw → TechDraw Views → Insert SVG** puts one in the middle of the sheet. Click it in the tree and type its place.
+    - *Datum A*: **X** `270`, **Y** `93.8`. It touches the base from below, in the section.
+    - Write the note `O: 2x ⌀8 H7` as a balloon without a circle that points to the left pin, and put *datum B* under it: **X** `36`, **Y** `195`.
+    - Write the note `stop: 2x ⌀8 H7` the same way on the lower pin, and put *position, A and B* under it: **X** `46`, **Y** `174`.
+
+11. **Notes.** Click `Page` in the tree. **Rich Text Annotation**, click the free corner at the bottom left, paste this text, select it all and set size `9`:
+
+    ```text
+    FITS, ISO 286-2 (mm). All pins ⌀8 p6 8.015 / 8.024.
+    Pressed into base, handle at A, arm at B: ⌀8 H7 8.000 / 8.015.
+    Handle, arm and link bars turn: ⌀8.4 H8 8.400 / 8.422.
+    Locked 5° past dead center. Handle opens 110°. Base: 4x ⌀5.5 through, 135 x 52.
+    All edges 0.5 x 45°, plate rims 1 x 45°. Deburr all parts.
+    ```
+
+12. **No crosses in the corners.** Click `View`, then with **Ctrl** `View004`, `Section`, `Section001`, `Section002` and `Section003`. On the **View** tab of the properties take the tick from **Arc Center Marks**.
+
+13. **Scales.** The title block says 1 : 2. The other two views say their own: **Caption** of `Section` `A - A  (2 : 1)`, of `View004` `1 : 4`.
+
+14. **Title block.** **TechDraw → Page → Update Template Fields**: the title, the date, and as **Created by** a link to the model, here `siwit.co/CAD4`. Double-click every sample text that is left, also the department, and the revision `AAA`: the first one is `A`. In the **Owner** box, double-click the second of the four small blue lines and type who owns the drawing: here SiliconWit, on your own sheet your company or school. **Approved by** is the person who answers for the drawing: here Dr. Sam Macharia, on your own sheet you.
+
+15. **TechDraw → Page → Export Page as PDF.** Open the PDF before you send it, because the screen and the print can differ.
+
+</Steps>
+
+## Part 10: Testing Parametric Control
+
+<InArticleAd />
+
+
+Change a value, calculate what must happen, then look.
+
+| Change | Calculate first | Then look |
+|---|---|---|
+| `HandleJoint` to `30` | O to B at dead center is 90 mm, so dead center moves to 20.85° and the lock to 15.85° | The arm bends to 66.64°, the stop moves, and the pad is still level |
+| `OverCenter` to `3` | Lock at 19.05° | The stop pin is higher. A knock opens this clamp more easily |
+| `PadReach` to `140` | The same torque on a longer arm: 110 / 140 = 0.79 of the force | Only the arm grows. Dead center stays |
+| `PivotDistance` to `75` | Dead center at 23.07°, the bend 80.51° | The walls and the plate grow with it |
+
+Undo each change with **Ctrl+Z** before the next one.
+
+:::note[A part does not follow]
+Open its sketch and look for a size without the formula sign. That number was typed by hand.
 :::
 
-</TabItem>
-</Tabs>
-
----
-
-## Part 10: Technical Drawing
-
-<InArticleAd />
-
-
-### Creating Functional Drawing
-
-A drawing of a mechanism must show how it moves, so this sheet carries the clamp twice: open and locked.
-
-<Steps>
-
-1. **Switch to the TechDraw workbench.**
-
-2. **Create a page:** **New Page From Template** (Insert Page in 0.21), an A3 landscape template
-
-3. **Add two views of the assembly**
-
-   - View 1: the open position, handle at 45°
-   - View 2: the locked position, handle at -49°
-
-4. **Dimension the angles that matter**
-
-   - The handle angle in each position
-   - The angle between the main link and the clamp arm in each position
-   - The 5° over-center angle in the locked view
-
-5. **Add notes**
-
-   - "Dead center at a handle angle of -44°. Handle stops 5° past it."
-   - The torque ratio at the handle angle you choose, from "Calculating Mechanical Advantage" below
-
-6. **Export** with **Export Page as PDF** (TechDraw menu).
-
-</Steps>
-
----
-
-## Part 11: Testing Parametric Control
-
-<InArticleAd />
-
-
-### Change Handle Length
-
-A longer handle seems an easy way to get more force. In this model HandleLength is the distance from O to hole C, so a change moves hole C and changes the linkage. Try 130 mm.
-
-<Steps>
-
-1. Open the Spreadsheet
-
-2. Change HandleLength from 120 to 130
-
-3. Recompute (Ctrl+R)
-
-4. Close the handle in the assembly. Dead center has moved from -44° to about -37°, because hole P must now be $130 - 80 = 50$ mm from O. Change HandleAngleClosed to -42 to keep 5° of over-center.
-
-</Steps>
-
-:::caution[Do not go to 150 mm]
-At 150 mm, hole C in the open position is 125 mm from Q. The main link and the clamp arm together reach only $80 + 30 = 110$ mm, so the clamp cannot be assembled. For more leverage, make the grip longer beyond hole C and leave C where it is.
+:::tip[Instrument it]
+A load cell under the pad shows how hard the clamp really holds, and whether it still holds after a thousand parts. When the rubber tip wears, the force falls long before anyone sees it. The [toggle clamp experiments](/education/mechanism-design-simulation/toggle-clamp-experiments/) set up the force curve.
 :::
 
-### Change Over-Center Angle
-
-<Steps>
-
-1. Try OverCenterAngle = 2° (HandleAngleClosed = -46). The handle is close to dead center, so a knock or vibration can carry it back through and the clamp opens.
-
-2. Try 10° (HandleAngleClosed = -54). The lock is safer, but the clamp arm moves back about 2° from the work, so the clamping force falls.
-
-</Steps>
-
-### Verify Motion Limits
-
-A real clamp needs two stops for the handle, at 45° and at -49°. This model has none, so the handle can be dragged past both angles. Without the stop at -49° the work pushes the handle further and further past dead center, and the clamp arm lifts off.
-
----
-
-## Design Verification
+## Calculating the Force
 
 <InArticleAd />
 
 
-1. Do the handle and the main link come into one line at about -44°?
-2. Does the clamp arm almost stop moving near dead center?
-3. When you change MainLinkLength, does the dead center angle move as the cosine rule predicts?
-
----
-
-## Calculating Mechanical Advantage
-
-<InArticleAd />
-
-
-Mechanical advantage (MA) is the output force divided by the input force. In a toggle clamp it changes with the position of the handle. For links that turn, compare torques first. A torque is a force multiplied by its distance from the pivot, in N·mm.
-
-The ratio of the torque on the clamp arm, $T_{\text{clamp arm}}$, to the torque that the hand puts on the handle, $T_{\text{handle}}$, depends on two angles:
+The hand turns the handle with a torque, a force times its distance from O. The arm presses with a torque about Q. Without friction their ratio is:
 
 $$
-\frac{T_{\text{clamp arm}}}{T_{\text{handle}}} = \frac{c \sin\mu}{a \sin\nu}
+\frac{T_{arm}}{T_{handle}} = \frac{QB \, \sin\mu}{OA \, \sin\nu}
 $$
 
-- $a$ is the handle length, O to C (120 mm)
-- $c$ is the distance from the clamp arm pivot Q to hole P (30 mm)
-- $\mu$ is the angle between the main link and the clamp arm, in degrees
-- $\nu$ is the angle between the handle and the main link, in degrees
+- $\nu$ is the angle between the handle's line O to A and the link
+- $\mu$ is the angle between the link and the line B to Q
 
-At dead center the handle and the main link are in line, so $\nu = 0^\circ$, $\sin\nu = 0$ and the ratio grows without limit. In a real clamp, friction and the small stretch of the parts set the limit. The angles below were found by solving the linkage at each handle angle.
+| Handle | $\nu$ | $\mu$ | Torque ratio |
+|---|---|---|---|
+| 127.05°, open | 126.97° | 140.07° | 1.00 |
+| 80° | 73.32° | 92.43° | 1.30 |
+| 40° | 24.80° | 59.31° | 2.56 |
+| 27.05°, 5° before dead center | 7.20° | 51.19° | 7.77 |
+| 24.05°, 2° before | 2.91° | 49.62° | 18.7 |
 
-**Open, handle at 45°:** $\nu = 33.8^\circ$ and $\mu = 113.5^\circ$.
-
-$$
-\frac{30 \times \sin 113.5^\circ}{120 \times \sin 33.8^\circ} = \frac{27.5}{66.8} = 0.41
-$$
-
-**Almost closed, handle at -40°:** $\nu = 1.99^\circ$ and $\mu = 106.3^\circ$.
-
-$$
-\frac{30 \times \sin 106.3^\circ}{120 \times \sin 1.99^\circ} = \frac{28.8}{4.16} = 6.9
-$$
-
-So in the last few degrees the same push on the handle gives about 17 times the torque that it gives in the open position. To get the ratio of forces, divide each torque by the distance to its force. With the hand at 120 mm from O and the pad at 100 mm from Q, the force ratio at -40° is $6.9 \times 120 / 100 = 8.3$.
-
----
+At dead center $\nu = 0$ and the ratio has no limit. In a real clamp friction in the pins and the small stretch of the parts set one. With friction, the [simulator](/learn/simulators/toggle-clamp/) gives about 270 N at the pad of this clamp for a push of 120 N at the lock.
 
 ## Engineering problems
 
 <InArticleAd />
 
 
-Each problem uses the lesson's clamp: O and Q 40 mm apart, handle O to C 120 mm, main link C to P 80 mm, Q to P 30 mm, pad 100 mm from Q. Check the angles by setting the handle angle in the assembly and measuring.
+Each problem uses the clamp of this lesson: OA 28, AB 60, QB 35, OQ 70, pad 110 mm from Q.
 
 ### Problem 1: Dead center of a larger clamp
 
-A welding jig needs a larger clamp. The pivots are 50 mm apart, the handle is 150 mm, the main link 100 mm, and hole P is 35 mm from Q. The handle must lock 5° past dead center.
+A welding jig needs a larger clamp: OA 35, AB 75, QB 45, and the pivots 90 mm apart. It must lock 5° past dead center.
 
 ```text
-                 P
-               ╱   ╲
-         OP  ╱       ╲  QP = 35
-           ╱  θdc      ╲
-         O ●────────────● Q
-              OQ = 50
-   at dead center P lies on the handle line: OP = 150 − 100
+                    B
+              ╱       ╲
+   OB = 35 + 75         ╲  45
+        ╱                 ╲
+      ● ─────────────────── ●
+      O         90          Q
 ```
 
 **Given:**
-- $OQ = 50$ mm, $QP = 35$ mm, handle 150 mm, main link 100 mm
-- At dead center $OP = 150 - 100 = 50$ mm
-- $\cos\theta_{dc} = (OP^2 + OQ^2 - QP^2)/(2 \times OP \times OQ)$
+- At dead center $OB = 35 + 75 = 110$ mm, $OQ = 90$ mm, $QB = 45$ mm
+- $\cos\theta_{dc} = (OB^2 + OQ^2 - QB^2)/(2 \times OB \times OQ)$
 
-**Find:** the handle angle at dead center, and the value to type for `HandleAngleClosed`.
+**Find:** the handle angle at dead center and at the lock.
 
 <details>
 <summary>**Solution**</summary>
 
 <Steps>
 
-1. **Distance OP at dead center.** $150 - 100 = 50$ mm. ✅
+1. **Cosine rule.**
 
-2. **Cosine rule.**
+   $$\cos\theta_{dc} = \frac{110^2 + 90^2 - 45^2}{2 \times 110 \times 90} = \frac{18175}{19800} = 0.9179, \qquad \theta_{dc} = 23.37°$$ ✅
 
-   $$\cos\theta_{dc} = \frac{50^2 + 50^2 - 35^2}{2 \times 50 \times 50} = \frac{3775}{5000} = 0.755, \qquad \theta_{dc} = 40.97°$$ ✅
+2. **Lock.** The handle closes toward smaller angles:
 
-3. **Closed angle.** The handle moves down, so the angle is negative, and 5° more:
+   $$23.37 - 5 = 18.37°$$ ✅
 
-   $$-40.97 - 5 = -45.97°$$ ✅
-
-4. **Answer and check.** <span data-check="40.97" data-unit="°" data-label="Dead center angle" /> <span data-check="-45.97" data-unit="°" data-label="HandleAngleClosed" data-tol="0.1" /> The lesson's clamp gives 44.0°; here OP and OQ are larger against QP, so the angle is smaller. Type `-46` for the closed angle and check in the assembly that the handle and the main link have crossed their line. ✅
+3. **Answer and check.** <span data-check="23.37" data-unit="°" data-label="Dead center" /> <span data-check="18.37" data-unit="°" data-label="Lock angle" /> Type the four lengths into your own table: B10 and B11 must show the same. ✅
 
 </Steps>
 
 </details>
 
-### Problem 2: The clamp with the handle level
+### Problem 2: How high does the arm open?
 
-With the handle level (0°), hole C lies on the line through O and Q. This position can be solved by hand, and it is a good check of the assembly.
+The handle stands upright, at 90°. This position can be solved by hand, and it checks the assembly.
 
 ```text
-                 handle 120
-   O ●──────────● Q ─────────────────● C
-                │                 ╱
-         QP=30  │           ╱  CP = 80
-                │      ╱
-                ● P
+   A ●
+     │  ╲
+  28 │     ╲   AQ
+     │        ╲
+   O ●───────────● Q
+           70
 ```
 
 **Given:**
-- $O = (0, 0)$, $Q = (40, 0)$, $C = (120, 0)$
-- $QP = 30$ mm, $CP = 80$ mm, so $QC = 80$ mm
-- Torque ratio $T_{arm}/T_{handle} = c\sin\mu / (a\sin\nu)$, with $a = 120$ mm and $c = 30$ mm; $\nu$ is the angle between the handle line and the main link, $\mu$ the angle between the main link and the clamp arm
+- $OA = 28$, $OQ = 70$, with a right angle at O
+- $AB = 60$, $QB = 35$, the arm bends 71.06°, the pad is 110 mm from Q
 
-**Find:** the angle of the clamp arm below the line OQ, the angles $\nu$ and $\mu$, and the torque ratio.
+**Find:** the distance AQ, the angle of the arm above level, and how much higher the pad stands than when locked.
 
 <details>
 <summary>**Solution**</summary>
 
 <Steps>
 
-1. **Triangle Q C P.** Sides 30, 80 and 80: it is isosceles, so the angles at Q and at P are equal:
+1. **Distance AQ.**
 
-   $$\cos\angle Q = \frac{30^2 + 80^2 - 80^2}{2 \times 30 \times 80} = 0.1875, \qquad \angle Q = 79.19°$$ ✅
+   $$\sqrt{28^2 + 70^2} = 75.39 \text{ mm}$$ ✅
 
-   The clamp arm points 79.19° below the line OQ.
+2. **Two angles at Q.** From the line QO up to A, and from A on to B:
 
-2. **Angle at P.** $\mu = 79.19°$, the same as at Q. ✅
+   $$\tan^{-1}\frac{28}{70} = 21.80°, \qquad \cos^{-1}\frac{75.39^2 + 35^2 - 60^2}{2 \times 75.39 \times 35} = 51.17°$$ ✅
 
-3. **Angle at C.** The handle lies along QC, so $\nu$ is the angle of the triangle at C:
+3. **The arm.** What is left of 180° is the horn, and the reach lies 71.06° below it:
 
-   $$\nu = 180 - 2 \times 79.19 = 21.62°$$ ✅
+   $$180 - 21.80 - 51.17 - 71.06 = 35.97°$$ ✅
 
-4. **Torque ratio.**
+4. **The pad.**
 
-   $$\frac{30 \times \sin 79.19°}{120 \times \sin 21.62°} = \frac{29.47}{44.21} = 0.667$$ ✅
+   $$110 \times \sin 35.97° = 64.6 \text{ mm}$$ ✅
 
-5. **Answer and check.** <span data-check="79.19" data-unit="°" data-label="Clamp arm below OQ" /> <span data-check="21.62" data-unit="°" data-label="Angle ν" /> <span data-check="79.19" data-unit="°" data-label="Angle μ" /> <span data-check="0.667" data-unit="" data-label="Torque ratio" /> The ratio lies between the 0.41 at 45° and the 6.9 at −40°, as it should: it rises as the handle nears dead center. In the assembly, set the handle to 0° and measure the arm: it reads −79.2°. ✅
+5. **Answer and check.** <span data-check="75.39" data-unit="mm" data-label="Distance AQ" /> <span data-check="35.97" data-unit="°" data-label="Arm above level" /> <span data-check="64.6" data-unit="mm" data-label="Rise of the arm's end" /> Drag the handle upright in the assembly and measure the arm: the same angle. ✅
 
 </Steps>
 
 </details>
 
-### Problem 3: Clamping force on a drill jig
+### Problem 3: The force at the pad
 
-An operator closes the clamp on a part in a drilling jig, with the handle at −40°, and pushes 150 N at the end of the handle.
+An operator pushes with 120 N on the grip, 140 mm from O. The handle is 5° before dead center. Take the pins without friction.
+
+**Given:**
+- $\nu = 7.20°$, $\mu = 51.19°$, $OA = 28$ mm, $QB = 35$ mm
+- Hand 140 mm from O, pad 110 mm from Q
+
+**Find:** the torque ratio and the force of the pad.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Torque ratio.**
+
+   $$\frac{35 \times \sin 51.19°}{28 \times \sin 7.20°} = \frac{27.27}{3.509} = 7.77$$ ✅
+
+2. **Torque of the hand.**
+
+   $$120 \times 140 = 16\,800 \text{ N·mm}$$ ✅
+
+3. **Pad force.**
+
+   $$\frac{16\,800 \times 7.77}{110} = 1187 \text{ N}$$ ✅
+
+4. **Answer and check.** <span data-check="7.77" data-unit="" data-label="Torque ratio" /> <span data-check="1187" data-unit="N" data-label="Pad force without friction" /> Ten times the push of the hand, on paper. Friction takes most of it near dead center, so a maker states a measured holding force, never this number. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: Are the pins strong enough?
+
+Just before the handle meets its stop, the link makes 7.47° with the line O to A. The hand pushes 120 N at 140 mm.
 
 ```text
-   hand, 150 N                                   pad
-       ▼                                           ▼ F
-       ●════════════════● O           Q ●══════════●
-       │◄───── 120 ────►│               │◄── 100 ─►│
-            handle         torque ratio 6.916   clamp arm
+   bar    handle    bar
+  ┌───┐ ┌────────┐ ┌───┐
+  │   │ │        │ │   │
+ ═╪═══╪═╪════════╪═╪═══╪═  pin ⌀8
+  │   │ │        │ │   │
+  └───┘↑└────────┘↑└───┘
+     cut        cut
 ```
 
 **Given:**
-- Torque ratio at −40°: 6.916 (from the lesson's table)
-- Hand force 150 N at 120 mm from O; pad 100 mm from Q
+- $OA = 28$ mm; the link's line passes O at a distance of $28 \sin 7.47°$
+- Two link bars, so the pin is loaded in two places
+- Allowed shear stress 87.5 MPa
 
-**Find:** the force ratio and the force of the pad on the part.
+**Find:** the force in the link, the shear stress in pin A, and the stress if there were only one bar.
 
 <details>
 <summary>**Solution**</summary>
 
 <Steps>
 
-1. **Force ratio.** Each torque divided by the distance to its force:
+1. **Force in the link.**
 
-   $$\frac{F_{pad}}{F_{hand}} = 6.916 \times \frac{120}{100} = 8.30$$ ✅
+   $$F = \frac{120 \times 140}{28 \times \sin 7.47°} = \frac{16\,800}{3.640} = 4615 \text{ N}$$ ✅
 
-2. **Pad force.**
+2. **Area of one cut.**
 
-   $$F_{pad} = 8.30 \times 150 = 1245 \text{ N}$$ ✅
+   $$\frac{\pi}{4} \times 8^2 = 50.27 \text{ mm}^2$$ ✅
 
-3. **Answer and check.** <span data-check="8.30" data-unit="" data-label="Force ratio" /> <span data-check="1245" data-unit="N" data-label="Pad force" /> A 150 N push gives about 1.2 kN at the pad. In the open position the ratio is $0.41 \times 1.2 = 0.49$, so the pad then pushes less than the hand: the clamp is fast when open and strong when nearly closed. Past dead center the work pushes the handle against its stop, so the force stays after the hand lets go. ✅
+3. **Two bars, two cuts.**
+
+   $$\tau = \frac{4615}{2 \times 50.27} = 45.9 \text{ MPa}$$ ✅
+
+4. **One bar, one cut.**
+
+   $$\frac{4615}{50.27} = 91.8 \text{ MPa}$$ ✅
+
+5. **Answer and check.** <span data-check="4615" data-unit="N" data-label="Force in the link" /> <span data-check="45.9" data-unit="MPa" data-label="Shear stress, two bars" /> <span data-check="91.8" data-unit="MPa" data-label="Shear stress, one bar" /> With one bar the pin is over the limit of 87.5 MPa. With two it has almost twice what it needs. That is why this clamp has two. ✅
 
 </Steps>
 
 </details>
 
-### Problem 4: Fits for the pivot pins
+### Problem 5: Pressed in, or free to turn
 
-The pivot pins must stay in the base, but the handle and the clamp arm must turn on them. The drawing uses two ISO 286 fits on the 8 mm pins: 8 H7/k6 in the base and 8 H8/f7 in the moving links.
-
-```text
-      base, H7          link, H8         base, H7
-   ┌──────────┐     ┌──────────┐     ┌──────────┐
-   │▓▓▓▓▓▓▓▓▓▓│     │          │     │▓▓▓▓▓▓▓▓▓▓│
-   ├══════════╪═════╪══════════╪═════╪══════════┤  pin ⌀8
-   │▓▓▓▓▓▓▓▓▓▓│     │          │     │▓▓▓▓▓▓▓▓▓▓│
-   └──────────┘     └──────────┘     └──────────┘
-      k6 here           f7 here          k6 here
-```
+The pins are ground to 8 p6. The walls have holes 8 H7, the parts that turn have holes 8.4 H8.
 
 **Given:**
-- ISO 286, over 6 up to 10 mm: H7 0 to +15 µm, H8 0 to +22 µm, k6 +1 to +10 µm, f7 −28 to −13 µm
-- Clearance = hole − pin; a negative value is interference
+- 8 p6: 8.015 to 8.024 mm. 8 H7: 8.000 to 8.015 mm. 8.4 H8: 8.400 to 8.422 mm
+- Clearance = hole − pin. Below zero the pin must be pressed in
 
-**Find:** the smallest and largest clearance of 8 H7/k6, and of 8 H8/f7.
-
-<details>
-<summary>**Solution**</summary>
-
-<Steps>
-
-1. **H7/k6, smallest.** Smallest hole on the largest pin: $8.000 - 8.010 = -0.010$ mm, an interference. ✅
-
-2. **H7/k6, largest.** Largest hole on the smallest pin: $8.015 - 8.001 = +0.014$ mm. ✅
-
-3. **H8/f7.** Smallest $8.000 - 7.987 = 0.013$ mm, largest $8.022 - 7.972 = 0.050$ mm. ✅
-
-4. **Answer and check.** <span data-check="-0.010" data-unit="mm" data-tol="0.001" data-label="H7/k6 smallest clearance" /> <span data-check="0.014" data-unit="mm" data-tol="0.001" data-label="H7/k6 largest clearance" /> <span data-check="0.013" data-unit="mm" data-tol="0.001" data-label="H8/f7 smallest clearance" /> <span data-check="0.050" data-unit="mm" data-tol="0.001" data-label="H8/f7 largest clearance" /> H7/k6 is a transition fit: a pair may be tight or slightly loose, so the pin is pressed in by hand or tapped in, and a retaining ring keeps it. H8/f7 always leaves a gap, so the links turn freely. The model stays at 8 mm; the fits go on the drawing as `⌀8 H7` and `⌀8 H8`. ✅
-
-</Steps>
-
-</details>
-
-### Problem 5: Freedom of the clamp, open and clamped
-
-You want to know why the assembly moves freely when open but holds still when the pad is on the part.
-
-**Given:**
-- $M = 3(n - 1) - 2j_1 - j_2$, with $n$ links (the base counts), $j_1$ pins and $j_2$ contacts where a part can slide or roll
-- Open: $n = 4$, $j_1 = 4$, $j_2 = 0$
-- Clamped: the pad touches the part, a contact that removes one more freedom ($j_2 = 1$)
-
-**Find:** the mobility open and clamped.
+**Find:** the smallest and the largest clearance of both pairs.
 
 <details>
 <summary>**Solution**</summary>
 
 <Steps>
 
-1. **Open.**
+1. **Pressed in, 8 H7/p6.** Smallest $8.000 - 8.024 = -0.024$ mm, largest $8.015 - 8.015 = 0$ mm ✅
 
-   $$M = 3(4 - 1) - 2 \times 4 - 0 = 1$$ ✅
+2. **Free, 8.4 H8 on 8 p6.** Smallest $8.400 - 8.024 = 0.376$ mm, largest $8.422 - 8.015 = 0.407$ mm ✅
 
-   One input, the handle, moves the whole clamp.
-
-2. **Clamped.**
-
-   $$M = 3(4 - 1) - 2 \times 4 - 1 = 0$$ ✅
-
-3. **Answer and check.** <span data-check="1" data-unit="" data-tol="0" data-label="Mobility, open" /> <span data-check="0" data-unit="" data-tol="0" data-label="Mobility, clamped" /> With the pad on the part, the clamp is a structure and nothing can move. Past dead center the handle also rests on its stop, so even a pull from the part cannot open it. In the assembly, the handle is the only part you can drag, which is the same count. ✅
+3. **Answer and check.** <span data-check="-0.024" data-unit="mm" data-tol="0.001" data-label="Pressed in, smallest clearance" /> <span data-check="0" data-unit="mm" data-tol="0.001" data-label="Pressed in, largest clearance" /> <span data-check="0.376" data-unit="mm" data-tol="0.001" data-label="Free, smallest clearance" /> <span data-check="0.407" data-unit="mm" data-tol="0.001" data-label="Free, largest clearance" /> The pin never falls out of the wall. Four free joints with 0.4 mm of play each move the pad a little, and the screw of the spindle takes that up. ✅
 
 </Steps>
 
 </details>
 
-## Challenges for Further Practice
+## Extension Challenges
 
 <InArticleAd />
 
 
-1. Add the two stops for the handle, at 45° and at -49°, as tabs on the base
-2. Make the 40 mm and the 30 mm into spreadsheet values, and let a formula calculate HandleAngleClosed from the cosine rule
-3. Add a threaded screw at the pad, so the clamping force can be adjusted
-4. Lengthen the grip beyond hole C without moving C
-5. Design a hold-down variant with a vertical clamp arm
-
----
+- **A second stop.** This handle can be thrown back past 127°. Where would you put a stop for the open position?
+- **A side handle.** Bend the handle the other way, so that it lies flat when the clamp is locked. Check with the simulation that it passes pin B.
+- **Another height.** The work is 20 mm thicker. Change the spindle, not the clamp. How long must it be?
 
 ## Common Issues and Solutions
 
 <InArticleAd />
 
 
-### The clamp does not lock
-
-- **Cause:** the closed angle is before dead center, so the push from the work opens the handle
-- **Fix:** calculate the dead center angle for your lengths, and set HandleAngleClosed a few degrees past it
-
-### The handle cannot reach the closed angle
-
-- **Cause:** the link lengths do not allow that position. At some handle angle hole C is further from Q than the main link and the clamp arm can reach
-- **Fix:** check that the distance from C to Q is between $80 - 30 = 50$ mm and $80 + 30 = 110$ mm over the whole travel of the handle
-
-### The handle passes through the clamp arm
-
-- **Cause:** the handle and the clamp arm lie in one layer
-- **Fix:** at pin P, pick the main link's front face and the clamp arm's back face, so the clamp arm stands on top of the main link; make pin Q Cylindrical
-
----
+| What you see | Why | What to do |
+|---|---|---|
+| A dimension turns the sketch orange, *Redundant constraints* | Its number was placed on an axis, and the tool took the axis as one more reference | **Ctrl+Z**, and place the number beside the axis |
+| The chamfer fails on the handle or the arm | The hub was made first | Chamfer the two faces before the hub |
+| The arm is not level when locked | The bend was typed as a number | Use `=Spreadsheet.ArmBend` in both sketches of the arm |
+| The loop turns red, *Over-constrained* | The link's first joint is a Revolute, so it is held twice | A **Ball** at A, a **Cylindrical** at B |
+| The Angle joint turns red | The handle lies at exactly 0° | Delete the joint, pull the handle up a little, make it again |
+| The arm hangs down below the base | The linkage closed the other way round: B lies below A | Open the handle, pull the horn up, close it again |
+| B13 shows an error | The lengths cannot make a triangle | The link must be shorter than JointGap and ArmJoint together |
+| The handle goes through the stop | A model has no contact | The stop pin holds in the workshop, not on the screen. The lock angle is the last angle you use |
 
 ## Next Steps
 
 <InArticleAd />
 
 
-- **Simulate it:** Use the [Toggle Clamp Mechanism Simulator](/learn/simulators/toggle-clamp/) to analyze the force amplification, lock margin, and pin/link stresses of the clamp you just built, and adjust the geometry in real time.
-- **Run the experiments:** Work through the [Toggle Clamp Experiments](/education/mechanism-design-simulation/toggle-clamp-experiments/) for structured, Python-verified exercises.
+- **Simulate it:** put these lengths into the [Toggle Clamp Mechanism Simulator](/learn/simulators/toggle-clamp/) and look at the force near the lock.
+- **Run experiments:** the [Toggle Clamp Experiments](/education/mechanism-design-simulation/toggle-clamp-experiments/), with Python data analysis.
 - **More machines:** All our [mechanism simulators](/learn/simulators/#mechanisms), to try before you build.
 
-The [pantograph mechanism](/education/parametric-mechanical-cad-freecad/pantograph-mechanism/) is the next build. Its sizes come from a ratio, and one master sketch drives every part.
-
-
+The next mechanism is the [pantograph](/education/parametric-mechanical-cad-freecad/pantograph-mechanism/). Its sizes come from a ratio, and one master sketch drives every part.
 
 <InArticleAd />
 <ParametricMechanicalCadFreecadComments />
