@@ -29,7 +29,7 @@ A wiper linkage with one link 20 mm too long does not wipe. The motor turns part
 Before designing the 3D model, try your link lengths in the [Four-Bar Linkage Simulator](/learn/simulators/four-bar-linkage/) to verify Grashof classification, check transmission angle quality, and preview the coupler curve. For structured kinematic experiments with Python analysis, see the [Mechanism Design and Simulation](/education/mechanism-design-simulation/) course.
 :::
 
-<LessonAudio src="/media/lesson-audio/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism-df41f06d.mp3" minutes={5} />
+<LessonAudio src="/media/lesson-audio/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism-17bf2b45.mp3" minutes={5} />
 
 ## Learning Objectives
 
@@ -37,7 +37,7 @@ By the end of this lesson, you will be able to:
 
 1. Tell from four lengths whether a crank can turn a full circle, with Grashof's theorem
 2. Test a linkage in a master sketch before any part exists
-3. Drive eight parts from one table
+3. Drive a machine of thirteen parts from one table
 4. Assemble a closed loop of pin joints without over-constraining it, and run it
 5. Make an assembly drawing with a section, fits and an item list
 
@@ -99,7 +99,7 @@ With these lengths the follower swings through 69.8°. The margin is only 10 mm:
 <InArticleAd />
 
 
-One table and one master sketch drive eight parts, an assembly that turns, and a drawing a workshop can build from.
+One table and one master sketch drive thirteen parts, an assembly that turns, and a drawing a workshop can build from.
 
 | Part | Job |
 |---|---|
@@ -107,6 +107,7 @@ One table and one master sketch drive eight parts, an assembly that turns, and a
 | Crank, coupler, follower | Links 2, 3 and 4: plates with round ends |
 | Two pivot pins | One part, used twice: the crank turns on one, the follower on the other |
 | Crank pin, pin D | They carry the coupler. The crank pin has a knob to turn the machine |
+| Four screws, one clip | Bought parts: the screws hold the base on the bench, the clip keeps the coupler on pin D |
 
 Each moving part sits in its own layer, 0.5 mm clear of the next, so nothing rubs.
 
@@ -360,7 +361,7 @@ A plate 20 mm wide and 8 mm thick with round ends. Round ends follow the pins, s
 
 ### Color it, then hide it
 
-Eight grey parts are hard to follow once they move. Give each part a color when it is finished, by the **job** it does. The same color means the same job in every machine of this course.
+Grey parts are hard to follow once they move. Give each part a color when it is finished, by the **job** it does. The same color means the same job in every machine of this course.
 
 | Job | Part | Color |
 |---|---|---|
@@ -501,6 +502,48 @@ Give each pin its own **New Body**, start on the **XY-plane** with a circle on t
 **Mass Properties**, volumes: PivotPin 1.16 ml, CrankPin 3.18 ml, PinD 0.96 ml. In `Steel-Generic` the three weigh 9.2, 25.1 and 7.6 g. Seven bodies in the tree, none with a red mark.
 :::
 
+### Screw and clip
+
+A screw and a clip are bought, not made. Draw them anyway: they show how the machine holds together, and the assembly tells you whether they fit.
+
+**Screw.** Four of them hold the base on the bench: ISO 4762, M4 x 12, the socket head screw. The plate takes 3.4 mm of its length, and 8.6 mm stay for the bench. You draw it standing on its head.
+
+<Steps>
+
+1. **New Body**, `Screw`. A **Circle** `7` on the **XY-plane**, **Pad** `4` mm: the head. Its top face, a **Circle** `4`, **Pad** `12` mm: the shank. The end of the shank, **Chamfer** `0.5` mm.
+
+2. **The socket.** Press **5** to look from below. Click the head, **New Sketch**, **Hexagon** on the origin with one corner on the red axis. Two opposite sides `3` apart: that is the size of the key. **OK**, **Pocket** `2` mm. Then the round edge of the head, **Chamfer** `0.4` mm.
+
+3. **One tooth space.** **New Sketch**, open **Origin** in the tree and click the **XZ-plane**, then **View Section**. **Polyline**: four corners at the right edge of the shank, narrow inside, wide outside, closed on the first point. The two slopes **Equal**, then:
+   - `60`° between the slopes
+   - the bottom of the groove `0.17` high, and `1.57` from the green axis
+   - the open side `2.1` from the green axis, just outside the shank
+   - the upper inner corner `5.3` above the red axis
+
+4. **OK**, **Subtractive Helix**. **Pitch** `0.7`, **Height** `12`. Wait for the red preview, then **OK**. One turn, and the screw goes 0.7 mm deeper: that is the pitch of every normal M4 thread.
+
+5. Color `#dde1e5`, then hide it.
+
+</Steps>
+
+**Clip.** It keeps the coupler on pin D: DIN 6799, size 6.
+
+<Steps>
+
+1. **New Body**, `Clip`. On the **XY-plane** two circles on the origin, `6` and `12`. **Pad** `0.7` mm.
+
+2. The top face, **New Sketch**. A **Rectangle** with its upper corners on the red axis, down past the ring: `5.26` wide, `2.63` from the green axis, `8` long. This is a little less than the `6` mm groove of the pin, and that is the snap.
+
+3. In the same sketch two **Circles** with their centers on the sides of the opening: one `3.2`, both **Equal**, both centers `1.9` above the red axis. They leave three fingers, which bend and grip the pin. **OK**, **Pocket**, *Symmetric*, *Through all*.
+
+4. The two outer corners of the opening, **Fillet** `0.8` mm. Color `#dde1e5`, then hide it.
+
+</Steps>
+
+:::tip[Check it]
+**Mass Properties:** Screw 0.26 ml, Clip 0.04 ml. Nine bodies in the tree, none with a red mark.
+:::
+
 ## Part 8: Assembly
 
 <InArticleAd />
@@ -522,7 +565,7 @@ Four pins, so four Revolutes? The last two would take 10, and only 7 may go: 8 l
 
 ### How to pick
 
-- Keep the seven bodies **hidden**. The assembly makes its own copies.
+- Keep the nine bodies **hidden**. The assembly makes its own copies.
 - Bring in **one part at a time**, pull it clear by its arrows, then join it.
 - A chamfer leaves **two** edges, 0.5 mm apart in height. Zoom in and take the one that borders the **flat face**, because that is where the parts touch. Round a hole that is the **wide** rim. The line at the bottom of the window shows the height of the point under the pointer, so you can check before you click.
 - Click the **edge** of a hole. Small axes show where the joint will sit: they must stand in the middle of the hole. If the list says Vertex, **Cancel** and click another part of the rim.
@@ -544,9 +587,13 @@ Four pins, so four Revolutes? The last two would take 10, and only 7 may go: 8 l
 
 6. **Set the pose.** Look from above (**2**). Pull the follower until it points up and a little left, about 105°, and the crank until it points right and up, about 30°. Both ends stand above the line from A to B. This decides which way the loop closes, as D did in the sketch.
 
-7. **Coupler on pin D.** Insert `Link3_Coupler` and pull it to the front by its **green** arrow. **Ball**: from above, the wide rim round pin D, on the follower. The height must say **22.00**: at 33.10 you have the top of the pin. From below, the wide rim of the coupler's hole at its far end. Open **Show advanced offsets** and set **Z** of the first to `0.5` mm, the gap between the layers. **OK**. The panel says **5**.
+7. **Coupler on pin D.** Insert `Link3_Coupler` and pull it to the front by its **green** arrow. **Ball**: from the corner view, the wide rim round pin D, on the follower. The height must say **22.00**: at 33.10 you have the top of the pin. From below, the wide rim of the coupler's hole at its far end. Open **Show advanced offsets** and set **Z** of the first to `0.5` mm, the gap between the layers. **OK**. The panel says **5**.
 
 8. **Coupler on the crank pin.** From above, swing the free end of the coupler next to the knob. **Cylindrical**: the small round edge on top of the knob, then the top rim of the coupler's hole. The panel says **1**.
+
+9. **Four screws.** Insert `Screw` and pull it to the front. **Fixed**, from above: the outer round line under its head, then the small rim at the bottom of a stepped hole. If the screw points up, press the first small button in the panel: it turns the part over. **OK**. The same for the other three.
+
+10. **The clip.** Insert `Clip` and pull it up. **Fixed**: its outer round line, then the flat top end of pin D. **Offset** `1.8` mm puts it in the groove. **OK**. The panel still says **1**: screws and clip hold, they do not move.
 
 </Steps>
 
@@ -605,19 +652,35 @@ To let the machine turn again, delete this joint. Parallel, with the front edge,
 **Measure** the rim of the hole at A, then with **Ctrl** the round top edge of pin D. Δx is **82.5** mm and Δy **67.8** mm. By hand: the follower and the coupler close a triangle on C to B, 60 mm long.
 :::
 
-### The page and the plan
+### A file for the drawing
 
 <Steps>
 
 1. If `Assembly` is bold in the tree, it is still open, and FreeCAD jumps back to it from the sheet at every **OK**. Double-click it until the name is thin.
 
-2. Workbench **TechDraw**. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. If this is your first sheet, set the drawing rules once, as in the [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#the-page-and-the-plan): section line ISO, pattern `Diagonal4`, section face white.
+2. **File → Save As**, `FourBarLinkage-drawing`. From here you work in this second file. `FourBarLinkage` stays as it is, with its threads.
 
-3. **Finer lines, once.** **Edit → Preferences → TechDraw → Annotation**, **Line width group** `FC 0.35mm`, **OK**. FreeCAD starts with 0.7 mm, and then the two edges of a 0.5 mm chamfer melt into one thick line. The setting counts for new views only, so do it before the first one.
+3. Open the body `Screw`, click `SubtractiveHelix` and set **Suppressed** to *Yes*. The turns are gone, and every joint still holds.
 
-4. **The plan.** Click `Assembly` in the tree, **New View**, scale 1 : 1, the **down** arrow, **OK**. In its properties **X** `123`, **Y** `144`.
+</Steps>
 
-5. **Section A-A.** Click the plan, **Section View**, the picture with **both arrows up**, **Identifier** A. FreeCAD offers Y 15, the middle of the plate, where there is no pin. Type **Y** `0`. X 30 and Z 21.5 stay. **OK**. Then **X** `123`, **Y** `259`: above the plan, where first angle projection puts the front view. Set **Cut Surface Display** to *Hide*: this view gives the outline and the letters.
+:::tip[Threads on a drawing]
+A normal drawing does not show the turns of a thread. At this size they become a black block. ISO 6410 draws two thin lines instead, and every workshop in the world reads them the same way. The size stands in the list: M4 x 12.
+:::
+
+### The page and the plan
+
+<Steps>
+
+1. Workbench **TechDraw**. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. If this is your first sheet, set the drawing rules once, as in the [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#the-page-and-the-plan): section line ISO, pattern `Diagonal4`, section face white.
+
+2. **Finer lines, once.** **Edit → Preferences → TechDraw → Annotation**, **Line width group** `FC 0.35mm`, **OK**. FreeCAD starts with 0.7 mm, and then the two edges of a 0.5 mm chamfer melt into one thick line. The setting counts for new views only, so do it before the first one.
+
+3. **The plan.** Click `Assembly` in the tree, **New View**, scale 1 : 1, the **down** arrow, **OK**. In its properties **X** `123`, **Y** `144`.
+
+4. **Section A-A.** Click the plan, **Section View**, the picture with **both arrows up**, **Identifier** A. FreeCAD offers Y 15, the middle of the plate, where there is no pin. Type **X** `30`, **Y** `0`, **Z** `21.5`. **OK**. Then **X** `123`, **Y** `262`: above the plan, where first angle projection puts the front view. Set **Cut Surface Display** to *Hide*: this view gives the outline and the letters.
+
+5. **The threads, two thin lines.** The ends of two screws stand out below the plate. Zoom in on one. Click its left outer line, then **Ctrl** and the right one. **TechDraw → Centerlines/Threading → Cosmetic Thread Bolt Side View**. The same for the other.
 
 </Steps>
 
@@ -639,11 +702,11 @@ For each layer:
 
 2. With that view selected, **Section View**, **both arrows up**, the letter from the table, and the **same cut position**: `30`, `0`, `21.5`. **OK**.
 
-3. In its properties: **X** `123`, **Y** `259`, **Caption** empty, **Cut Surface Display** and **Name Geom Pattern** from the table. Tick **Lock Position**, so that a drag cannot pull the layers apart.
+3. In its properties: **X** `123`, **Y** `262`, **Caption** empty, **Cut Surface Display** and **Name Geom Pattern** from the table. Tick **Lock Position**, so that a drag cannot pull the layers apart.
 
 </Steps>
 
-Pin D is not cut. It stands behind the cut, so you see only its outline.
+Pin D, its clip and the screws are not cut. They stand behind the cut, so you see only their outlines.
 
 ### Sizes, list and frames
 
@@ -655,7 +718,7 @@ Pin D is not cut. It stands behind the cut, so you see only its outline.
 
 3. **8 and 43.** Select the three hatched sections in the tree and press **Space**: they hide. On the outline that is left measure the plate, `8`, again on the outer line, and from the bottom edge to the top of the knob, `43`. Show the three sections again.
 
-4. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows below, click cell A1 and press **Ctrl+V**. The e-clip is bought, so it has a row and no model.
+4. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows below, click cell A1 and press **Ctrl+V**. The e-clip and the screws are bought, and the note says so.
 
    ```text
    Item	Qty	Name	Material	Note
@@ -666,22 +729,22 @@ Pin D is not cut. It stands behind the cut, so you see only its outline.
    5	2	Pivot pin, head 13	Steel 1.4305	8 p6, ground
    6	1	Crank pin with knob	Steel 1.4305	8 p6, ground
    7	1	Pin D, clip groove	Steel 1.4305	8 p6, ground
-   8	1	E-clip DIN 6799-6	Spring steel	bought, not drawn
-   9	4	Screw ISO 4762 M4	Steel A2	bought, not drawn
+   8	1	E-clip DIN 6799-6	Spring steel	bought
+   9	4	Screw ISO 4762 M4 x 12	Steel A2	bought
    ```
 
 5. **On the page:** click `ItemList` in the tree, **Spreadsheet View**, range `A1` to `E10`, **OK**. Then **X** `338`, **Y** `120`.
 
 6. **A small picture.** Turn the 3D view to the corner (**0**). Back on the page click `Assembly`, **New View**, the **camera** button, scale Custom 1 : 2. **X** `338`, **Y** `224`.
 
-7. **Balloons.** Click `View` in the tree, **Balloon Annotation**, then the part. The number counts up by itself, so take the parts in the order of the list, 1 to 7. Number 8, the clip, points to the groove of pin D, which only the cut shows: click `Section` first. If its circle lands on the frame, set its **X** `86` and **Y** `17`. Last, click `View` again and put number 9, the screws, at one of the four holes. The screws are bought and not drawn, but the number shows where they go.
+7. **Balloons.** Click `View` in the tree, **Balloon Annotation**, then the part. The number counts up by itself, so take the parts in the order of the list, 1 to 7. Number 8, the clip, shows best in the cut: click `Section003`, the top layer, first. Last, click `View` again and put number 9 at one of the screws. Do not place `180` too low: its invisible frame would cover the title block, and a double-click there would not reach the text.
 
 8. **Fits.** In `⌀8 H7/p6`, 8 is the size in millimeters, H7 is the hole and p6 is the pin. To see what the letters do, open [Limits and fits](/learn/concepts/limits-and-fits/), set **Basic size** to 8 mm and press **H7/p6**: no gap is left, so the pin stays. On the sheet a fit is a balloon without a circle. Click `Section003`, the top layer, and put one on the pivot pin inside the base. Double-click it: text `⌀8 H7/p6`, size `3.5`, bubble shape **None**. The same way `⌀8.4 H8` on the crank's hole.
 
-9. **Frames.** Save these three files: <a href="/media/cad/four-bar/symbols/position-frame.svg" download>position</a>, <a href="/media/cad/four-bar/symbols/parallelism-frame.svg" download>level with A</a> and <a href="/media/cad/four-bar/symbols/datum-a.svg" download>datum A</a>. **TechDraw → TechDraw Views → Insert SVG** puts one in the middle of the sheet, and you drag it into place.
-   - *Position* goes right under `⌀8 H7/p6`.
-   - *Datum A* touches the base from below.
-   - For *level with A*, first write the note `2x boss top` as a balloon without a circle that points to a boss, then put the frame under it. The other way round, the frame catches your double-click.
+9. **Frames.** Save these three files: <a href="/media/cad/four-bar/symbols/position-frame.svg" download>position</a>, <a href="/media/cad/four-bar/symbols/parallelism-frame.svg" download>level with A</a> and <a href="/media/cad/four-bar/symbols/datum-a.svg" download>datum A</a>. **TechDraw → TechDraw Views → Insert SVG** puts one in the middle of the sheet. Click it in the tree and type its place.
+   - *Position*: **X** `54`, **Y** `252`, right under `⌀8 H7/p6`.
+   - *Datum A*: **X** `68.5`, **Y** `234.5`. It touches the base from below.
+   - For *level with A*, first write the note `2x boss top` as a balloon without a circle that points to a boss, then put the frame under it: **X** `274`, **Y** `255`. The other way round, the frame catches your double-click.
 
 10. **Notes.** Click an **empty** place on the sheet, or the text ties itself to the last frame. **Rich Text Annotation**, size 10, at the bottom left, and paste:
 
@@ -1010,7 +1073,7 @@ Take the plate as it is cut, before its edges are chamfered.
 <InArticleAd />
 
 
-1. Model the e-clip for the groove of pin D: DIN 6799 size 6, 0.7 mm thick, for a ⌀6 groove.
+1. The bench is 6 mm sheet metal. Cut four M4 threads into it, and find out how many turns of each screw hold. Is M4 x 12 still the right length?
 2. Add a point on Link 3 away from the line C to D, and find its path as the crank turns.
 3. Move the crank and the follower to different layers, so that the double-crank can turn without a collision. Which pins must grow?
 
