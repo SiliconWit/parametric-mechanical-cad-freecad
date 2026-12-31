@@ -116,7 +116,7 @@ Thirteen parts of ten kinds, an assembly that turns, and a drawing a workshop ca
 | Part | Job |
 |---|---|
 | Crank, rod, slider | The moving links |
-| Base, guide | The frame: a plate with the pivot, and a channel bolted to it |
+| Base, guide | The frame: a plate with the pivot, and a channel screwed to it |
 | Three pins | The crank turns on one, the rod on the other two |
 | Clip | Keeps the rod on its pin |
 | Four screws | Hold the guide on the base |
@@ -472,7 +472,7 @@ A block 40 × 30 mm and 20 mm tall that runs in the guide. The wrist pin is pres
 
 ### Frame: design intent
 
-The frame is two parts: a **base** plate with a boss (a raised round pad) for the pivot, and a **guide** with two walls, bolted on. Three pins join the moving parts. Heights follow one rule: each moving layer clears the next by 0.5 mm.
+The frame is two parts: a **base** plate with a boss (a raised round pad) for the pivot, and a **guide** with two walls, screwed on. Three pins join the moving parts. Heights follow one rule: each moving layer clears the next by 0.5 mm.
 
 | Layer | Height above the table (mm) |
 |---|---|
@@ -502,13 +502,13 @@ The lengths follow the table too. A longer stroke needs a longer guide, and a gu
 
 4. **The bore for the pivot pin.** Click the top of the boss, **New Sketch**, a circle on the origin, any size, **OK**. The circle only says where: the tool gives the size. **Hole**: **Depth type** Through all, **Head type** Counterbore. **Diameter** `3`, **Head diameter** `8`, **Head depth** `12`. **OK**. The pin stands on the floor of the wide part. The small hole goes right through: the air gets out when the pin is pressed in, and one day a punch can push the pin out again.
 
-5. **Four places for the bolts.** Click the plate's top face, **New Sketch**. Press **G**, **N**: construction lines, which guide you and do not become metal. Draw a **Rectangle** to the right of the boss, across the red axis. **Dimension**:
+5. **Four places for the screws.** Click the plate's top face, **New Sketch**. Press **G**, **N**: construction lines, which guide you and do not become metal. Draw a **Rectangle** to the right of the boss, across the red axis. **Dimension**:
    - top edge `=2 * Spreadsheet.CrankRadius + 40` (100)
    - right edge `54`
    - the green axis to the left edge `=Spreadsheet.RodLength - Spreadsheet.CrankRadius - 20` (50)
    - the red axis to the bottom edge `27`
 
-   Click the axes well away from the pin hole. Its rim lies 1.5 mm from the origin, and a size taken from the rim moves all four bolt holes by 1.5 mm.
+   Click the axes well away from the pin hole. Its rim lies 1.5 mm from the origin, and a size taken from the rim moves all four screw holes by 1.5 mm.
 
    Press **G**, **N** again for normal lines. Draw a small **Circle** on each corner, well away from the edges, or it ties itself to one. 4 degrees of freedom stay, the four sizes. That is right here: the Hole tool sets them. **OK**.
 
@@ -534,7 +534,7 @@ One rectangle places four holes with four sizes in place of eight, and all four 
    - origin to the left edge `=Spreadsheet.RodLength - Spreadsheet.CrankRadius - 30` (40)
    - origin to the bottom edge `32.5`
 
-2. **The bolt holes,** in the same sketch. **G**, **N**, then a **Rectangle** inside the first one. **Dimension** from its edges to the floor's edges: `10` at the left and at the right, `5.5` at the top and at the bottom.
+2. **The screw holes,** in the same sketch. **G**, **N**, then a **Rectangle** inside the first one. **Dimension** from its edges to the floor's edges: `10` at the left and at the right, `5.5` at the top and at the bottom.
 
 3. **G**, **N** again. A **Circle** on each corner. Click all four, **Equal**, then one **Dimension**: `4.5`, so that an M4 screw passes through. Check: **Fully constrained**. **OK**. **Pad** `4` mm.
 
@@ -680,7 +680,7 @@ The rod turns on two pins, and two Revolute joints look right. They take 10 from
 
 1. **Base.** Workbench **Assembly**, **New Assembly** (**A**), **Insert Component** (**I**). Type `Base` in the search box and click it. FreeCAD asks whether to ground it: **Yes**. It is the frame, and everything is placed from it. **OK**.
 
-2. **Guide.** Insert it. Every new part lands on top of the others. Before **OK**, pull it clear by its **green** arrow. **Fixed**: the top edge of a bolt hole in the base, then, from below, the bottom edge of the same hole in the guide. **OK**. The guide sits on the plate.
+2. **Guide.** Insert it. Every new part lands on top of the others. Before **OK**, pull it clear by its **green** arrow. **Fixed**: the top edge of a screw hole in the base, then, from below, the bottom edge of the same hole in the guide. **OK**. The guide sits on the plate.
 
 3. **Pivot pin.** Insert it. It hides inside the boss: pull it out by the green arrow, then **OK**. **Fixed**: from above (**2**), the rim of the small hole in the bore's floor; from below (**5**), the round edge of the pin's flat end.
 
@@ -698,7 +698,7 @@ The rod turns on two pins, and two Revolute joints look right. They take 10 from
 
 10. **Rod on the crank pin.** **Cylindrical**: the round top edge of the knob, then the edge of the rod's free hole. The panel says **1**. If the hole hides under the knob, pull the slider along until you can see it.
 
-11. **Four screws.** Insert `Screw` and pull it to the front. **Fixed**: the outer round line under its head, then the top rim of a bolt hole in the guide. If the screw points up, press the first small button in the panel: it turns the part over. **OK**. The same for the other three. The back wall hides two of the holes, so look from above (**2**).
+11. **Four screws.** Insert `Screw` and pull it to the front. **Fixed**: the outer round line under its head, then the top rim of a screw hole in the guide. If the screw points up, press the first small button in the panel: it turns the part over. **OK**. The same for the other three. The back wall hides two of the holes, so look from above (**2**).
 
 12. **The clip.** Insert `Clip` and pull it up. **Fixed**: its outer round line, then the flat top end of the wrist pin. **Offset** `1.8` mm puts it in the groove. **OK**. The panel still says **1**: screws and clip hold, they do not move.
 
@@ -1170,7 +1170,7 @@ The crank you modeled is made in steel for a small engine trainer. Calculate it 
 | **Redundant constraints** | Click the orange number in the panel, then press Delete: the extra rule is already selected |
 | A hole is half size | On a circle the Dimension tool gives the diameter |
 | A part does not follow the spreadsheet | Double-click the size: it must hold a formula. A typed number does not update |
-| The assembly does not move | Only the base is grounded. Fixed joints only where a pin is pressed in or the guide is bolted. The panel must say 1 degree of freedom |
+| The assembly does not move | Only the base is grounded. Fixed joints only where a pin is pressed in or the guide is screwed. The panel must say 1 degree of freedom |
 | **Over-constrained** | Two joints hold the same motion. The slider's second Distance takes an edge, not a face; the rod takes a Ball and a Cylindrical, not two Revolutes |
 | The last joint says **Solver failed to converge**, or the slider jumps to the other side of the pivot | The solver looks for an answer near where the parts stand. **Cancel**, then **Ctrl+Z** if a part moved. Pull the slider out until the rod's free hole lies close to the knob, and join again |
 | A part flew away | **Ctrl+Z** puts it back. Move the machine by the slider or with **Simulation**, not by the knob |
