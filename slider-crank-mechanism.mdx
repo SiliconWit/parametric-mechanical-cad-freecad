@@ -26,7 +26,7 @@ import LessonAudio from '../../../../components/LessonAudio.astro';
 
 A pump piston that stops short of the end of its cylinder delivers less water on every turn, and a connecting rod that is too short pushes the piston sideways until the cylinder wall wears out. Two lengths decide both faults: the crank radius and the rod length. If you draw the parts with typed numbers, a change to either length means drawing every part again. In this lesson you model a slider crank in FreeCAD so that two values in a table drive every part. On the way you learn the FreeCAD basics: sketches, constraints, solid parts, an assembly and a drawing. #FreeCAD #SliderCrank #ReciprocatingMotion #KinematicDesign
 
-<LessonAudio src="/media/lesson-audio/parametric-mechanical-cad-freecad/slider-crank-mechanism-99032b54.mp3" minutes={4} />
+<LessonAudio src="/media/lesson-audio/parametric-mechanical-cad-freecad/slider-crank-mechanism-d8e73b7b.mp3" minutes={5} />
 
 :::tip[Simulate before you build]
 Before designing the 3D model, open the [Crank and slider simulator](/learn/simulators/crank-slider/), set the crank to 30 mm and the rod to 100 mm, and press **Run the motor**. Change the lengths to see how the crank-to-rod ratio and offset change the stroke, velocity, and acceleration, and to preview the quick-return behavior. For structured kinematic experiments with Python analysis, see the [Mechanism Design and Simulation](/education/mechanism-design-simulation/) course.
@@ -39,7 +39,7 @@ By the end of this lesson, you will be able to:
 1. Navigate the FreeCAD interface and understand workbenches
 2. Create fully constrained 2D sketches with geometric and dimensional constraints
 3. Build parametric 3D parts controlled by spreadsheet parameters
-4. Join eight parts with joints that leave one motion, and run it
+4. Join the parts with joints that leave one motion, and run it
 5. Make an assembly drawing with a section, fits and an item list
 
 ## Engineering Context: Why This Mechanism Matters
@@ -111,13 +111,15 @@ Only these two values, 30 and 100, set the motion. Every other dimension (a hole
 <InArticleAd />
 
 
-Eight parts, an assembly that turns, and a drawing a workshop can build from, all driven by two values in a spreadsheet.
+Thirteen parts of ten kinds, an assembly that turns, and a drawing a workshop can build from, all driven by two values in a spreadsheet.
 
 | Part | Job |
 |---|---|
 | Crank, rod, slider | The moving links |
 | Base, guide | The frame: a plate with the pivot, and a channel bolted to it |
 | Three pins | The crank turns on one, the rod on the other two |
+| Clip | Keeps the rod on its pin |
+| Four screws | Hold the guide on the base |
 
 Each moving part sits in its own layer, 0.5 mm clear of the next, so nothing rubs.
 
@@ -510,9 +512,13 @@ The lengths follow the table too. A longer stroke needs a longer guide, and a gu
 
    Press **G**, **N** again for normal lines. Draw a small **Circle** on each corner, well away from the edges, or it ties itself to one. 4 degrees of freedom stay, the four sizes. That is right here: the Hole tool sets them. **OK**.
 
-6. **Hole**: **Depth type** Through all, **Head type** Countersink. **Diameter** `3.3`, **Head diameter** `4.5`, angle `90`°. **OK**. An M4 thread is cut into a 3.3 mm hole, and the small cone leads the screw in.
+6. **The threads.** **Hole**, from the top of the panel to the bottom: **Standard** *ISO metric regular*, **Size** `M4x0.7`, **Head type** Countersink with **Head diameter** `=4.5 mm`, **Hole type** *Threaded*, **Depth** `9`, **Class** `6H`. Then tick **Model Thread** and press **OK**. The diameter becomes `3.30` by itself: the drill for an M4 thread. The small cone leads the screw in.
 
-7. **No sharp edge.** Click the top edge of the plate, hold **Ctrl** and click its front side: **Chamfer** `1` mm runs round both rims. Then the top of the boss: **Chamfer** `0.5` mm takes its outer edge and the rim of the bore.
+   The head diameter is typed as a formula, with the equals sign. FreeCAD 26.3 puts a plain number back to 9 mm when you open the file again, and then the guide loses its hole. A formula is calculated again every time.
+
+   The plate is 8 mm thick, so 9 mm goes right through. *Through all* makes the same hole, but FreeCAD then cuts a much longer thread, and every later change takes long. Without the tick FreeCAD remembers the thread and does not cut it.
+
+7. **No sharp edge.** Click the top edge of the plate, hold **Ctrl** and click its bottom edge: **Chamfer** `1` mm runs round both rims. Then the top of the boss: **Chamfer** `0.5` mm takes its outer edge and the rim of the bore.
 
 </Steps>
 
@@ -541,7 +547,7 @@ One rectangle places four holes with four sizes in place of eight, and all four 
 </Steps>
 
 :::tip[Check it]
-**Mass Properties:** the base is 144.24 ml and the guide 45.10 ml. The guide's center of gravity is at X = 100.00, exactly the rod length. That is the middle of the stroke, so the guide is centered on the motion.
+**Mass Properties:** the base is 144.19 ml and the guide 45.10 ml. The guide's center of gravity is at X = 100.00, exactly the rod length. That is the middle of the stroke, so the guide is centered on the motion.
 :::
 
 :::note[The panel says "redundant constraints"]
@@ -593,7 +599,49 @@ A pin is made here as it is on a lathe: a round bar, then a head, an edge, a gro
 </Steps>
 
 :::tip[Check it]
-**Mass Properties:** PivotPin 1.26 ml, CrankPin 3.28 ml, WristPin 1.56 ml. Eight bodies in the tree, none with a red mark.
+**Mass Properties:** PivotPin 1.26 ml, CrankPin 3.28 ml, WristPin 1.56 ml.
+:::
+
+### Screw and clip
+
+A screw and a clip are bought, not made. Draw them anyway: they show how the machine holds together, and the assembly tells you whether they fit.
+
+**Screw.** Four of them hold the guide on the base: ISO 4762, M4 x 10, the socket head screw. You draw it standing on its head.
+
+<Steps>
+
+1. **New Body**, `Screw`. A **Circle** `7` on the **XY-plane**, **Pad** `4` mm: the head. Its top face, a **Circle** `4`, **Pad** `10` mm: the shank. The end of the shank, **Chamfer** `0.5` mm.
+
+2. **The socket.** Press **5** to look from below. Click the head, **New Sketch**, **Hexagon** on the origin with one corner on the red axis. Two opposite sides `3` apart: that is the size of the key. **OK**, **Pocket** `2` mm. Then the round edge of the head, **Chamfer** `0.4` mm.
+
+3. **One tooth space.** **New Sketch**, open **Origin** in the tree and click the **XZ-plane**, then **View Section**. **Polyline**: four corners at the right edge of the shank, narrow inside, wide outside, closed on the first point. The two slopes **Equal**, then:
+   - `60`° between the slopes
+   - the bottom of the groove `0.17` high, and `1.57` from the green axis
+   - the open side `2.1` from the green axis, just outside the shank
+   - the upper inner corner `5.3` above the red axis
+
+4. **OK**, **Subtractive Helix**. **Pitch** `0.7`, **Height** `10`. Wait for the red preview, then **OK**. The pitch is the same as in the hole. If the two were different, the screw would jam after two turns.
+
+5. Color `#dde1e5`, then hide it.
+
+</Steps>
+
+**Clip.** It keeps the rod on the wrist pin: DIN 6799, size 6.
+
+<Steps>
+
+1. **New Body**, `Clip`. On the **XY-plane** two circles on the origin, `6` and `12`. **Pad** `0.7` mm.
+
+2. The top face, **New Sketch**. A **Rectangle** with its upper corners on the red axis, down past the ring: `5.26` wide, `2.63` from the green axis, `8` long. This is a little less than the `6` mm groove of the pin, and that is the snap.
+
+3. In the same sketch two **Circles** with their centers on the sides of the opening: one `3.2`, both **Equal**, both centers `1.9` above the red axis. They leave three fingers, which bend and grip the pin. **OK**, **Pocket**, *Symmetric*, *Through all*.
+
+4. The two outer corners of the opening, **Fillet** `0.8` mm. Color `#dde1e5`, then hide it.
+
+</Steps>
+
+:::tip[Check it]
+**Mass Properties:** Screw 0.24 ml, Clip 0.04 ml. Ten bodies in the tree, none with a red mark.
 :::
 
 ## Part 8: Assembly
@@ -609,7 +657,7 @@ A free part can move in 6 ways: along three directions, and round three. Each jo
 
 | Joint | Takes away | Used for |
 |---|---|---|
-| Fixed | 6 | A pin pressed in, a guide bolted on |
+| Fixed | 6 | A pin pressed in, a guide, a screw, a clip |
 | Revolute | 5 | The crank on its pivot |
 | Distance, face to face | 3 | The slider on the guide floor |
 | Distance, face to edge | 2 | The slider along the wall |
@@ -620,7 +668,7 @@ The rod turns on two pins, and two Revolute joints look right. They take 10 from
 
 ### How to pick
 
-- Keep the eight bodies **hidden**. The assembly makes its own copies.
+- Keep the ten bodies **hidden**. The assembly makes its own copies.
 - Bring in **one part at a time**, drag it clear, then join it.
 - Click the **edge** of a hole. Small axes show where the joint will sit: they must stand in the middle of the hole. The list in the panel must say **Edge** or **Face**. If it says Vertex, you hit a point on the rim: **Cancel**, and click another part of the rim.
 - **Where an edge was cut there are two edges,** 0.5 mm apart, and both rims of a hole have the same middle. Take the one that borders the flat face, and read the height in the status line.
@@ -634,13 +682,13 @@ The rod turns on two pins, and two Revolute joints look right. They take 10 from
 
 2. **Guide.** Insert it. Every new part lands on top of the others. Before **OK**, pull it clear by its **green** arrow. **Fixed**: the top edge of a bolt hole in the base, then, from below, the bottom edge of the same hole in the guide. **OK**. The guide sits on the plate.
 
-3. **Pivot pin.** Insert it. It hides inside the boss: pull it out by the green arrow, then **OK**. **Fixed**: from above, the **middle** of the bore's flat floor; from below, the **middle** of the pin's flat end.
+3. **Pivot pin.** Insert it. It hides inside the boss: pull it out by the green arrow, then **OK**. **Fixed**: from above (**2**), the rim of the small hole in the bore's floor; from below (**5**), the round edge of the pin's flat end.
 
-4. **Crank and its pin.** Insert both. Join them first, while they are free, as you would at the bench. **Fixed**: from below, the edge of the crank's small hole, then the pin's flat end. The knob stands above the crank.
+4. **Crank and its pin.** Insert both. Join them first, while they are free, as you would at the bench. **Fixed**: from below, the edge of the crank's small hole, then the round edge of the pin's flat end. The knob stands above the crank.
 
-5. **Crank on its pivot.** **Revolute**: the top rim of the boss, then the large lower rim of the crank. The panel says **1** degree of freedom.
+5. **Crank on its pivot.** **Revolute**: the top rim of the boss, then, from below, the edge of the crank's large hole. The panel says **1** degree of freedom.
 
-6. **Slider and its pin.** Insert both, drag the slider clear. **Fixed**: from below, the edge of the slider's hole, then the pin's flat end.
+6. **Slider and its pin.** Insert both, drag the slider clear. **Fixed**: from below, the edge of the slider's hole, then the round edge of the pin's flat end.
 
 7. **Slider on the floor.** **Distance**: the top face of the guide floor, then the slider's bottom face. `0` mm.
 
@@ -649,6 +697,10 @@ The rod turns on two pins, and two Revolute joints look right. They take 10 from
 9. **Rod on the slider.** Insert the rod and lift it clear. **Ball**: the **edge** of the slider's hole at the foot of the wrist pin, then the **edge** of the rod's hole, on top. Not the slider's top face: its middle is not the middle of the hole. Click a wrong pick again to take it off. Open **Show advanced offsets** and set **Z** of the first to `8.5` mm: 8 for the thickness of the rod, and 0.5 for the gap between the layers. The panel says **5**.
 
 10. **Rod on the crank pin.** **Cylindrical**: the round top edge of the knob, then the edge of the rod's free hole. The panel says **1**. If the hole hides under the knob, pull the slider along until you can see it.
+
+11. **Four screws.** Insert `Screw` and pull it to the front. **Fixed**: the outer round line under its head, then the top rim of a bolt hole in the guide. If the screw points up, press the first small button in the panel: it turns the part over. **OK**. The same for the other three. The back wall hides two of the holes, so look from above (**2**).
+
+12. **The clip.** Insert `Clip` and pull it up. **Fixed**: its outer round line, then the flat top end of the wrist pin. **Offset** `1.8` mm puts it in the groove. **OK**. The panel still says **1**: screws and clip hold, they do not move.
 
 </Steps>
 
@@ -692,7 +744,7 @@ The workshop does not open your model. It reads a drawing. One sheet must give i
 
 <Steps>
 
-1. Crank and rod must stand **in line**, with the slider far out. If you moved the machine, press **Ctrl+Z** until they do. Pulling the slider outward is not enough: it stops a few millimeters short. The cut then passes through all three pins. Save, **File → Close All**, and open the file again: while the assembly is being edited, FreeCAD jumps back to it from the sheet.
+1. Crank and rod must stand **in line**, with the slider far out. If you moved the machine, press **Ctrl+Z** until they do. Pulling the slider outward is not enough: it stops a few millimeters short. The cut then passes through all three pins and the clip. Save, **File → Close All**, and open the file again: while the assembly is being edited, FreeCAD jumps back to it from the sheet.
 
 2. **Set the drawing rules once.** Workbench **TechDraw**, **Edit → Preferences → TechDraw**. In **General**: **Section line convention** ISO, **Pattern name** `Diagonal4`. In **Colors**: **Section face** white. Press **OK**.
 
@@ -714,7 +766,7 @@ Parts that touch are hatched in different directions, so a reader sees where one
 |---|---|---|---|
 | 1 | Guide, crank | B | `Diagonal5` |
 | 2 | Base, slider, rod | C | `Diagonal4` |
-| 3 | The three pins | D | none: a pin cut along its length is not hatched |
+| 3 | The three pins and the clip | D | none: a pin cut along its length is not hatched, and the clip is too thin |
 
 For each layer:
 
@@ -724,7 +776,7 @@ For each layer:
 
 2. With that view selected, **Section View**, **both arrows up**, the letter from the table, and the **same cut position**: `67.5`, `0`, `26.5`. **OK**.
 
-3. In its properties: **X** `150`, **Y** `250`, **Caption** empty, and **Cut Surface Display** *PatHatch* (for the pins *Color*, plain white). For the guide and the crank set **Name Geom Pattern** to `Diagonal5`. Tick **Lock Position**, so that a drag cannot pull the layers apart.
+3. In its properties: **X** `150`, **Y** `250`, **Caption** empty, and **Cut Surface Display** *PatHatch* (for layer 3 *Color*, plain white). For the guide and the crank set **Name Geom Pattern** to `Diagonal5`. Tick **Lock Position**, so that a drag cannot pull the layers apart.
 
 </Steps>
 
@@ -734,11 +786,11 @@ If a wall covers the slider, the layers are in the wrong order: click the hidden
 
 <Steps>
 
-1. **215 and 80.** Measure from edge to edge: the corners are round, so one edge alone is too short. The rim draws two lines, and you want the **outer** one. Zoom in and click it on the left, hold **Ctrl** and click the outer line on the right. **Dimension**, then a free place below the plan: `215`. **Esc** ends the tool. The top and the bottom edge give `80`. The status line must say **Edge**. If it says Face, you hit the strip between the two lines.
+1. **215 and 80.** Measure from edge to edge: the corners are round, so one edge alone is too short. The rim draws two lines, and you want the **outer** one. Zoom in and click it on the left, near a corner because the disc covers the middle, hold **Ctrl** and click the outer line on the right. **Dimension**, then a free place below the plan: `215`. **Esc** ends the tool. The top and the bottom edge give `80`. The status line must say **Edge**. If it says Face, you hit the strip between the two lines.
 
-2. **8 and 52.5.** The knob and the base lie in different layers, and a size can only join two edges of the same view. Click the three hatched sections in the tree (hold **Ctrl**) and press **Space**: they hide. On the outline that is left, click the bottom edge of the plate, **Ctrl** and its top edge: `8`. Then the bottom edge, **Ctrl** and the top of the knob: `52.5`. Select the three sections again and press **Space** to bring them back.
+2. **8 and 53.** The knob and the base lie in different layers, and a size can only join two edges of the same view. Click the three hatched sections in the tree (hold **Ctrl**) and press **Space**: they hide. On the outline that is left, click the bottom edge of the plate, **Ctrl** and its top edge: `8`. Then the bottom edge, **Ctrl** and the top of the knob: `53`. Select the three sections again and press **Space** to bring them back.
 
-3. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows below, click cell A1 and press **Ctrl+V**. Make the columns only as wide as the words, because the page copies the widths. The e-clip and the screws are bought, so they have rows and no model.
+3. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows below, click cell A1 and press **Ctrl+V**. Make the columns only as wide as the words, because the page copies the widths. The e-clip and the screws are bought, and the note says so.
 
    ```text
    Item	Qty	Name	Material	Note
@@ -750,8 +802,8 @@ If a wall covers the slider, the layers are in the wrong order: click the hidden
    6	1	Pivot pin, head 13	Steel 1.4305	8 p6, ground
    7	1	Crank pin with knob	Steel 1.4305	8 p6, ground
    8	1	Wrist pin, clip groove	Steel 1.4305	8 p6, ground
-   9	1	E-clip DIN 6799-6	Spring steel	bought, not drawn
-   10	4	Screw ISO 4762 M4 x 10	Steel 8.8	bought, not drawn
+   9	1	E-clip DIN 6799-6	Spring steel	bought
+   10	4	Screw ISO 4762 M4 x 10	Steel 8.8	bought
    ```
 
 4. **On the page:** back in TechDraw with the page open, click `ItemList` in the tree, **Spreadsheet View**. Type the range `A1` to `E11` (it offers only `B2`), **OK**. Then **X** `336`, **Y** `156`.
@@ -760,7 +812,7 @@ If a wall covers the slider, the layers are in the wrong order: click the hidden
 
 6. **Fits.** In `⌀8 H7/p6`, 8 is the size in millimetres, H7 is the hole and p6 is the pin. To see what the letters do, open [Limits and fits](/learn/concepts/limits-and-fits/), set **Basic size** to 8 mm and press **H7/p6**: no gap is left, so the pin stays. On the sheet, a fit is a balloon without a circle. Put one on the pivot pin in the cut, double-click it, and set the text `⌀8 H7/p6`, the size `3.5` and the bubble shape **None**. The same way: `⌀8.4 H8` on the crank's hole and, in the plan, `Slider 30 h7 in channel 31`.
 
-7. **Frames.** Save these three files: <a href="/media/cad/slider-crank/symbols/perpendicularity-frame.svg" download>square to A</a>, <a href="/media/cad/slider-crank/symbols/parallelism-frame.svg" download>level with A</a> and <a href="/media/cad/slider-crank/symbols/datum-a.svg" download>datum A</a>. **TechDraw → TechDraw Views → Insert SVG** puts one in the middle of the sheet, and you drag it into place. *Square to A* goes right under `⌀8 H7/p6`: a frame under the size of a hole speaks about the axis of that hole. *Datum A* touches the base from below. *Level with A* goes under a note `guide floor` that points to the floor of the guide.
+7. **Frames.** Save these three files: <a href="/media/cad/slider-crank/symbols/perpendicularity-frame.svg" download>square to A</a>, <a href="/media/cad/slider-crank/symbols/parallelism-frame.svg" download>level with A</a> and <a href="/media/cad/slider-crank/symbols/datum-a.svg" download>datum A</a>. **TechDraw → TechDraw Views → Insert SVG** puts one in the middle of the sheet. Click it in the tree and type its place. *Square to A*, **X** `57`, **Y** `205`, goes right under `⌀8 H7/p6`: a frame under the size of a hole speaks about the axis of that hole. *Datum A*, **X** `212`, **Y** `217`, touches the base from below. *Level with A*, **X** `274`, **Y** `257.5`, goes under a note `guide floor` that points to the floor of the guide.
 
 8. **Notes.** **Rich Text Annotation**, a click at the bottom left of the sheet, size `10`, and paste:
 
@@ -775,7 +827,7 @@ If a wall covers the slider, the layers are in the wrong order: click the hidden
    Base: hole ⌀3 right through, below the pivot pin.
    ```
 
-9. **No crosses on the knob.** FreeCAD marks the center of every round corner in the section, and nobody drills there. Click `Section`, then **Ctrl** and `Section003`. On the **View** tab of the properties take the tick from **Arc Center Marks**.
+9. **No crosses on the corners.** FreeCAD marks the center of every round corner, and nobody drills there. Click `View`, then with **Ctrl** `Section`, `Section001`, `Section002` and `Section003`. On the **View** tab of the properties take the tick from **Arc Center Marks**.
 
 10. **Title block.** **TechDraw → Page → Update Template Fields**: the title, the date, and as **Created by** a link to the model, here `siwit.co/CAD1`. Whoever finds the paper in the workshop then also finds the model. Double-click every sample text that is left. In the **Owner** box, double-click the second of the four small blue lines and type who owns the drawing: here SiliconWit, on your own sheet your company or school. **Approved by** is the person who answers for the drawing: here Dr. Sam Macharia, on your own sheet you.
 
@@ -1102,7 +1154,7 @@ The crank you modeled is made in steel for a small engine trainer. Calculate it 
 
 
 1. Put the crank thickness and the slider width in the spreadsheet, and make the channel follow the slider.
-2. Model the e-clip for the groove of the wrist pin: DIN 6799 size 6, 0.7 mm thick, for a ⌀6 groove.
+2. The crank pin is only pressed in. Give it a thread in place of the press fit: M8 on the pin, a threaded hole in the crank, and a flat on each side of the knob for a wrench.
 3. Give the crank a counterweight, so that its center of gravity comes back to X = 0. **Mass Properties** tells you when you are there.
 
 ## Common Issues and Solutions
