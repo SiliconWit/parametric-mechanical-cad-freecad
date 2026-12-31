@@ -114,6 +114,7 @@ A clamp that locks, and a drawing a workshop can build from.
 | Long pin | 3 | Pivot O, pivot Q, and the stop |
 | Short pin | 2 | Joints A and B |
 | Spindle, nut | 1 and 2 | Sets the height of the pad |
+| E-clip | 5 | Keeps each pin in its hole |
 
 The parts lie in layers. The handle and the arm share the middle, with one link bar on each side:
 
@@ -338,7 +339,7 @@ A plate with two walls. The pivots lie on the red axis, and the plate 45 mm belo
 
 Color it grey, `#b4b8bd`: it stands still. Hide it.
 
-## Part 7: Pins, Spindle and Nut
+## Part 7: Pins, Spindle, Nut and Clip
 
 <InArticleAd />
 
@@ -359,19 +360,49 @@ Color it grey, `#b4b8bd`: it stands still. Hide it.
 
 **ShortPin**, used twice. The same, shorter: the bar `19.44` mm, the groove at `19.2`.
 
-**Spindle.** An M8 rod with a rubber tip. The thread is not modeled, the drawing says it.
+**Spindle.** An M8 rod with a rubber tip. M8 × 1.25 means 8 mm outside, and one turn climbs 1.25 mm.
 
 <Steps>
 
-1. **New Body**, `Spindle`, on the **XY-plane** a circle `16`, **Pad** `12` mm: the tip. Click its round side, **Fillet** `2` mm: both edges are round.
+1. **New Body**, `Spindle`, on the **XY-plane** a circle `16`, **Pad** `12` mm: the tip.
 
-2. Top of the tip, **New Sketch**, circle `8`, **Pad** `56` mm. The end, **Chamfer** `1` mm.
+2. Top of the tip, **New Sketch**, circle `8`, **Pad** `56` mm. The end of the rod, **Chamfer** `1` mm. The round side of the tip, **Fillet** `2` mm: both edges are round.
+
+3. **The groove of the thread.** A thread is one small groove that climbs round the rod, so you draw it once. **New Sketch** on the **XZ-plane**, then **View Section**. With **Polyline** draw four corners at the right edge of the rod, narrow inside and wide outside, and close it on the first point. The two slopes **Equal**, `60`° between them: every metric thread has this angle. The narrow side `0.2` high and `3.23` from the green axis, the wide side `4.1` from it, just outside the rod. Its lower inner corner `16` above the red axis.
+
+4. **OK**, **Subtractive Helix**. **Pitch** `1.25`, **Height** `54`. Wait until the red preview reaches the top, then **OK**. It takes a few seconds.
 
 </Steps>
 
-**Nut.** **New Body**, `Nut`. **New Sketch** on the **XY-plane**. A **Circle** `8` on the origin, then a **Hexagon** on the origin with one corner on the red axis. End this tool with one **right click**: the keyboard is in its *Sides* box, so **Escape** would close the whole sketch. **Dimension** two opposite sides `13` apart. **Pad** `6.5` mm.
+**Nut.** A standard M8 nut, ISO 4032.
 
-Colors: pins, spindle and nut `#dde1e5`.
+<Steps>
+
+1. **New Body**, `Nut`. **New Sketch** on the **XY-plane**. A **Circle** `6.8` on the origin: the drill a shop takes before it cuts an M8 thread. Then a **Hexagon** on the origin with one corner on the red axis. End this tool with one **right click**: the keyboard is in its *Sides* box, so **Escape** would close the whole sketch. **Dimension** two opposite sides `13` apart. **Pad** `6.5` mm.
+
+2. **Sloped corners.** They spare your hand, and the spanner slides on. **New Sketch** on the **XZ-plane**, **View Section**. **Polyline**: a triangle over the upper right corner, from `6.2` to `8` from the green axis, its top line `6.5` up, `30`° between the top line and the slope. **OK**, **Groove**, **OK**.
+
+3. The round edge of the hole on top, **Chamfer** `0.9` mm. This cone guides the bolt in.
+
+4. **The thread inside.** The top face, **New Sketch**, a **Circle** `8` on the origin. **OK**, **Hole**: **Standard** *ISO metric regular*, **Size** `M8x1.25`, **Depth type** *Through all*, **Hole type** *Threaded*. The diameter becomes `6.80` by itself. **Class** `6H`, and tick **Model Thread**. Without the tick FreeCAD remembers the thread but does not cut it. **OK**.
+
+</Steps>
+
+**Clip.** The smallest part keeps every pin in its hole. It is DIN 6799, size 6, and you use it five times.
+
+<Steps>
+
+1. **New Body**, `Clip`. **New Sketch** on the **XY-plane**, two circles on the origin, `6` and `12`. **Pad** `0.7` mm.
+
+2. The top face, **New Sketch**. A **Rectangle** with its upper corners on the red axis, down past the ring: `5.26` wide, `2.63` from the green axis, `8` long. This is a little less than the `6` mm groove of the pin, and that is the snap.
+
+3. In the same sketch two circles with their centers on the sides of the rectangle, both `1.9` above the red axis. One `3.2`, then both **Equal**. They leave three fingers that bend. **OK**, **Pocket**, **Symmetric**, **Through all**.
+
+4. The two outer corners of the opening, **Fillet** `0.8` mm.
+
+</Steps>
+
+Colors: pins, spindle, nut and clip `#dde1e5`.
 
 ## Part 8: Assembly
 
@@ -386,7 +417,7 @@ What is pressed in or screwed tight moves with the part that holds it. So four t
 
 <Steps>
 
-1. Hide the nut. Workbench **Assembly**, **Create Assembly** (**A**), **Insert Component** (**I**), `Base`. FreeCAD asks whether to ground it: **Yes**.
+1. Hide the clip. Workbench **Assembly**, **Create Assembly** (**A**), **Insert Component** (**I**), `Base`. FreeCAD asks whether to ground it: **Yes**.
 
 2. Insert `LongPin` and pull it to the front by the green arrow, clear of the base. **OK**. **Fixed**: the round line where the bar meets its head, then the wide rim of the left hole, on the front. A chamfer leaves two edges at a hole, and the parts touch at the wide one. If the head points inward, click the **two small arrows** in the panel. **OK**.
 
@@ -422,7 +453,7 @@ What is pressed in or screwed tight moves with the part that holds it. So four t
 
 3. Insert `Spindle`. **Fixed**: its flat upper end, then the rim of the hole in the eye, on top. **Offset** `-13` mm: minus is up, here.
 
-4. Insert `Nut` twice. **Fixed**: the upper rim of the nut's hole, then the same rim on the eye. **Offset** `24` mm for the nut below the arm, `-6.5` mm for the one above.
+4. Insert `Nut` twice. **Fixed**: the upper rim of the nut's hole, then the same rim on the eye. **Offset** `24` mm for the nut below the arm, `-6.5` mm for the one above. Give the upper nut also **Rotation** `210`°. A nut sits on its thread only at one angle for each height. Without this turn the two threads cut into each other.
 
 </Steps>
 
@@ -439,6 +470,16 @@ What is pressed in or screwed tight moves with the part that holds it. So four t
 3. Insert `LinkBar` again. **Fixed**: the round front line of its right end, then the same line of the first bar. **Offset** `13` mm: it goes to the back, behind the handle and the arm.
 
 4. `Base001`, **Space**: the base is back.
+
+</Steps>
+
+### The clips
+
+<Steps>
+
+1. Insert `Clip`, pull it to the back. **Fixed**: press **4** to look from behind, click the outer round line of the clip, then the flat end of the first long pin. **Offset** `1.5` puts the clip in its groove, against the outer wall, where it holds the pin. **OK**.
+
+2. The same on the other two long pins. For the two short ones hide `Base001` first (**Space**), because the wall stands in front of them, and show it again afterwards. Now no pin can walk out of its hole.
 
 </Steps>
 
@@ -466,19 +507,35 @@ The arm comes down with far more force than your hand gives, and near dead cente
 
 A workshop reads a drawing, not your model. One sheet must show how the linkage lies when it is locked, how far the clamp reaches, and which holes grip their pin and which ones let it turn.
 
-The clamp already stands locked, because the hold is on. So the drawing can start at once.
+The clamp already stands locked, because the hold is on. One thing first: put the threads to sleep.
 
-### The page and the front view
+### A file for the drawing
 
 <Steps>
 
 1. If `Assembly` is bold in the tree, it is still open. Double-click it until the name is thin.
 
-2. Workbench **TechDraw**. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. If this is your first sheet, set the drawing rules once, as in the [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#the-page-and-the-plan), and the finer lines, as in the [four-bar linkage](/education/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism/#the-page-and-the-plan).
+2. **File → Save As**, `ToggleClamp-drawing`. From here you work in this second file. `ToggleClamp` stays as it is, with every thread.
 
-3. **Front view.** Click `Assembly`, **New View**, scale **Custom** 1 : 2, **OK**. In its properties **X** `133`, **Y** `224`.
+3. Open the body `Spindle`, click `SubtractiveHelix` and set **Suppressed** to *Yes*. Then the same for `Hole001` in the body `Nut`. The turns are gone, and every joint still holds.
 
-4. **Show what the wall hides.** The same view, **Hard Hidden** *Yes*. The root of the handle and the link appear behind the wall as dashed lines. Most drawings are clearer without hidden lines. This one is not: the linkage is the whole point of the machine.
+</Steps>
+
+:::tip[Threads on a drawing]
+A drawing never shows the turns of a thread. At this size they become a black block. ISO 6410 draws two thin lines instead, and every workshop in the world reads them the same way. The size stands in the list: M8 x 1.25.
+:::
+
+### The page and the front view
+
+<Steps>
+
+1. Workbench **TechDraw**. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. If this is your first sheet, set the drawing rules once, as in the [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#the-page-and-the-plan), and the finer lines, as in the [four-bar linkage](/education/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism/#the-page-and-the-plan).
+
+2. **Front view.** Click `Assembly`, **New View**, scale **Custom** 1 : 2, **OK**. In its properties **X** `133`, **Y** `224`.
+
+3. **Show what the wall hides.** The same view, **Hard Hidden** *Yes*. The root of the handle and the link appear behind the wall as dashed lines. Most drawings are clearer without hidden lines. This one is not: the linkage is the whole point of the machine.
+
+4. **The thread, two thin lines.** Zoom in on the spindle under the lower nut. Click its left outer line, then **Ctrl** and the right one. **TechDraw → Centerlines/Threading → Cosmetic Thread Bolt Side View**. The same once more above the upper nut.
 
 5. **Section A-A.** Click the front view, **Section View**, the picture with **both arrows to the left**, **Identifier** A, **Scale** `2`. **X** `26.77`, Y `0`, Z `0` puts the cut through the pin at A. **OK**. Then **X** `316`, **Y** `207`, and **Cut Surface Display** *Hide*: this view gives the outline and the letters.
 
@@ -494,7 +551,7 @@ Three cuts on the same place, like tracing paper, in this order:
 |---|---|---|---|
 | 1 | `Handle001` | B | *PatHatch*, `Diagonal5` |
 | 2 | `Base001`, `LinkBar001`, `LinkBar002` | C | *PatHatch*, `Diagonal4` |
-| 3 | `ShortPin001`, `LongPin003` | D | *Color*, white: a pin cut along its length is not hatched |
+| 3 | `ShortPin001`, `LongPin003`, `Clip003`, `Clip004` | D | *Color*, white: a pin cut along its length is not hatched, and a clip is too thin for it |
 
 For each layer:
 
@@ -522,7 +579,7 @@ The stop pin looks thin in this cut. It is not: the cut passes beside its middle
 
 4. **70, the width.** In the section, both ends of the base plate.
 
-5. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows, click cell A1 and press **Ctrl+V**. The e-clip is bought, so it has a row and no model.
+5. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows, click cell A1 and press **Ctrl+V**. The nuts and the clips are bought parts. They have rows like every other part.
 
    ```text
    Item	Qty	Name	Material	Note
@@ -535,14 +592,14 @@ The stop pin looks thin in this cut. It is not: the cut passes beside its middle
    7	2	Pin, head 13, 21.4	Steel 1.4305	8 p6
    8	1	Spindle, rubber tip	Steel, NBR	M8 x 1.25-6g
    9	2	Nut M8, ISO 4032	Steel 8	bought
-   10	5	E-clip DIN 6799-6	Spring steel	bought, not drawn
+   10	5	E-clip DIN 6799-6	Spring steel	bought
    ```
 
 6. **On the page:** click `ItemList` in the tree, **Spreadsheet View**, range `A1` to `E11`, **OK**. Then **X** `95`, **Y** `98`.
 
 7. **A small picture.** Turn the 3D view to the corner (**0**). Back on the page click `Assembly`, **New View**, the **camera** button, scale Custom 1 : 4. **X** `212`, **Y** `112`.
 
-8. **Balloons.** Click `View` in the tree, **Balloon Annotation**, then the part, 1 to 9 in the order of the list. For 10, the groove of a clip, click `Section003` first: only the cut shows it. Drag each circle clear.
+8. **Balloons.** Click `View` in the tree, **Balloon Annotation**, then the part, 1 to 9 in the order of the list. For 10, a clip, click `Section003` first: only the cut shows it. Drag each circle clear.
 
 9. **Fits.** A balloon on `Section003`, on the pin inside the handle. Double-click it: text `⌀8 H7/p6`, size `3.5`, bubble shape **None**. There the pin is a hair larger than the hole, so it stays. The same way `⌀8.4 H8` on the pin inside the left bar: there the bar turns. What the letters mean: [Limits and fits](/learn/concepts/limits-and-fits/).
 
@@ -576,7 +633,7 @@ The stop pin looks thin in this cut. It is not: the cut passes beside its middle
 <InArticleAd />
 
 
-Change a value, calculate what must happen, then look.
+Go back to the model file, `ToggleClamp`. Change a value, calculate what must happen, then look. For a new sheet, type the same value in the drawing file.
 
 | Change | Calculate first | Then look |
 |---|---|---|
@@ -839,6 +896,9 @@ The pins are ground to 8 p6. The walls have holes 8 H7, the parts that turn have
 | The Angle joint turns red | The handle lies at exactly 0° | Delete the joint, pull the handle up a little, make it again |
 | The arm hangs down below the base | The linkage closed the other way round: B lies below A | Open the handle, pull the horn up, close it again |
 | B13 shows an error | The lengths cannot make a triangle | The link must be shorter than JointGap and ArmJoint together |
+| **OK** does nothing after the helix | FreeCAD is still cutting the thread | Wait until the preview stands still, then **OK** |
+| The nut cuts into the thread of the spindle | It sits at the wrong angle for its height | Double-click its Fixed joint and change **Rotation** |
+| The thread fills the drawing with black lines | The page draws every turn | Set **Suppressed** to *Yes* on the helix and on the nut's Hole |
 | The handle goes through the stop | A model has no contact | The stop pin holds in the workshop, not on the screen. The lock angle is the last angle you use |
 
 ## Next Steps
