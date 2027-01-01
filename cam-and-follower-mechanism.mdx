@@ -1,10 +1,10 @@
 ---
 title: "Cam and Follower Mechanism"
-description: "Design a cam and follower mechanism for programmed motion control with rise-dwell-return profiles in FreeCAD"
+description: "Design a cam and follower in FreeCAD from the motion it must make: a table gives the path of the roller, the path gives the edge of the cam, and a simulation proves it"
 contributors: "sam-macharia,francis-maina,sila-mulwa"
 pubDate: 2025-12-17
 tags: ["freecad", "cam", "follower", "motion-control", "parametric-design", "mechanism-design"]
-excerpt: "Create a fully parametric cam and follower system with custom motion profiles, learning curve-based sketching and contact-driven motion design."
+excerpt: "Write a movement into the edge of a disc. Twenty-five parts, a real spring, and a roller that touches the cam in every frame of the run."
 heroImage: "https://cdn.siliconwit.com/product-development/2d-mechanisms-analyzer/cam-follower-mechanism-simulator.png"
 ---
 
@@ -13,8 +13,6 @@ import TawkWidget from '../../../../components/TawkWidget.astro';
 import UniversalContentContributors from '../../../../components/UniversalContentContributors.astro';
 import InArticleAd from '../../../../components/InArticleAd.astro';
 import Copyright from '../../../../components/Copyright.astro';
-import BionicText from '../../../../components/BionicText.astro';
-import TailwindWrapper from '../../../../components/TailwindWrapper.jsx';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/starlight/components';
 
@@ -22,1544 +20,774 @@ import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/sta
   contributors={frontmatter.contributors}
 />
 
+A packing machine must press a label, hold it for a moment, and let go, thousands of times a day. A crank cannot do that: it never stands still. A cam can. You write the movement into the edge of a disc, and as long as the shaft turns, the machine repeats it. Draw that edge a few tenths of a millimeter wrong, and the follower knocks, jams or wears out. In this lesson you begin with the movement you want, turn it into the edge of a cam, and let FreeCAD prove that the roller touches it all the way round. #FreeCAD #CamDesign #FollowerMotion #ProgrammedMotion
 
-
-Gears and linkages convert one type of motion into another, but they cannot produce an arbitrary motion profile. When you need a valve to open slowly, dwell at the top, and snap shut, or a pick-and-place arm to follow a specific acceleration curve, you need a cam. The cam's profile is the motion program carved into metal, and getting that profile wrong means the follower jams, bounces, or wears prematurely. In this lesson you will design a cam and follower mechanism in FreeCAD with parametric control over the rise, dwell, and return segments. #FreeCAD #CamDesign #FollowerMotion #ProgrammedMotion
-
-:::tip[Simulate before you build]
-Before carving the profile in CAD, try your motion program in the [Cam and Follower Mechanism Simulator](/learn/simulators/cam-follower/) to plot the SVAJ diagrams, check the pressure angle and radius of curvature, and compare motion profiles. For structured experiments with Python analysis, see the [Mechanism Design and Simulation](/education/mechanism-design-simulation/) course.
+:::tip[Try it before you build it]
+Turn the cam in our <a href="/learn/simulators/cam-follower/" target="_blank">cam and follower simulator</a> first. Make the rise shorter, and watch how hard the cam pushes sideways.
 :::
 
 ## Learning Objectives
 
 By the end of this lesson, you will be able to:
 
-1. Design curve-based cam profiles with custom motion laws
-2. Apply polar geometry and angular constraints
-3. Create contact-driven motion systems
-4. Model both rotating and translating components
-5. Generate motion-focused technical documentation
+1. Describe a movement as rise, dwell, return and dwell, and choose a law for the rise
+2. Turn that law into a table of points that follows your numbers
+3. Draw the path of the roller as smooth arcs, and get the cam from it with one offset
+4. Model a follower that a spring holds on the cam, with real threads and a real spring
+5. Prove the shape: a simulation in which cam and follower do not know each other
+6. Decide how fast the machine may turn before the roller leaves the cam
 
 ## Engineering Context: Why This Mechanism Matters
 
 <InArticleAd />
 
-
-A cam and follower turns continuous rotation into a controlled back-and-forth or rocking motion, so machines use it for timing and sequencing. The cam outline is the program: like the pins on the turning drum of a music box, which store the tune, the outline stores the motion.
-
-<div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-  <TailwindWrapper>
-    ![Cam and Follower Mechanism](https://cdn.siliconwit.com/education/parametric-mechanical-CAD-with-FreeCAD/cam-and-follower-mechanism.gif)
-  </TailwindWrapper>
-</div>
-
-### Real-World Applications
-
-Cam and follower mechanisms power critical timing and sequencing operations across industries:
-
-:::note[Common Applications]
-- **Engine valve trains** - Opening and closing valves at precise times during the combustion cycle
-- **Automated assembly machines** - Programmed pick-and-place motion sequences
-- **CNC machine tool changers** - Coordinated tool positioning and clamping
-- **Textile machinery** - Precise needle control and fabric feeding
-- **Printing presses** - Synchronized paper feed timing
-- **Packaging equipment** - Coordinated cutting, folding, and sealing operations
-:::
+The valves of most car engines are opened by cams. So are sewing machines, packing lines and many small presses. They all need a part that moves, waits, and comes back at the right moment, again and again, with no computer.
 
 ### The Engineering Problem
 
-> **Design Challenge:** Given continuous rotary input motion, how do we create a specific, repeatable output motion profile with precise timing, smooth acceleration, and reliable contact?
-
-**Key Concept:** The cam profile = motion program encoded as geometry
-
-<CardGrid>
-  <Card title="Motion Programming" icon="star">
-    As the cam turns, its profile pushes the follower through a set path.
-  </Card>
-
-  <Card title="Design Flexibility" icon="setting">
-    Change the profile and you change the motion, with the same rotating input.
-  </Card>
-</CardGrid>
+A shaft turns at an even speed. Make a follower go out 20 mm, stand still, come back, and stand still again, once in every turn, without a knock.
 
 ## Mechanism Fundamentals
 
 <InArticleAd />
 
+### The movement comes first
 
-### Components and Motion
+One turn of the cam has four parts. Together they are always 360°.
 
-A cam and follower system consists of three essential elements:
+| Part | Cam angle | What the follower does |
+|---|---|---|
+| Rise | 120° | goes out 20 mm |
+| High dwell | 60° | stands still |
+| Return | 120° | comes back 20 mm |
+| Low dwell | 60° | stands still |
 
-<Tabs>
-<TabItem label="Components">
+The **law** says how the follower covers those 20 mm. We take **simple harmonic motion**: it starts softly and ends softly.
 
-1. **Cam, the rotating driver:** a plate (disk) with a profiled edge that turns at constant speed. Its shape programs the motion.
-2. **Follower, the moving output:** it slides or rocks, and stays in contact with the cam surface.
-3. **Frame, the fixed reference:** it carries the cam shaft bearing, guides the follower and keeps the parts aligned.
+$$
+s(\theta) = \frac{L}{2} \left[ 1 - \cos\left( \frac{180° \times \theta}{\beta} \right) \right]
+$$
 
-</TabItem>
-<TabItem label="Follower Types">
-
-<Card title="⚙️ Follower Configurations" icon="puzzle">
-
-- **Roller follower (most common, used in this lesson):** rolling contact lowers friction, so it suits high speeds.
-- **Flat-faced follower:** a flat contact face of simple geometry, good for low speeds.
-- **Knife-edge follower:** point contact in theory. It wears too fast for real use and serves only in analysis.
-
-</Card>
-
-</TabItem>
-<TabItem label="Motion Profile">
-
-**Standard Cam Cycle:**
-
-A complete 360° turn usually has four phases:
-
-- **Rise:** the follower moves away from the cam center by the lift $L$, typically over 90-120°.
-- **High dwell:** the follower stays still at maximum lift while the cam keeps turning. This part is a circular arc of constant radius.
-- **Return:** the follower moves back toward the cam center, typically over 90-120°.
-- **Low dwell:** the follower stays at the base position, ready for the next cycle.
-
-:::tip[Engineering Insight]
-Choose the motion law of the rise and return with care: sudden changes of velocity cause vibration and wear. Harmonic motion keeps the velocity smooth, but its acceleration jumps where it meets a dwell; cycloidal and suitable polynomial curves keep the acceleration smooth as well.
-:::
-
-</TabItem>
-</Tabs>
+Here $s$ is the lift at the cam angle $\theta$, $L$ is the whole lift and $\beta$ is the angle of the rise.
 
 ### Key Parameters
 
 <Tabs>
-<TabItem label="Geometric Parameters">
+<TabItem label="Three circles">
 
-- **Base circle radius ($R_b$):** the smallest cam radius. It sets the lowest follower position.
-- **Lift (L):** the largest follower displacement, from the base position to the peak.
-- **Prime circle radius ($R_p$):** $R_p = R_b + L$, the largest cam radius, which sets the peak follower position. (Cam textbooks use the name "prime circle" for the base radius plus the roller radius; in this lesson the name means the maximum radius.)
-
-</TabItem>
-<TabItem label="Timing Parameters">
-
-- **Rise angle:** the cam turn over which the follower moves out, typically 90-120°. A shorter rise means a steeper profile, larger accelerations and a larger pressure angle (the lean of the cam's push away from the line of the follower; keep it below about 30°).
-- **Dwell angles:** the high dwell (at maximum lift) and the low dwell (at the base position).
-- **Return angle:** the cam turn over which the follower moves back, often equal to the rise angle. It sets the deceleration.
-- All four angles must sum to 360°.
+- **Base circle $R_b$:** the smallest radius of the cam, here 40 mm. The roller rests on it during the low dwell.
+- **Roller radius $R_r$:** here 10 mm.
+- **Path of the roller:** the middle of the roller is always one roller radius outside the cam. So it runs at $R_b + R_r + s$ from the shaft: 50 mm at the lowest place and 70 mm at the highest.
 
 </TabItem>
-<TabItem label="Motion Laws">
+<TabItem label="Pressure angle">
 
-**Simple Harmonic Motion**
+The cam pushes the roller at a right angle to its edge. Where the edge climbs, that push leans away from the line of the follower. The lean is the **pressure angle**. Keep it below about 30°, or the follower is pressed against its guide and can jam.
 
-- Smooth acceleration
-- Good for moderate speeds
-- Used in this lesson
+A longer rise, a smaller lift or a larger base circle makes it smaller. Our cam reaches 14.2°.
 
-$$
-s(\theta) = \frac{L}{2} \left[ 1 - \cos\left( \frac{\pi \theta}{\theta_{\text{rise}}} \right) \right]
-$$
+</TabItem>
+<TabItem label="Laws of motion">
 
-Where:
-- $$ s(\theta) $$ is the follower displacement
-- $$ \theta $$ is the cam rotation angle
-- $$ L $$ is the total lift
-- $$ \theta_{\text{rise}} $$ is the cam angle over which the rise occurs
+What counts is the acceleration, because it makes the force.
 
-**Cycloidal Motion**
-- Smoother acceleration than harmonic
-- Ideal for high-speed cams
-- More complex mathematics
+- **Harmonic:** soft speed, but the acceleration jumps where the rise meets a dwell. Good for slow and medium speed. We use it here.
+- **Cycloidal:** the acceleration also starts at zero. Good for fast cams. The edge is a little steeper.
+- **A straight line:** never. The speed would jump, and the follower would knock at both ends.
 
-**Polynomial Motion**
-- Customizable acceleration profiles
-- Advanced applications
-- Requires numerical calculation
+In the [simulator](/learn/simulators/cam-follower/) you can change the law and look at the three curves.
 
 </TabItem>
 </Tabs>
+
+### Why the edge is not "base circle plus lift"
+
+It is tempting to draw the edge at the distance $R_b + s$ from the shaft. That is right only where the follower stands still. On the rise the edge leans, and the roller touches it a little beside the line to the shaft. With our numbers such a cam is wrong by up to 0.37 mm.
+
+So we draw the **path of the roller** and not the edge. The edge is then the same curve, one roller radius further in. FreeCAD makes that offset for us, and it is right everywhere.
 
 ## What You'll Build
 
 <InArticleAd />
 
+Fourteen different parts, twenty-five together.
 
-By completing this lesson, you'll create:
+| Part | Number | Job |
+|---|---|---|
+| Cam with hub | 1 | Its edge is the movement |
+| Base | 1 | A plate with a boss for the shaft |
+| Bush 12 x 18 x 15 | 1 | Bronze. The steel shaft turns in it |
+| Shaft with knob | 1 | You turn it by hand |
+| Set screw M4 x 8 | 1 | Holds the cam on the shaft |
+| Guide and lid | 1 each | Let the follower slide, and nothing else |
+| Stem | 1 | The sliding bar of the follower |
+| Roller and roller pin | 1 each | Roll on the cam |
+| Spring | 1 | Keeps the roller on the cam |
+| Washer 8 x 14 x 0.5 | 2 | One on the shaft, one above the roller |
+| Clip, size 6 | 2 | Hold the shaft and the roller pin |
+| Screw M4 x 12 | 10 | Table, guide and lid |
 
-<CardGrid>
-  <Card title="Custom Cam Profile" icon="pencil">
-    Parametrically controlled cam with 120° rise, 60° dwell, 120° return, 60° dwell
-  </Card>
+The parts lie in levels:
 
-  <Card title="Roller Follower Assembly" icon="puzzle">
-    Complete follower system with roller, stem, and guide
-  </Card>
+| Level | Height above the table (mm) |
+|---|---|
+| Plate, its boss | 0 to 8, the boss to 20 |
+| Bush | 5.5 to 20.5, so the cam rubs on bronze |
+| Cam, its hub | 20.5 to 32.5, the hub to 44.5 |
+| Roller | 21.5 to 32.5 |
+| Stem | 33 to 43, half a millimeter above the cam |
+| Lid | 43.2 to 49.2 |
 
-  <Card title="Motion Documentation" icon="document">
-    Technical drawings showing motion zones and displacement diagrams
-  </Card>
+:::note[Before you start]
+You need **FreeCAD 26.3**, from [freecad.org](https://www.freecad.org/downloads.php). If it is no longer offered there, use [our kept copy](https://drive.google.com/drive/folders/1icWUWti9JaqonnNeIJRDKqSI1il188ux). Every step below was followed by hand in this version. The [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/) explains the tools one by one. Here they are only named.
+:::
 
-  <Card title="Parametric Control" icon="setting">
-    Adjust lift, base radius, or angles: entire mechanism updates automatically
-  </Card>
-</CardGrid>
-
-## Part 1: Getting Started
-
-<InArticleAd />
-
-
-### Project Setup
-
-<Steps>
-
-1. **Launch FreeCAD**
-
-   Use FreeCAD 1.0 or later. These steps were checked in 1.1
-
-2. **Create new document**
-
-   File → New (Ctrl+N)
-
-3. **Save immediately**
-
-   Save as `CamFollower.FCStd` in your project folder
-
-   Save early and often.
-
-</Steps>
-
-### Workbench Overview
-
-<Tabs>
-<TabItem label="Required Workbenches">
-
-For this lesson, you'll use:
-
-**Part Design**
-- Creating individual cam and follower parts
-- Primary workbench for solid modeling
-
-**Sketcher**
-- Designing the cam profile curve
-- Angular constraints and polar geometry
-
-**Spreadsheet**
-- Parameter control table
-- Motion law calculations
-
-**Assembly**
-- Combining cam, follower, and frame
-- Motion constraints
-
-**TechDraw**
-- Motion documentation
-- Displacement diagrams
-
-</TabItem>
-<TabItem label="Navigation Reminder">
-
-**Essential Navigation Controls:**
-
-| Action | Control |
-|--------|---------|
-| **Rotate view** | Middle mouse button + drag |
-| **Pan view** | Shift + Middle mouse button + drag |
-| **Zoom** | Mouse wheel scroll |
-| **Fit all** | Press "V" then "F" |
-| **View front** | Press "1" on numpad |
-| **View top** | Press "2" |
-
-</TabItem>
-</Tabs>
-
-## Part 2: Design Strategy
+## Parametric Design Strategy
 
 <InArticleAd />
 
-
-Decide the motion first, then turn it into geometry: every point on the profile gives one follower position at one cam angle.
-
-### Our Motion Profile
-
-<Card title="🎯 Cam Cycle Specification" icon="rocket">
-
-**360° Complete Cycle:**
-
-- **0° to 120°:** Rise (follower lifts 20mm using simple harmonic motion)
-- **120° to 180°:** Dwell (follower remains at maximum lift)
-- **180° to 300°:** Return (follower descends 20mm using simple harmonic motion)
-- **300° to 360°:** Dwell (follower remains at base position)
-
-</Card>
-
-### Design Parameters
-
-We'll control the entire mechanism with these key parameters:
-
-```
-BaseCircleRadius = 40 mm
-Lift = 20 mm
-RollerRadius = 10 mm
-CamThickness = 15 mm
-ShaftDiameter = 20 mm
+```text
+ ┌──────────────┐   ┌─────────────┐   ┌──────────────┐  offset   ┌─────┐
+ │ Table:       ├──►│ 7 points of ├──►│ Sketch:      ├──────────►│ Cam │
+ │ the movement │   │ the rise    │   │ roller path  │ inward 10 └─────┘
+ └──────┬───────┘   └─────────────┘   └──────────────┘
+        └──────────► place of the guide, length of the stem, length of the spring
 ```
 
-:::note[Why These Values?]
-- **BaseCircleRadius = 40mm:** Large enough for structural integrity, small enough for compact design
-- **Lift = 20mm:** Sufficient motion range for demonstration
-- **RollerRadius = 10mm:** Provides rolling contact while fitting within motion range
-- **Cam thickness and shaft:** Standard proportions for rigid, machinable components
+- **The movement** is in the table: how far, in how many degrees, how long it waits.
+- **The roller path** is a sketch of its own. It belongs to no part.
+- **The cam** asks the path, and the other parts ask the table. Another lift gives another cam, a longer stem and a longer spring.
+
+## Part 1: The Movement as a Table
+
+<InArticleAd />
+
+### Nine values
+
+<Steps>
+
+1. **File → New** (`Ctrl+N`), then **File → Save** (`Ctrl+S`), name `CamFollower`. Save before you open a table: while a table is in front, Save is grey.
+
+2. In the workbench list pick **Spreadsheet**, then **Spreadsheet → New Spreadsheet**. Type names in column A and values in column B.
+
+3. Click cell **B2**. In the **Alias** box at the top right type `BaseRadius`, **Enter**. The cell turns blue. Do the same for B3 to B10, each with the name in column A of its row. Nine blue cells.
+
+</Steps>
+
+| | A | B | What it is |
+|---|---|---|---|
+| **1** | Name | Value | |
+| **2** | BaseRadius | 40 | smallest radius of the cam, mm |
+| **3** | Lift | 20 | how far the follower goes out, mm |
+| **4** | RollerRadius | 10 | mm |
+| **5** | RiseAngle | 120 | turn of the cam for the way out, and for the way back, degrees |
+| **6** | DwellHigh | 60 | turn of the cam while the follower waits outside, degrees |
+| **7** | CamThickness | 12 | mm |
+| **8** | ShaftDiameter | 12 | mm |
+| **9** | PinDiameter | 8 | end of the shaft, and the pin of the roller, mm |
+| **10** | Clearance | 0.1 | room of a part that slides on by hand, mm |
+
+The low dwell is not in the table. It is what remains of 360°.
+
+### The rise in six steps
+
+<Steps>
+
+1. In row 12 type the headings from A to E: `Step`, `Distance`, `Angle`, `X`, `Height`.
+
+2. In A13 to A19 type `0` to `6`.
+
+3. In row 13 type these four formulas:
+
+   | Cell | Formula | What it gives |
+   |---|---|---|
+   | B13 | `=BaseRadius + RollerRadius + Lift / 2 * (1 - cos(30 deg * A13))` | from the shaft to the middle of the roller |
+   | C13 | `=1 deg * (90 - DwellHigh / 2 - RiseAngle * (1 - A13 / 6))` | direction, seen from the shaft |
+   | D13 | `=B13 * cos(C13)` | the point, sideways |
+   | E13 | `=B13 * sin(C13) + BaseRadius + RollerRadius` | the point, above the lowest place of the path |
+
+4. Select B13 to E13, **Ctrl+C**. Select B14 to E19, **Ctrl+V**. Each copy reads its own row.
+
+</Steps>
+
+:::tip[Check it]
+| Step | Distance | Angle | X | Height |
+|---|---|---|---|---|
+| 0 | 50.00 | -60° | 25.00 | 6.70 |
+| 3 | 60.00 | 0° | 60.00 | 50.00 |
+| 6 | 70.00 | 60° | 35.00 | 110.62 |
 :::
 
-## Part 3: Creating the Parameter Spreadsheet
+Why **Height** and not simply Y? In a sketch a size is always positive. Measured from the lowest point of the path, no height is negative.
+
+## Part 2: The Path of the Roller
 
 <InArticleAd />
 
-
-### Building Your Parameter Table
-
-<Steps>
-
-1. **Switch to Spreadsheet workbench**
-
-   Use the workbench dropdown at top
-
-2. **Insert a spreadsheet**
-
-   Spreadsheet → Create Spreadsheet
-
-   A "Spreadsheet" object appears in the left tree
-
-3. **Double-click to open the spreadsheet**
-
-   Click on "Spreadsheet" in the tree
-
-</Steps>
-
-### Entering Parameters
-
-<Tabs>
-<TabItem label="Setup">
-
-In the spreadsheet, create this parameter table:
-
-| Cell | Value | Meaning |
-|------|-------|---------|
-| **A1** | Parameter | Header |
-| **B1** | Value | Header |
-| **C1** | Unit | Header |
-| **A2** | BaseCircleRadius | Parameter name |
-| **B2** | 40 | Numeric value |
-| **C2** | mm | Unit (documentation) |
-| **A3** | Lift | Parameter name |
-| **B3** | 20 | Numeric value |
-| **C3** | mm | Unit |
-| **A4** | PrimeCircleRadius | Parameter name |
-| **B4** | =B2+B3 | Formula |
-| **C4** | mm | Unit |
-| **A5** | RollerRadius | Parameter name |
-| **B5** | 10 | Numeric value |
-| **C5** | mm | Unit |
-| **A6** | CamThickness | Parameter name |
-| **B6** | 15 | Numeric value |
-| **C6** | mm | Unit |
-| **A7** | ShaftDiameter | Parameter name |
-| **B7** | 20 | Numeric value |
-| **C7** | mm | Unit |
-| **A8** | ShaftRadius | Parameter name |
-| **B8** | =B7/2 | Formula |
-| **C8** | mm | Unit |
-| **A9** | RiseAngle | Parameter name |
-| **B9** | 120 | Numeric value |
-| **C9** | deg | Unit |
-| **A10** | DwellAngle1 | Parameter name |
-| **B10** | 60 | Numeric value |
-| **C10** | deg | Unit |
-| **A11** | ReturnAngle | Parameter name |
-| **B11** | 120 | Numeric value |
-| **C11** | deg | Unit |
-| **A12** | DwellAngle2 | Parameter name |
-| **B12** | 60 | Numeric value |
-| **C12** | deg | Unit |
-
-</TabItem>
-<TabItem label="Creating Aliases">
-
-**Why Aliases?**
-
-Aliases let you reference cells by descriptive names instead of cell addresses like "B2", making formulas readable and maintainable.
-
-**Create aliases for all parameter values:**
+If you draw lines and arcs in one go, FreeCAD ties them together while you draw. Here we place each piece a little beside its final place, and the table puts it right.
 
 <Steps>
 
-1. Click cell **B2**
-2. Right-click → **Properties**
-3. In "Alias" field, type: `BaseCircleRadius`
-4. Click **OK**
+1. **A sketch with no body.** Click the tab of the 3D view, then an empty place in it. Workbench **Sketcher**, **New Sketch**, **XY-plane**, **OK**.
 
-5. Repeat for each parameter value in column B:
-   - B3: `Lift`
-   - B4: `PrimeCircleRadius`
-   - B5: `RollerRadius`
-   - B6: `CamThickness`
-   - B7: `ShaftDiameter`
-   - B8: `ShaftRadius`
-   - B9: `RiseAngle`
-   - B10: `DwellAngle1`
-   - B11: `ReturnAngle`
-   - B12: `DwellAngle2`
+2. **Two dwells.** While the follower stands still, the distance to the shaft is the same. That is an arc round the origin. **Arc From Center**, twice, both on the origin: a short arc below, a short arc above.
+
+3. **The same on both sides.** Click the two ends of an arc, then the green axis, and press **S** (Symmetric). The same for the other arc.
+
+4. **How far from the shaft.** **Dimension** (**D**) on the lower arc, `=Spreadsheet.BaseRadius + Spreadsheet.RollerRadius`. On the upper arc `=Spreadsheet.BaseRadius + Spreadsheet.RollerRadius + Spreadsheet.Lift`.
+
+5. **The lowest point.** **Point**, click on the lower arc near the green axis. Then the point, the green axis and **C**.
+
+6. **Where each dwell ends.** **Dimension** from the lowest point to the right end of each arc. Place the number **beside** the points, so that it measures the height: `=Spreadsheet.E13` for the lower arc, `=Spreadsheet.E19` for the upper one.
+
+7. **Five points between them.** **Point**, five times, roughly along a round line on the right side.
+
+8. **Their places from the table.** For each point two sizes. From the origin, with the number **below**: its X. From the lowest point, with the number **beside**: its height. Point 1 takes `=Spreadsheet.D14` and `=Spreadsheet.E14`, point 2 takes row 15, and so on to row 18. The panel says **Fully constrained**.
 
 </Steps>
 
-Now you can use `Spreadsheet.BaseCircleRadius` anywhere in your model!
+### Six arcs, one smooth line
 
-</TabItem>
-<TabItem label="Calculated Parameters">
+<Steps>
 
-**Notice the formulas in B4 and B8:**
+1. **Arc From Three Points**, six times: from one point to the next, then a click between them. The first begins at the end of the lower dwell, the last ends at the upper one.
 
-- **PrimeCircleRadius = BaseCircleRadius + Lift:** the maximum cam radius updates by itself when you change the base radius or the lift. Parametric design stores relationships, not fixed values.
-- **ShaftRadius = ShaftDiameter / 2:** a change of shaft diameter reaches the shaft radius by itself.
+2. **Smooth.** Click two neighbors and then the point where they meet, and press **T** (Tangent). Do this six times, from the lower dwell up. The last joint needs no click: it comes out right by itself. **Fully constrained** again.
 
-:::tip[Spreadsheet Best Practices]
-- **Use formulas for derived values** - Don't duplicate manual entries
-- **Document with units** - Column C helps you remember what each value represents
+3. **The way back is the way out.** In the list **Elements** click the first of the five points, then hold **Shift** and click the last arc. **Symmetry** (**Z**, **S**), then the green axis. With **Create symmetry constraints** ticked, the left side follows the right one.
+
+4. **OK**. Click the sketch in the tree, **F2**, `RollerPath`, save.
+
+</Steps>
+
+:::tip[Check it]
+Change `Lift` to 10: the path gets rounder. Set it back to 20. Seven points and six arcs follow the law to within 0.011 mm. That is less than a good milling machine can hold.
 :::
 
-</TabItem>
-</Tabs>
+If round edges look like pencils on your screen, set [smooth curves](/education/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism/#once-before-the-first-part-smooth-curves) once. It stays for every file.
 
-**Close the spreadsheet** when done (click the Close button).
-
-## Part 4: Designing the Cam Profile
+## Part 3: The Cam
 
 <InArticleAd />
 
+### From the path to the edge
 
-### Understanding Cam Profile Design
+<Steps>
 
-For a roller follower, the exact method designs the pitch curve, the path of the roller center, and moves it inward by the roller radius to get the cam surface, so the roller keeps contact through the cycle. The B-spline option below sketches the surface directly as $R_b + s(\theta)$: through five points it stays within 0.3 mm of that curve, and that curve is within about 0.4 mm of the exact surface. The single-arc option used in the steps is simpler but is not harmonic motion: its radius at 60° is 45.7 mm, not 50 mm, and it is up to 5.1 mm inside the harmonic curve.
+1. Workbench **Part Design**, **New Body**, **F2**, `Cam`.
 
-### Design Approach
+2. Click `RollerPath` in the tree, then **Sub-Shape Binder**. The body now has its own live copy of the path.
 
-<Tabs>
-<TabItem label="Motion Mathematics">
+3. Click `Binder`. In its properties set **Offset** to `=-Spreadsheet.RollerRadius`. The curve moves in by one roller radius: this is the edge of the cam.
 
-**Simple Harmonic Motion Rise:**
+4. Hide `RollerPath` with **Space**. Click `Binder`, **Pad** `=Spreadsheet.CamThickness`, **OK**.
 
-For a smooth velocity during rise, we use simple harmonic motion. It is simple to model; at high speed a cycloidal law is better, because harmonic motion has a step in acceleration at each end of the rise:
+5. **No sharp edge.** Click the top face, press **5** to look from below, hold **Ctrl** and click the lower face. **Chamfer** `0.5` mm.
 
-$$
-s(\theta) = L \times \left[1 - \cos\left(\frac{\pi \times \theta}{\theta_{\text{rise}}}\right)\right] / 2
-$$
+</Steps>
 
-**Where:**
-- $s$ = follower displacement from base position
-- $\theta$ = current cam angle from start of rise
-- $\theta_{\text{rise}}$ = total rise angle (120°)
-- $L$ = total lift (20mm)
+### Hub, bore and set screw
 
-**Cam Radius at Angle θ:**
+<Steps>
 
-$$
-R(\theta) = R_b + s(\theta)
-$$
+1. **The hub.** **New Sketch** on the **XY-plane**, a **Circle** on the origin, `30`. **OK**, **Pad** `=Spreadsheet.CamThickness + 12`.
 
-**Where:**
-- $R_b$ = base circle radius
+2. **The bore.** **New Sketch** on the **XY-plane**, a **Circle** on the origin, `=Spreadsheet.ShaftDiameter + Spreadsheet.Clearance`. **OK**, **Pocket**, *Symmetric*, *Through all*. The cam slides on by hand.
 
-**Key Points for 120° Rise:**
+3. Click the top face of the hub. Press **5**, hold **Ctrl** and click the rim of the bore. **Chamfer** `0.5` mm.
 
-| Angle | Displacement | Radius |
-|-------|--------------|--------|
-| 0° | 0 mm | 40 mm |
-| 30° | 2.93 mm | 42.93 mm |
-| 60° | 10 mm | 50 mm |
-| 90° | 17.07 mm | 57.07 mm |
-| 120° | 20 mm | 60 mm |
+4. **The set screw.** **New Sketch** on the **YZ-plane**. A **Circle** on the blue axis, any size, its center `=Spreadsheet.CamThickness + 6` high. **OK**.
 
-</TabItem>
-<TabItem label="Sketching Strategy">
+5. **Hole**: **Standard** *ISO metric regular*, **Size** `M4x0.7`, **Hole type** *Threaded*, **Class** `6H`, **Depth** `16`. Tick **Switch direction** and **Model Thread**, **OK**. The turns are cut for real.
 
-**Two Approaches:**
+6. **A mark where the rise begins.** Click the top of the cam, **New Sketch**, **View Section**: it cuts off what stands above. A **Circle** of `3`, its center `33` from the origin, and sideways `=33 * cos(Spreadsheet.C13)`. Keep it below the red axis. **OK**, **Pocket** `1` mm. Without this mark nobody can set the machine.
 
-- **Option A, B-spline through calculated points (accurate):** calculate positions from the motion law at key angles and join them with a smooth B-spline.
-- **Option B, circular arc approximation (simplified, used here):** circular arcs stand in for the smooth curves. They are easier to construct and constrain, and acceptable for demonstration and low-speed use.
+7. Color it teal, `#0f9d94`: **Ctrl+D**, **Appearance**, **Diffuse color**. Teal is the part you turn.
 
-:::note[Production vs. Learning]
-Professional cam design often uses specialized software or Python scripts to generate exact profiles from motion equations. For learning FreeCAD fundamentals, we'll use the approximation method to focus on CAD techniques rather than mathematical complexity.
+</Steps>
+
+:::tip[Check it]
+**Mass Properties**, the small weight in the toolbar: **101.8 ml**.
 :::
 
-</TabItem>
-<TabItem label="Construction Plan">
-
-**Cam Profile Construction:**
-
-- **Base circle:** centered at the origin, radius BaseCircleRadius (40mm), the reference for the base position
-- **Rise (0° to 120°):** a smooth curve from 40mm to 60mm radius, an arc or a B-spline
-- **High dwell (120° to 180°):** an arc at PrimeCircleRadius (60mm) centered on the origin, so the follower stays at maximum lift
-- **Return (180° to 300°):** the mirror of the rise, from 60mm back to 40mm
-- **Low dwell (300° to 360°):** an arc at BaseCircleRadius (40mm) that completes the cycle
-- **Shaft hole:** a circle at the origin, radius ShaftRadius (10mm)
-
-</TabItem>
-</Tabs>
-
-### Step-by-Step: Cam Profile Sketch
-
-<Steps>
-
-1. **Create a Body**
-
-   - In the **Part Design workbench**, click **New Body**
-   - Right-click → Rename → type `Cam`
-
-2. **Create a Sketch**
-
-   - Select the "Cam" body, click **New Sketch**, select **XY_Plane** (top view for cam profile), **OK**
-
-   FreeCAD changes to the **Sketcher workbench** by itself
-
-</Steps>
-
-### Drawing the Base Circle
-
-<Steps>
-
-1. **Draw the base circle**
-
-   - Click **Circle tool** (or press G, C)
-   - Click at the **origin** (look for white/yellow dot at center)
-   - Move mouse outward
-   - Click to complete circle
-   - Press **Escape**
-
-2. **Constrain the radius**
-
-   - Click **Radius constraint** tool
-   - Click the **circle**
-   - Click the **ƒx** button in the dimension dialog
-   - Type: `Spreadsheet.BaseCircleRadius`
-   - Press **Enter**
-
-   Now select the circle and press **G, N** to make it construction geometry. The base circle is only a reference: the closed cam outline is built from the four sections below, and a full circle left inside that outline would be padded as a hole.
-
-</Steps>
-
-### Drawing the Rise Section
-
-<Tabs>
-<TabItem label="Construction Lines">
-
-We'll use construction geometry to establish angular positions:
-
-<Steps>
-
-1. **Draw horizontal reference line**
-
-   - **Line tool** (press G, L)
-   - Draw from origin horizontally to the right
-   - Press **Escape**
-
-2. **Make it construction geometry**
-
-   - Select the line
-   - Press **G, N** (toggles construction mode)
-   - Line turns blue (construction)
-
-3. **Constrain it horizontal**
-
-   - Select the line
-   - Press **H** key
-   - Now it's locked horizontal
-
-4. **Set the length**
-
-   - **Distance constraint** on line length
-   - Type: `70` mm (extends beyond prime circle)
-
-</Steps>
-
-This horizontal line at 0° is our angular reference.
-
-</TabItem>
-<TabItem label="Rise Arc (Simplified)">
-
-**Simplified approach using a single arc:**
-
-<Steps>
-
-1. **Draw arc from base to prime circle**
-
-   - **Arc tool** (or press G, A)
-   - Click at angle 0°, radius 40mm (on base circle, at horizontal line)
-   - Click at angle 120°, radius 60mm (estimate position)
-   - Click a third point to define arc curvature
-   - Press **Escape**
-
-2. **Constrain start point**
-
-   - **Point on object:** arc start point → horizontal reference line
-   - **Tangent at the point:** click the arc **start point**, then the **base circle**, press **T**. This puts the point on the circle and makes the rise leave it smoothly, so the point is at 0°, 40mm radius
-   - Do not add a separate coincident of the start point with the base circle, or an edge-to-edge tangent: either repeats this one, and FreeCAD 1.1 reports a redundant constraint and will not pad
-
-3. **Constrain end point angle**
-
-   - Draw construction line from origin at 120° angle
-   - **Angle constraint:** 120° relative to horizontal, and a length of `70` mm, so the line has nothing loose
-   - **Point on object:** Arc end point → this 120° line
-
-4. **Constrain end point radius**
-
-   - **Distance constraint** from origin to arc endpoint
-   - Click **ƒx** button
-   - Type: `Spreadsheet.PrimeCircleRadius`
-   - Press **Enter**
-
-</Steps>
-
-</TabItem>
-<TabItem label="Rise Spline (Advanced)">
-
-**For more accurate harmonic motion (optional):**
-
-<Steps>
-
-1. **Calculate and place points**
-
-   Using the table from earlier:
-   - Point 1: 0°, 40mm radius
-   - Point 2: 30°, 42.93mm radius
-   - Point 3: 60°, 50mm radius
-   - Point 4: 90°, 57.07mm radius
-   - Point 5: 120°, 60mm radius
-
-2. **Use Point tool**
-
-   Place points at each calculated position
-
-3. **Constrain each point**
-
-   - Distance from origin (radius)
-   - Angle from horizontal (use construction lines)
-
-4. **Connect with B-spline**
-
-   - **B-Spline From Knots** (G, B, I): it passes through the points you click
-   - Click each point in sequence
-   - Press **Escape** when complete
-   - Not the plain **B-Spline** tool: it uses the points as control points, and the curve misses the three middle ones
-
-</Steps>
-
-This creates a smooth curve close to the harmonic motion law: in FreeCAD 1.1, through these five points, it stays within 0.28 mm of $R_b + s(\theta)$.
-
-</TabItem>
-</Tabs>
-
-### Drawing the High Dwell
-
-<Steps>
-
-1. **Draw arc at prime circle radius**
-
-   - **Arc tool**
-   - Center at **origin**
-   - Start at 120° (end of rise)
-   - End at 180° (start of return)
-
-2. **Constrain the arc**
-
-   - **Coincident:** Arc center → origin
-   - **Coincident:** Arc start → Rise section end
-   - **Point on object:** Arc end → a construction line at 180° (angle and a length of `70` mm, as at 120°)
-   - No radius constraint: the rise end already sits at PrimeCircleRadius, so a radius here repeats it and the solver reports a redundant constraint
-
-</Steps>
-
-High dwell maintains follower at maximum lift while cam rotates 60°.
-
-### Drawing the Return Section
-
-<Tabs>
-<TabItem label="Mirror Approach">
-
-**Easiest method: Mirror the rise section**
-
-<Steps>
-
-1. **Create symmetry axis**
-
-   - Draw a construction line through origin
-   - **Angle constraint:** 150° from the horizontal reference (the middle of the high dwell, so that 0° maps to 300° and 120° maps to 180°)
-
-2. **Select rise geometry**
-
-   - Select the rise arc (or spline and all points if using advanced method)
-
-3. **Apply symmetry constraint**
-
-   - **Symmetry constraint** tool
-   - Select rise geometry
-   - Create mirrored copy about the 150° axis
-
-4. **Position correctly**
-
-   The mirrored section should span 180° to 300°
-
-</Steps>
-
-Check the solver after the mirror. If it reports a degree of freedom, or the Pad later fails with "Wire is not closed", delete the copy and draw the return by hand (next tab). The hand-drawn return was the one checked in FreeCAD 1.1.
-
-</TabItem>
-<TabItem label="Manual Construction">
-
-**Alternative: Draw return section manually**
-
-<Steps>
-
-1. **Draw return arc**
-
-   - Arc from 180° position (60mm radius) to 300° position (40mm radius)
-
-2. **Constrain endpoints**
-
-   - Start: Coincident to high dwell end
-   - End: Point on object, a construction line at 300° (angle and a length of `70` mm)
-
-3. **Make it the mirror of the rise**
-
-   - Click the arc **end point**, then the **base circle**, press **T**: tangent at the point, which also puts the end at BaseCircleRadius
-   - No radius constraints: the start radius comes from the dwell, the end radius from the tangent
-
-</Steps>
-
-</TabItem>
-</Tabs>
-
-### Drawing the Low Dwell
-
-<Steps>
-
-1. **Draw arc at base circle radius**
-
-   - **Arc tool**
-   - Center at **origin**
-   - Start at 300° (end of return)
-   - End at 360° (0°, completing the cycle)
-
-2. **Constrain the arc**
-
-   - **Coincident:** Arc start → Return section end
-   - **Coincident:** Arc end → Rise section start
-   - **Point on object:** Arc center → the horizontal reference line
-
-</Steps>
-
-The profile is now a closed curve. Both ends of this arc already lie on the base circle, so a radius, or a center on the origin, would repeat a rule; the center on the reference line is the one rule it still needs.
-
-### Adding the Shaft Hole
-
-<Steps>
-
-1. **Draw center hole**
-
-   - **Circle tool**
-   - Click at **origin**
-   - Draw small circle
-   - Press **Escape**
-
-2. **Constrain the hole**
-
-   - **Coincident:** Circle center → Origin
-   - **Radius constraint** → Click **ƒx** → `Spreadsheet.ShaftRadius`
-
-</Steps>
-
-### Finalizing the Sketch
-
-<Steps>
-
-1. **Check the solver**
-
-   Look at "Solver Messages" panel:
-   - It must say **"Fully constrained"**. A cam with a free degree can open on the next recompute, and the Pad then fails with "Wire is not closed"
-   - Profile should be closed (no gaps)
-
-2. **Visual verification**
-
-   The cam profile should show:
-   - Circular base section (300° to 360°/0°)
-   - Rising curve (0° to 120°)
-   - Circular top section (120° to 180°)
-   - Descending curve (180° to 300°)
-
-3. **Close the sketch**
-
-   Click the **Close** button in the toolbar
-
-</Steps>
-
-## Creating the 3D Cam
+## Part 4: The Base and its Bush
 
 <InArticleAd />
 
+- **Plate 213 x 120 x 8 mm.** Its back edge follows the lift.
+- **A boss, 30 mm across and 12 mm high,** with a seat for the bush.
+- **A bronze bush.** Steel turns in bronze for years. In aluminum it would eat itself a wide hole.
+- **Six holes:** four for the table, and two from below that hold the guide.
 
 <Steps>
 
-1. **Select the cam sketch**
+1. **Where does the guide stand?** One more line in the table, row 11: `GuidePlace`, and in B11 `=BaseRadius + RollerRadius + Lift + 59`. Give B11 the alias `GuidePlace`. It shows 129.
 
-   Click on the sketch in the tree (under Cam body)
+2. **The plate.** Hide the cam. **New Body**, `Base`, **New Sketch** on the **XY-plane**. **Rectangle** (**G**, **R**), then **U** for round corners. Two corners, then the radius `8`. **Dimension**, each time from the origin to an edge: both sides `60`, front `50`, back `=Spreadsheet.GuidePlace + 34`. **OK**, **Pad** `8` mm.
 
-2. **Apply Pad operation**
+3. **The boss.** The top face, **New Sketch**, a **Circle** on the origin, `30`. **OK**, **Pad** `12` mm.
 
-   - Click **Pad** tool in Part Design toolbar
-   - In the Pad panel (left side):
-     - Type: **Dimension**
-     - Length: Click **ƒx** → Type `Spreadsheet.CamThickness`
-   - Click **OK**
+4. **The seat.** The top of the boss, **New Sketch**, a **Circle** on the origin, any size. **OK**. **Hole**: **Depth type** *Through all*, **Head type** *Counterbore*. **Diameter** `16`, **Head diameter** `18`, **Head depth** `14.5`.
 
-3. **View your cam**
+5. **Four screws for the table.** The top of the plate, **New Sketch**. **G**, **N**, **External geometry** on the face, **G**, **N**. A **Circle** on the center of each round corner, any size. **OK**. **Hole**: *Through all*, *Counterbore*, `4.5`, `8`, `4.6`.
 
-   - Press **V** then **F** to fit all
+6. **Two screws for the guide.** Press **5**, click the plate, **New Sketch**. Two **Circles**, the same on both sides (**S**), `34` apart, and `=Spreadsheet.GuidePlace + 12` from the origin. **OK**. **Hole** with the same values.
 
-   **Check it:** one solid 15 mm thick. In the sketch, **Tools → Measure** from the origin to the profile reads 40.0 mm on the low dwell and 60.0 mm on the high dwell. On the single-arc rise the radius at 60° is 45.7 mm (the harmonic law gives 50.0 mm; the B-spline option gives 50.0). If a Pad that worked fails after a change, the sketch was not fully constrained.
+7. **No sharp edge.** The upper rim of the plate, **Ctrl** and its lower rim, **Ctrl** and the top of the boss. **Chamfer** `0.5` mm. It stays grey: it stands still.
+
+8. **The bush** is a bought part. **New Body**, `Bush`. Two **Circles** on the origin of the **XY-plane**, `18` and `=Spreadsheet.ShaftDiameter`. **Pad** `15` mm. Both **outer** rims, **Chamfer** `0.5` mm: this leads it into its seat. Color `#b8792f`.
 
 </Steps>
 
-## Part 5: Creating the Follower System
+The bush is 15 mm long and its seat only 14.5 mm deep. So half a millimeter stays out, and the cam rubs on bronze.
 
-<InArticleAd />
-
-
-### Follower Design Intent
-
-<Card title="🔧 Follower Assembly Components" icon="puzzle">
-
-The follower system consists of three parts:
-
-- **Roller:** a cylinder that rolls on the cam surface, for low friction.
-- **Follower stem:** a rectangular bar that slides vertically and carries the motion to the load.
-- **Guide mount** (part of the frame): it stops sideways motion and allows only vertical sliding.
-
-</Card>
-
-### Creating the Roller
-
-<Steps>
-
-1. **Create new Body**
-
-   - Part Design workbench, **New Body**, rename it `Roller`
-
-2. **Create Sketch on XZ_Plane**
-
-   Why XZ? The roller axis is parallel to the cam shaft (Z-axis), and a revolve needs a sketch plane that contains the axis
-
-   - Select Roller body, **New Sketch** → **XZ_Plane**
-
-3. **Draw roller profile**
-
-   - **Rectangle tool**
-   - First corner at the **origin**, opposite corner up and to the right (we'll position the roller in assembly)
-   - This rectangle is half of the roller cross-section: its left edge lies on the rotation axis
-   - Press **Escape**
-
-4. **Constrain the rectangle**
-
-   - **Coincident constraint:** Bottom left corner → Origin (puts the left edge on the rotation axis)
-   - **Distance constraint:** Height: Click **ƒx** → `Spreadsheet.CamThickness`
-   - **Distance constraint:** Width: Click **ƒx** → `Spreadsheet.RollerRadius`
-
-5. **Check and close sketch**
-
-   - Solver: Fully constrained
-   - Close
-
-</Steps>
-
-### Creating 3D Roller with Revolve
-
-<Tabs>
-<TabItem label="What is Revolve?">
-
-<Card title="📦 Revolve Operation" icon="document">
-
-**Revolve** makes a solid by turning a 2D profile about an axis, as a lathe does. Use it for any rotationally symmetric part: cylinders, shafts, pulleys, wheels.
-
-</Card>
-
-</TabItem>
-<TabItem label="Applying Revolve">
-
-<Steps>
-
-1. **Select the roller sketch** in the tree
-
-2. **Click Revolve tool** in Part Design toolbar
-
-3. **In the Revolve panel:**
-   - Axis: Select **Vertical sketch axis** (the Z-axis)
-   - Angle: `360°` (full rotation)
-   - Symmetric to plane: Off
-
-4. **Click OK**
-
-</Steps>
-
-</TabItem>
-</Tabs>
-
-### Creating the Follower Stem
-
-<Steps>
-
-1. **Create new Body**
-
-   - **New Body** → Rename: `FollowerStem`
-
-2. **Create Sketch on XY_Plane** (the plane of the cam, so that the stem moves toward and away from the cam center)
-
-3. **Draw stem profile**
-
-   - **Rectangle tool**
-   - Draw vertical rectangle
-   - Width: 15mm
-   - Height: 90mm (long enough for full stroke plus clearance)
-   - Position: Centered horizontally, extending upward from around Y=40
-
-4. **Constrain the rectangle**
-
-   - **Horizontal distance:** origin to the left edge `7.5` mm (centers it; two edges symmetric about the axis would repeat a rule of the Rectangle tool)
-   - **Distance constraint:** Bottom edge from origin: `40` mm
-   - **Distance constraint:** Width: `15` mm
-   - **Distance constraint:** Height: `90` mm
-   - **Roller pin hole:** a circle of radius `3` mm on the Y axis, `50` mm above the origin (the lowest roller center: BaseCircleRadius + RollerRadius)
-
-5. **Close sketch**
-
-6. **Pad the stem**
-
-   - Pad tool
-   - Length: `10` mm (the bar thickness, in the Z direction)
-   - OK
-
-</Steps>
-
-### Optional: Connecting the Roller to Stem
-
-<Tabs>
-<TabItem label="Simple Approach">
-
-In the assembly the roller turns on the stem's pin hole with a Revolute joint, without a separate pin part. This keeps the focus on cam motion.
-
-</TabItem>
-<TabItem label="Advanced: Add Pin">
-
-For more realism:
-
-<Steps>
-
-1. Create another Body: `RollerPin`
-
-2. Sketch a circle (pin cross-section) on appropriate plane
-
-3. Revolve to create cylindrical pin
-
-4. Position to connect roller to stem in assembly
-
-</Steps>
-
-</TabItem>
-</Tabs>
-
-## Part 6: Creating the Base Frame
-
-<InArticleAd />
-
-
-### Frame Design Intent
-
-The frame provides:
-- **Cam shaft bearing** - Fixed pivot for cam rotation
-- **Follower guide** - Constrains follower to vertical motion only
-- **Structural base** - Rigid reference for entire mechanism
-
-### Creating the Frame
-
-<Steps>
-
-1. **Create new Body**
-
-   - **New Body** → Rename: `Frame`
-
-2. **Create Sketch on XY_Plane**
-
-3. **Draw base plate**
-
-   - **Rectangle tool**
-   - Width: 150mm
-   - Height: 100mm
-   - Centered at origin
-
-   - **Symmetric constraint:** bottom left corner, top right corner, then the origin
-   - **Distance constraints:** Width = `150` mm, Height = `100` mm
-
-4. **Add cam shaft hole**
-
-   - **Circle tool** at origin
-   - **Coincident:** Circle center → Origin
-   - **Radius constraint** → `Spreadsheet.ShaftRadius + 0.5` (add clearance)
-
-   Note: You can type the formula directly or use a fixed value like `10.5` mm
-
-5. **Add follower guide slot**
-
-   - Draw two vertical parallel lines for guide rails
-   - Position: X = ±10 mm (creates 20mm wide slot for 15mm stem + clearance)
-   - Height: 100mm (full range of motion)
-
-   - **Symmetric:** Left and right lines about Y-axis
-   - **Distance between:** `20` mm
-   - Make both lines construction geometry (**G, N**): open lines cannot be padded. They mark where the guide rails go. To model real rails, draw each one as a narrow closed rectangle in a second sketch and pad it.
-
-6. **Close sketch**
-
-7. **Pad the frame**
-
-   - Pad tool
-   - Length: `20` mm
-   - OK
-
-</Steps>
-
-## Part 7: Assembly
-
-<InArticleAd />
-
-
-In the assembly the cam may only turn, the follower may only slide vertically, and the roller is placed so that it touches the cam surface.
-
-### Assembly Strategy
-
-<Card title="🎯 Assembly Constraints Plan" icon="rocket">
-
-1. **Frame:** grounded (ground link)
-2. **Cam:** Rotates about Z-axis through shaft hole
-3. **Follower Stem:** Constrained to vertical (Y-direction, in the plane of the cam) translation only, one layer above the cam
-4. **Roller:** turns in the stem's pin hole, in the layer of the cam, and contacts the cam surface
-
-These steps use the Assembly workbench built into FreeCAD 1.0 and later, run in 1.1.
-
-</Card>
-
-### Creating the Assembly
-
-<Tabs>
-<TabItem label="Setup">
-
-<Steps>
-
-1. **Switch to Assembly workbench**
-
-   Use workbench dropdown
-
-2. **Create new assembly**
-
-   Assembly → **New Assembly**
-
-   An assembly container appears in the tree
-
-3. **Add parts**
-
-   **Insert Component** (**I**):
-   - Frame
-   - Cam
-   - FollowerStem
-   - Roller
-
-</Steps>
-
-</TabItem>
-<TabItem label="Fixing Frame">
-
-<Steps>
-
-1. **Select Frame** in assembly tree
-
-2. **Ground it**
-
-   Click **Toggle Grounded** (**G**)
-
-3. **Frame is now locked in place**
-
-   This serves as the ground reference for all motion
-
-</Steps>
-
-:::note[Why Fix the Frame?]
-Every mechanism needs a fixed reference point. The frame provides this ground link from which all other motion is measured and controlled.
+:::tip[Check it]
+Base **205.8 ml**, bush **2.11 ml**.
 :::
 
-</TabItem>
-<TabItem label="Cam Rotation">
-
-**Allow cam to rotate about shaft:**
-
-<Steps>
-
-1. **Revolute Joint** (**R**)
-
-2. **Pick** the shaft hole edge on the front face of the frame, then the shaft hole edge on the back face of the cam
-
-   The cam now lies on the frame and turns about the shaft axis
-
-</Steps>
-
-**Test:** Try rotating the cam manually in the assembly view - it should spin about the Z-axis!
-
-</TabItem>
-<TabItem label="Follower Translation">
-
-**Constrain follower to vertical motion only:**
-
-<Steps>
-
-1. **Distance Joint** (**D**): the front face of the frame, then the back face of the stem, Distance `15` mm (CamThickness). The stem lies flat, one cam thickness above the frame, so it passes over the cam
-
-2. **Distance Joint**: the left side face of the frame, then the left side face of the stem, Distance `67.5` mm (75 less 7.5). The stem stays on the Y axis
-
-   Two flat faces at a fixed distance stay parallel. These two joints leave the stem one motion: along Y
-
-</Steps>
-
-**Goal:** Follower can slide up and down (Y-axis) but cannot move sideways or rotate
-
-</TabItem>
-<TabItem label="Roller Position">
-
-**Position roller at bottom of stem:**
-
-<Steps>
-
-1. **Revolute Joint**: the pin hole edge on the back face of the stem, then the circular edge of the top face of the roller
-
-2. The roller now hangs under the stem, in the layer of the cam
-
-3. **Adjust height:** drag the stem down until the roller just touches the cam
-
-</Steps>
-
-</TabItem>
-<TabItem label="Testing Motion">
-
-**Manual motion verification:**
-
-<Steps>
-
-1. **Rotate cam slowly** in the assembly
-
-   Grab the cam and rotate it incrementally
-
-2. **Manually adjust follower height** to maintain roller contact with cam
-
-   As cam rotates through rise, move follower up
-   During dwell, keep follower stationary
-   During return, move follower down
-
-3. **Observe the cycle:**
-
-   - 0° to 120°: Follower rises
-   - 120° to 180°: Follower stays high (dwell)
-   - 180° to 300°: Follower descends
-   - 300° to 360°: Follower stays low (dwell)
-
-</Steps>
-
-**Check it:** **Tools → Measure** on the cam shaft edge and the roller edge gives the axis distance. In FreeCAD 1.1 this model read 50.0 mm with the low dwell under the roller and 70.0 mm with the high dwell: a lift of 20.0 mm. The stem stayed on the Y axis wherever it was dragged. If the roller passes through the stem, the stem is in the cam's layer: check the 15 mm Distance joint.
-
-:::tip[Assembly Workbench Limitations]
-FreeCAD's Assembly workbench doesn't automatically simulate continuous contact between cam and follower. For full motion simulation, you would need:
-- Dedicated cam simulation software
-- FreeCAD plugins for contact analysis
-- Export to dynamics software (e.g., Adams, RecurDyn)
-
-For learning and design verification, manual positioning demonstrates the motion principle.
-:::
-
-</TabItem>
-</Tabs>
-
-## Part 8: Technical Drawing
+## Part 5: The Shaft
 
 <InArticleAd />
 
-
-### Creating Motion Documentation
-
-A cam drawing needs more than part views: it must also show the angular zones and the follower displacement, the motion that the geometry stores.
-
-### Step-by-Step: Cam Drawing
+Shaft and knob are one piece from a lathe. So we draw half of the outline and turn it round once.
 
 <Steps>
 
-1. **Switch to TechDraw workbench**
+1. Hide the others. **New Body**, `Shaft`, **New Sketch** on the **XZ-plane**. **Polyline** (**G**, **M**): from the origin to the right and up, with two steps, and back to the origin. Eight corners.
 
-2. **Create a page**
+2. **Three radii**, each time a side and the origin: the thin end `=Spreadsheet.PinDiameter / 2`, the bar `=Spreadsheet.ShaftDiameter / 2`, the knob `18`. **Three lengths:** `3`, `40`, `14`. **Fully constrained**, **OK**. **Revolution**, 360°, **OK**.
 
-   - **New Page From Template** (Insert Page in 0.21)
-   - Choose an A3 landscape template (need space for motion diagram)
+3. **A groove for the clip.** **New Sketch** on the **XZ-plane**, **View Section**. A **Rectangle** at the thin end: `3` from the axis, `1.6` up, `0.74` high, `2` wide. **OK**. **Groove**, 360°. These are the sizes of the standard for a clip of size 6.
 
-3. **Add cam top view**
+4. **A flat for the set screw.** **New Sketch** on the **XZ-plane**. A **Rectangle**: `=Spreadsheet.ShaftDiameter / 2 - 0.5` from the axis, `31.2` up, `10` high, `6` wide. **OK**, **Pocket**, *Symmetric*, *Through all*. The screw presses on a flat face, so the cam cannot slip, and the mark of the screw does not jam the bore.
 
-   - Select the Cam body, then **New View**
-   - Position in upper portion of page
-   - Scale: Choose appropriate scale (e.g., 1:1 or 2:1)
+5. Press **5**. The rim of the thin end, of the bar and of the knob, **Ctrl** for the second and the third. **Chamfer** `0.5` mm.
 
-   This shows the cam profile clearly
+6. **A grip.** The top face, **New Sketch**. A **Circle** on the red axis, `5` across and `19` from the origin. **OK**, **Pocket**, *Symmetric*, *Through all*. Click the pocket in the tree, **Polar Pattern**, **Occurrences** `12`.
 
-4. **Add cam section view**
-
-   - Insert Section View
-   - Shows cam thickness and shaft hole
-   - Position to the side
+7. The top face, **Chamfer** `0.8` mm. Color `#3c4650`: this is where you hold it.
 
 </Steps>
 
-### Annotating Motion Zones
+:::tip[Check it]
+**18.04 ml**.
+:::
 
-<Tabs>
-<TabItem label="Angular Dimensions">
+## Part 6: The Guide and its Lid
+
+<InArticleAd />
+
+The follower may go in and out, and nothing else. A straight groove with a lid does that. With the lid off you can put the follower in.
 
 <Steps>
 
-1. **Add angular dimension tool**
+1. **New Body**, `Guide`, **New Sketch** on the **XY-plane**. **Rectangle** with round corners, radius `3`. From the origin to the edges: `25`, `25`, `12`, `12`. **OK**, **Pad** `35.2` mm.
 
-   Select angular dimension from toolbar
+2. **The groove.** The top face, **New Sketch**. A **Rectangle** over the whole depth: `8.1` to each side, `16` to the front and to the back. **OK**, **Pocket** `10.3` mm. The stem is 16 wide, so it has a tenth of a millimeter at each side.
 
-2. **Dimension each motion zone**
+3. **The edges.** Both top faces and the three edges at the front of the groove, with **Ctrl**. **Chamfer** `0.5` mm. Then from behind (**4**) the three edges of the groove and from below (**5**) the whole face, **Chamfer** `0.5` mm.
 
-   - 0° to 120°: Rise zone
-   - 120° to 180°: High dwell
-   - 180° to 300°: Return zone
-   - 300° to 360°: Low dwell
+4. **Two threads below.** From below click the face, **New Sketch**. Two **Circles** on the red axis, each `17` from the origin. **OK**. **Hole**: *ISO metric regular*, `M4x0.7`, *Threaded*, **Class** `6H`, **Depth** `14`, tick **Model Thread**. Wait after each list until FreeCAD has finished, and read the values once more before **OK**.
 
-3. **Add text annotations**
+5. **Four threads above.** Click one of the two top faces, **New Sketch**. Four **Circles**. For each pair across the middle: both centers, the origin, **S**. The front two: **H**. The right two: **V**. Then `34` and `12`. **OK**. **Hole**, the same values.
 
-   Use Text tool to label:
-
-   **RISE (120°)**
-   - Lift: 20mm
-   - Motion: Simple Harmonic
-
-   **DWELL (60°)**
-   - Position: Maximum Lift
-
-   **RETURN (120°)**
-   - Motion: Simple Harmonic
-
-   **DWELL (60°)**
-   - Position: Base Circle
+6. **The lid.** **New Body**, `Lid`, the same outline: radius `3`, `25`, `25`, `12`, `12`. **Pad** `6` mm. On its top the same four **Circles**. **Hole**: *Through all*, *Counterbore*, `4.5`, `8`, `4.6`. The upper and the lower rim, **Chamfer** `0.5` mm.
 
 </Steps>
 
-</TabItem>
-<TabItem label="Key Dimensions">
+Both stay grey.
 
-**Add critical dimensions:**
+:::tip[Check it]
+Guide **37.05 ml**, lid **6.10 ml**. In all six threaded holes you see turns.
+:::
+
+## Part 7: The Follower
+
+<InArticleAd />
+
+### The stem
 
 <Steps>
 
-1. **Base circle radius**
+1. Hide the others. **New Body**, `Stem`, **New Sketch** on the **XY-plane**. A **Rectangle** from the red axis upward. A far corner to the green axis `8`, the far side `16`, a long side `=Spreadsheet.GuidePlace - Spreadsheet.BaseRadius - Spreadsheet.RollerRadius + 32`. **OK**, **Pad** `10` mm.
 
-   Radial dimension: 40mm
+2. **A round front.** **New Sketch** on the **XY-plane**, **View Section**. A **Circle** on the origin, `16`. **OK**, **Pad** `10` mm.
 
-2. **Prime circle radius**
+3. **A collar for the spring.** **New Sketch** on the **XY-plane**, **View Section**. A **Rectangle** with round corners of `1.5`: `13` to each side, `20` and `30` from the origin. **OK**, **Pad** `10` mm.
 
-   Radial dimension: 60mm
+4. From behind (**4**) the two upright edges at the far end, **Fillet** `1.5` mm. Then the whole upper face and, from below, the whole lower face, **Chamfer** `0.5` mm.
 
-3. **Lift**
+5. **The bore.** The top face, **New Sketch**, a **Circle** on the origin, `=Spreadsheet.PinDiameter`. **OK**, **Pocket**, *Symmetric*, *Through all*. It has the size of the pin, because the pin is pressed in.
 
-   Linear dimension showing 20mm difference
-
-4. **Shaft hole**
-
-   Diameter dimension: 20mm
-
-5. **Cam thickness**
-
-   Side view dimension: 15mm
+6. Color it violet, `#8d6bb8`: this is the motion you want.
 
 </Steps>
 
-</TabItem>
-</Tabs>
-
-### Creating Displacement Diagram
-
-<Card title="📊 Follower Displacement Diagram" icon="document">
-
-A displacement diagram plots follower displacement (0 to 20mm) against cam angle (0° to 360°): a rising curve from 0° to 120°, flat at 20mm to 180°, a falling curve to 300°, and flat at 0mm to 360°.
-
-</Card>
-
-<Tabs>
-<TabItem label="Manual Drawing">
+### Roller, pin and washer
 
 <Steps>
 
-1. **Create sketch on drawing page**
+1. **Roller.** **New Body**. Two **Circles** on the origin of the **XY-plane**, `=2 * Spreadsheet.RollerRadius` and `=Spreadsheet.PinDiameter + 0.1`. **Pad** `11` mm. Both outer rims, **Chamfer** `0.5` mm. Color `#a78bd0`.
 
-   Use TechDraw → Insert Sketch
+2. **RollerPin.** **New Body**, **New Sketch** on the **XZ-plane**. **Polyline** with six corners, closed on the origin: the pin below, the head on top. Radii `=Spreadsheet.PinDiameter / 2` and `6`, lengths `23.9` and `2`. **OK**, **Revolution**.
 
-2. **Draw axes**
+3. **Its groove.** The same small **Rectangle** as on the shaft: `3`, `1.5`, `0.74`, `2`. **Groove**. The upper rim of the head and the rim of the foot, **Chamfer** `0.5` mm. Color `#dde1e5`.
 
-   - Horizontal axis: 360 units (degrees)
-   - Vertical axis: 20 units (mm)
-
-3. **Plot the profile**
-
-   - Use Line and Arc tools to trace motion profile
-   - Mark key points: 0°, 120°, 180°, 300°, 360°
-
-4. **Label axes and zones**
+4. **Washer.** **New Body**, two **Circles**, `14` and `=Spreadsheet.PinDiameter + 0.1`. **Pad** `0.5` mm. Color `#b8792f`.
 
 </Steps>
 
-</TabItem>
-<TabItem label="Calculated Diagram">
+:::tip[Check it]
+Stem **19.16 ml**, roller **2.87 ml**, pin **1.40 ml**, washer **0.05 ml**.
+:::
 
-**For more accurate diagram:**
+## Part 8: The Spring
 
-Use the motion law formulas to calculate displacement at multiple angles, then plot:
+<InArticleAd />
 
-| Angle | Displacement |
-|-------|--------------|
-| 0° | 0 mm |
-| 30° | 2.93 mm |
-| 60° | 10 mm |
-| 90° | 17.07 mm |
-| 120° | 20 mm |
-| 180° | 20 mm |
-| 210° | 17.07 mm |
-| 240° | 10 mm |
-| 270° | 2.93 mm |
-| 300° | 0 mm |
-| 360° | 0 mm |
-
-Plot these points and connect smoothly.
-
-</TabItem>
-</Tabs>
-
-### Finalizing the Drawing
+Nothing ties the roller to the cam. On the way back only the spring brings it home. Its wire is 1.6 mm thick, and it has ten open turns. At each end one turn lies flat, and the end is ground, so it stands straight.
 
 <Steps>
 
-1. **Complete title block**
+1. **Its length** is one more line in the table, in row 21, below the points: `SpringLength`, and in B21 `=GuidePlace - BaseRadius - RollerRadius - 30`. Give B21 the alias `SpringLength`. It shows 49: the space between collar and guide with the follower at rest.
 
-   - Part name: "Cam Profile - Rise-Dwell-Return"
-   - Material: Steel, Aluminum, or as specified
-   - Scale: 1:1 or as appropriate
-   - Designer name and date
+2. **New Body**, `Spring`. **New Sketch** on the **XZ-plane**. A **Circle** on the red axis, `10.8` from the origin and `1.6` across. **OK**.
 
-2. **Add notes**
+3. **A second circle.** **New Sketch** on the **XZ-plane**, the same **Circle**, but `1.65` up.
 
-   ```
-   NOTES:
-   1. Motion profile: Simple harmonic rise and return
-   2. Break all sharp edges 0.5mm
-   3. Surface finish: Ra 1.6 on cam profile
-   4. Heat treat to Rc 50-55 (if steel)
+4. **A third.** The same again, `=Spreadsheet.SpringLength - 1.65` up. Draw all three before the first turn: later the turns are in the way.
+
+5. **The long piece.** Click the **second** sketch in the tree, **Additive Helix**. **Mode** *Height-Turns-Angle*, **Height** `=Spreadsheet.SpringLength - 3.3`, **Turns** `10`. **OK**. FreeCAD may need a few seconds.
+
+6. **The lower turn.** The first sketch, **Additive Helix**, **Pitch** `1.65`, **Height** `1.65`. The third sketch the same: the upper turn.
+
+7. **Ground flat.** **New Sketch** on the **XZ-plane**, **View Section**. Two **Rectangles** `10` by `4`, `5` from the axis: one just below the red axis, the other begins at `=Spreadsheet.SpringLength`. **OK**, **Groove**. Color `#c9ced4`.
+
+</Steps>
+
+:::tip[Check it]
+**1.60 ml**. Looked at from the side, both ends are flat.
+:::
+
+## Part 9: Parts You Buy
+
+<InArticleAd />
+
+The screw M4 x 12 and the clip are already in the four-bar's file. A standard part is drawn once and then copied.
+
+<Steps>
+
+1. **File → Open**, `FourBarLinkage`. If you did not build it, take the file <a href="/media/cad/four-bar/FourBarLinkage.FCStd" download>here</a>. If FreeCAD asks **Recompute now?**, press **Yes**. Click `Screw` in the tree, with **Ctrl** also `Clip`. **Ctrl+C**, **OK**.
+
+2. Click the tab `CamFollower`, **Ctrl+V**. Close the other file. Double-click `Screw` and press **F5**.
+
+3. **The set screw** is new: no head, so it disappears in the hub. ISO 4026 is its standard. **New Body**, `SetScrew`. A **Circle** on the origin of the **XY-plane**, `4`. **Pad** `8` mm. Both rims, **Chamfer** `0.4` mm.
+
+4. **The socket.** The top face, **New Sketch**, a **Hexagon** on the origin with one corner on the red axis. Two opposite sides `2` apart. **OK**, **Pocket** `2` mm.
+
+5. **Its thread.** **New Sketch** on the **XZ-plane**, **View Section**. **Polyline** with four corners: one space between two teeth, narrow inside, just below the lower end. The two slopes **Equal**, the angle between them `60`°. The narrow side is `0.17` high and `1.57` from the axis, the wide side `2.1` from the axis, and the middle `0.5` below the red axis. **OK**.
+
+6. **Subtractive Helix**: **Pitch** `0.7`, **Height** `9.5`. **OK**. Color `#3a3d42`.
+
+</Steps>
+
+:::tip[Check it]
+Screw **0.26 ml**, clip **0.04 ml**, set screw **0.07 ml**. Fourteen bodies in the tree.
+:::
+
+## Part 10: Assembly
+
+<InArticleAd />
+
+### Count before you click
+
+A free part has 6 degrees of freedom. The panel shows how many are left.
+
+| Step | Joint | Takes away | Left |
+|---|---|---|---|
+| Cam on the bush | Revolute | 5 of 6 | 1: it turns |
+| Shaft and set screw in the cam | Fixed | 6 of 6 | 1 |
+| Stem in the guide | Slider | 5 of 6 | 2: it slides |
+| Roller under the stem | Revolute | 5 of 6 | **3**: it spins |
+
+No joint ties the follower to the cam. In the real machine the spring does that, and FreeCAD has no springs. So the two do not know each other. We use that later for a test.
+
+### How to pick
+
+- Keep the fourteen bodies **hidden**. The assembly makes its own copies.
+- Bring in **one part at a time**, pull it clear by its arrows, then join it.
+- A chamfer leaves **two** edges. Take the one that borders the **flat face**, because that is where the parts touch.
+- **2** looks from above, **5** from below, **4** from behind, **6** from the left, **0** from the corner. The panel stays open while you turn the view.
+- A part points the wrong way? The first small button in the panel turns it over. The second turns it by 90°.
+- If neither part is fixed yet, the one you click **first** moves to the other.
+
+### The cam on its shaft
+
+<Steps>
+
+1. **Base.** Workbench **Assembly**, **Create Assembly** (**A**), **Insert** (**I**), `Base`. FreeCAD asks whether to ground it: **Yes**.
+
+2. **Four screws for the table,** before the cam covers two of the holes. Insert `Screw` and pull it to the front. **Fixed**, from above: the outer round line under its head, then the small rim at the bottom of a stepped hole. The same for the other three.
+
+3. **The bush.** **Fixed**: from above the inner edge at the bottom of the seat, from below the lower rim of the bush.
+
+4. **The cam.** **Revolute**: from above the upper rim of the bush, from below the lower rim of the bore. The panel says **1**.
+
+5. **The shaft.** **Fixed**: from above the upper rim of the hub, from below the rim under the knob. **Offset** `0.8`: this is the play of the shaft along its axis. The flat must look to the thread in the hub. If it does not, press the second button until it does.
+
+6. **Washer and clip, from below.** `Washer`, **Fixed**: the edge of the shoulder, then its rim. `Clip`, **Fixed**: the edge at the end of the shaft, then its outer rim, **Offset** `-1.62`.
+
+7. **The set screw.** A thread leaves no clean round edge to click. So take its origin. Insert `SetScrew` and hide `Cam001`. **Fixed**: in the tree open `SetScrew001` and click its **Origin**, then click the flat of the shaft. The origin comes first, because a click in the tree replaces an earlier pick. Show `Cam001` again. Still **1**: cam, shaft and screw turn as one.
+
+</Steps>
+
+### The follower in its guide
+
+<Steps>
+
+1. **The guide.** **Fixed**: the upper rim of a hole in the plate, then the rim of the thread below the guide. Then two screws from below, as on the table: the small rim at the bottom of the step, the round line under the head.
+
+2. **Build the follower while it is loose.** Insert `Stem` and pull it to the front, free of everything. `Washer`, **Fixed**: first the rim of the washer from above, then the rim of the hole under the stem.
+
+3. **The roller.** **Revolute**: first its rim from above, then the rim of the washer from below. The roller can spin.
+
+4. **Pin and clip.** `RollerPin`, **Fixed**: the rim under its head, then the rim of the hole on top of the stem. `Clip`, **Fixed**: its outer rim, then the edge at the end of the pin, **Offset** `-1.52`. This groove sits 0.1 nearer to the end than the one on the shaft.
+
+5. **Into the groove.** **Slider**, from above: the upper long edge of the groove, then the upper long edge of the stem. Tick **Show advanced offsets** and open the first one: **X** `0.2`, **Y** `0.1`. That is the play: 0.2 mm under the lid, 0.1 mm at each side. Without it the stem would jam. The panel says **3**.
+
+6. **The lid.** **Fixed**: from above the inner round line at a corner of the guide, from below the same corner of the lid. Then its four screws.
+
+7. **The spring.** Its ends are ground, so it has no round edge either. **Fixed**: in the tree its **Origin**, then from behind (**4**) the end face of the stem. **Offset** `=Spreadsheet.SpringLength + 32`. The end of the stem stands 32 mm behind the front of the guide, and the spring fills the space before it.
+
+</Steps>
+
+Save now.
+
+:::tip[Check it]
+**3** degrees of freedom, twenty-five parts. Pull the cam: it turns with its shaft. Pull the stem: it slides.
+:::
+
+### The starting position
+
+The mark on the cam shows where the rise begins. It must point at the roller.
+
+<Steps>
+
+1. From above (**2**), pull the cam round until the small hole points nearly at the roller.
+
+2. **Angle.** Hide `Cam001`. **Angle**, and type `30` first, so that FreeCAD takes the near solution. Then from the left (**6**) the side face of the guide and the flat of the shaft. Now replace the number by `=180 - Spreadsheet.RiseAngle - Spreadsheet.DwellHigh / 2`: half of the low dwell, whatever cam you choose. **OK**. Show `Cam001`. The mark points straight at the roller.
+
+3. **Distance.** From above a back corner of the collar, then the front face of the guide. **Distance** `=-Spreadsheet.SpringLength`, **OK**. Now the roller touches the cam.
+
+</Steps>
+
+Only **1** degree of freedom is left: the roller can spin.
+
+:::note[A corner and a face, not two faces]
+A point on a face is one condition. Two faces would also hold the direction. The Slider holds that already, and FreeCAD would say **Over-constrained**.
+:::
+
+### Let it run: a test of the cam
+
+We move the cam by its turn, and the follower by the law, each on its own. If the edge is right, the roller touches it in every frame.
+
+<Steps>
+
+1. In the tree, in **Joints**, set `Angle` and `Distance` to **Suppressed** *Yes*. The panel says **3** again. Hide `Spring001`, because FreeCAD cannot squeeze it. Look from above (**2**).
+
+2. **Simulation**, then the green **plus**. **Joint**: the first Revolute, the cam. **Formula**: `initialValue - 2*pi*time`, **OK**. One turn in one second.
+
+3. **Plus** again. **Joint**: the Slider. **Formula**, all in one line:
+
+   ```text
+   initialValue - piecewise(time, functions(10*(1-cos(3*pi*time)), 20, 10*(1+cos(3*pi*(time-0.5))), 0), transitions(0.3333333, 0.5, 0.8333333))
    ```
 
-3. **Export**
+   Four functions for rise, dwell, return and dwell, and the three moments where one hands over to the next. **OK**.
 
-   - **Export Page as PDF** (TechDraw menu)
-   - Save as "CamFollower_Drawing.pdf"
+4. **Generate**, 101 frames. Drag the **Frame** slider slowly and look at the place where roller and cam meet. Then press play.
+
+5. Stop, go to the first frame, **OK**. Set both joints back to **Suppressed** *No*, show the spring, save.
 
 </Steps>
 
-## Part 9: Testing Parametric Control
+:::tip[Check it]
+The roller touches the edge in every frame, and it never cuts into it.
+:::
+
+:::caution[Keep fingers away from the roller]
+Cam and roller pull a finger in. The spring pushes with more than 20 N when the follower is out. Turn the machine only by its knob.
+:::
+
+## Part 11: Technical Drawing
 
 <InArticleAd />
 
+The workshop needs to know how the parts sit in each other. One cut along the follower shows everything that moves.
 
-Change a parameter and check that the whole mechanism updates correctly.
+### A file for the drawing
 
-### Verification Tests
+<Steps>
+
+1. If `Assembly` is bold in the tree, it is still open. Double-click it until the name is thin.
+
+2. **File → Save As**, `CamFollower-drawing`. `CamFollower` stays as it is, with its threads.
+
+3. Open the body `Screw`, click `SubtractiveHelix` and set **Suppressed** to *Yes*. On paper a thread is two thin lines and not its turns (ISO 6410). The set screw can stay: no view shows it.
+
+</Steps>
+
+### The page, the plan and the cut
+
+<Steps>
+
+1. Workbench **TechDraw**. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. If this is your first sheet, set the drawing rules once, as in the [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#the-page-and-the-plan), and the finer lines, **Line width group** `FC 0.35mm`, as in the [four-bar](/education/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism/#the-page-and-the-plan).
+
+2. **The plan, 1 : 2.** Click `Assembly` in the tree, **New View**, the **down** arrow, then the **round arrow at the left**: cam and follower lie along the sheet. Scale **Custom** 1 : 2, **OK**. In its properties **X** `115`, **Y** `108`.
+
+3. **Section A-A.** Click the plan, **Section View**, the picture with **both arrows up**, **Identifier** A. Section plane **X** `0`, **Y** `50`, **Z** `25`. **OK**.
+
+4. **The cut at full size.** In the properties of `Section`: **Scale Type** *Custom*, **Scale** `1`, **X** `150`, **Y** `217`, **Caption** `A - A (1 : 1)`. Tick **Lock Position**, and set **Cut Surface Display** to *Hide*: this view gives the outline.
+
+5. **The threads, two thin lines.** The ends of two screws stand out below the plate. Zoom in, click the left outer line of a screw, then **Ctrl** and the right one. **TechDraw → Centerlines/Threading → Cosmetic Thread Bolt Side View**. The same for the other.
+
+</Steps>
+
+### Hatching: three layers
+
+Parts that touch are hatched in different directions. Lay three cuts on the same place, in this order:
+
+| Layer | Parts | Letter | Cut Surface Display |
+|---|---|---|---|
+| 1 | Base, cam, lid | B | *PatHatch*, `Diagonal5` |
+| 2 | Bush, guide, roller | C | *PatHatch*, `Diagonal4` |
+| 3 | Shaft, stem, roller pin, spring, both washers, both clips | D | *Color*, white: solid bars and pins cut along their length are not hatched |
+
+For each layer:
+
+<Steps>
+
+1. Click its parts in the assembly (hold **Ctrl**), **New View**, the **down** arrow and the round arrow at the left, **OK**. Set its **Y** to `-200`: it lies below the sheet and does not print.
+
+2. With that view selected, **Section View**, **both arrows up**, the letter from the table, and the **same cut position**: `0`, `50`, `25`. **OK**.
+
+3. In its properties: **X** `150`, **Y** `217`, **Caption** empty, **Cut Surface Display** and **Name Geom Pattern** from the table. Tick **Lock Position**.
+
+</Steps>
+
+### Sizes, list and frames
+
+<Steps>
+
+1. **50, cam to roller.** Click the plan, so that its small center dots show. The dot of the cam, **Ctrl** and the dot of the roller, **Dimension**, a free place: `50`. This is the lowest position, 40 and 10.
+
+2. **213 and 120, the plate.** Zoom in, so that you hit the outer of the two lines. Left edge, **Ctrl** and right edge: `213`. Front and back: `120`. If you read 212.5, you took the line of the chamfer.
+
+3. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows below, click cell A1 and press **Ctrl+V**.
+
+   ```text
+   Item	Qty	Name	Material	Note
+   1	1	Base 213 x 120 x 20	EN AW-6082 T6	seat 18 H7, 2x M4
+   2	1	Cam, lift 20	Steel C45	bore 12.1 H8, M4
+   3	1	Bush ISO 4379 12x18x15	Bronze CuSn8	bought
+   4	1	Shaft with knob 36	Steel 1.4305	12 f7
+   5	1	Guide 50 x 24 x 36	EN AW-6082 T6	slot 16.2
+   6	1	Lid 50 x 24 x 6	EN AW-6082 T6	4x 4.5
+   7	1	Stem 16 x 10	Steel C45	8 H7
+   8	1	Roller 20 x 11	Steel 100Cr6	bore 8.1 H8
+   9	1	Roller pin, head 12	Steel 1.4305	8 p6, ground
+   10	1	Spring, wire 1.6	Spring steel	bought, 0.65 N/mm
+   11	2	Washer DIN 988 8x14x0.5	Steel	bought
+   12	2	Clip DIN 6799, 6	Spring steel	bought
+   13	10	Screw ISO 4762 M4 x 12	Steel A2	bought
+   14	1	Set screw ISO 4026 M4	Steel	in the cam hub
+   ```
+
+4. **On the page:** click `ItemList` in the tree, **Spreadsheet View**, range `A1` to `E15`, **OK**. Then **X** `332`, **Y** `137`.
+
+5. **A small picture.** Turn the 3D view to the corner (**0**). Back on the page click `Assembly`, **New View**, the **camera** button, scale Custom 1 : 3. **X** `335`, **Y** `228`.
+
+6. **Balloons.** Click `Section003` in the tree, the top layer, **Balloon Annotation**, then the part. The number counts up by itself, so follow the list. For 1, 2 and 6 click `Section001` first, for 4 `Section`, and for the screw, 13, the plan. Item 14 sits inside the hub and gets no balloon.
+
+7. **Fits.** A fit is a balloon without a circle. On `Section003` point at the outside of the bush, then double-click the balloon: text `⌀18 H7/s6`, size `3.5`, bubble shape **None**. It is pressed in. The same way `⌀8 H7/p6` where the pin sits in the stem, pressed too, and `⌀8.1 H8` at the bore of the roller, which turns. The letters are explained in [Limits and fits](/learn/concepts/limits-and-fits/).
+
+8. **Frames.** Save these two files: <a href="/media/cad/cam-follower/symbols/perpendicularity-frame.svg" download>at a right angle to A</a> and <a href="/media/cad/cam-follower/symbols/datum-a.svg" download>datum A</a>. **TechDraw → TechDraw Views → Insert SVG** puts one in the middle of the sheet. Click it in the tree and type its place.
+   - *Datum A*: **X** `235`, **Y** `186`. It touches the base from below.
+   - *At a right angle*: right under the size of the bush, **X** `72`, **Y** `163`. If this seat leans, the cam leans, and the roller touches with one edge only.
+
+9. **Notes.** Click an **empty** place on the sheet, or the text ties itself to the last frame. **Rich Text Annotation**, size 10, at the bottom left, and paste:
+
+    ```text
+    Cam: base R40, roller R10. Up 20 in 120°, rest 60°, back in 120°.
+    Cam edge: within 0.05 mm of the computed curve. Ra 0.8, hardened.
+    Pressed in: bush 18 H7/s6, roller pin 8 H7/p6.
+    Turning: shaft 12 H8/f7, roller 8.1 H8 on 8 p6.
+    All edges 0.5 x 45°. Deburr all parts.
+    ```
+
+10. **No crosses on round corners.** Select `View`, the four sections and the small picture. On the **View** tab of the properties take the tick from **Arc Center Marks**.
+
+11. **Title block.** **TechDraw → Page → Update Template Fields**: the title, the date, and as **Created by** a link to the model, here `siwit.co/CAD6`. Double-click every sample text that is left, also the scale, `1 : 2`, and the revision `AAA`: the first one is `A`. In the **Owner** box, double-click the second of the four small blue lines and type who owns the drawing: here SiliconWit, on your own sheet your company or school. **Approved by** is the person who answers for the drawing: here Dr. Sam Macharia, on your own sheet you.
+
+12. **TechDraw → Page → Export Page as PDF.** Open the PDF before you send it, because the screen and the print can differ.
+
+</Steps>
+
+The drawing does not give the edge of the cam as sizes. A milling machine takes it straight from the model: click `Cam`, **File → Export**, type **STEP**.
+
+## Part 12: Testing Parametric Control
+
+<InArticleAd />
+
+One number in the table changes the cam, the guide, the stem and the spring together.
 
 <Tabs>
-<TabItem label="Test 1: Change Lift">
+<TabItem label="Test 1: More lift">
 
 <Steps>
 
-1. **Open Spreadsheet**
+1. Double-click **Spreadsheet**. Type `25` in cell **B3**, **Enter**.
 
-   Double-click Spreadsheet in tree
+2. The cam grows, the guide moves back by 5 mm, the plate, the stem and the spring get longer. The roller still touches.
 
-2. **Change Lift parameter**
-
-   - Click cell B3
-   - Type: `30`
-   - Press Enter
-
-3. **Recompute**
-
-   Press **Ctrl+R** or click Recompute button
-
-4. **Observe changes:**
-
-   - Prime circle is now 70mm radius
-   - Rise and return sections steeper
-   - Follower stroke increases to 30mm
-   - The sketch stays fully constrained
+3. Read `SpringLength`: 54. Set the lift back to 20.
 
 </Steps>
 
 </TabItem>
-<TabItem label="Test 2: Base Radius">
+<TabItem label="Test 2: Another timing">
 
 <Steps>
 
-1. **Change BaseCircleRadius**
+1. Type `90` in **B5** (RiseAngle) and `90` in **B6** (DwellHigh). Each of the four parts now takes a quarter turn.
 
-   - Cell B2: Type `50`
-   - Enter
+2. The mark on the cam moves, and the machine turns to the new starting position by itself: the Angle joint holds a formula.
 
-2. **Recompute** (Ctrl+R)
-
-3. **Verify:**
-
-   - Base circle now 50mm
-   - Prime circle automatically becomes 70mm (50 + 20)
-   - Shaft hole remains centered
-   - Profile proportions maintain
+3. To let it run, change the formula of the Slider in the **Simulation** too: rise and return now take 0.25 s, so `3*pi` becomes `4*pi`, and the three moments are `0.25`, `0.5` and `0.75`.
 
 </Steps>
 
 </TabItem>
-<TabItem label="Test 3: Cam Thickness">
+<TabItem label="Test 3: The limits">
 
-<Steps>
+We rebuilt the whole machine for each of these and measured:
 
-1. **Change CamThickness**
-
-   - Cell B6: Type `25`
-   - Enter
-
-2. **Recompute**
-
-3. **Verify:**
-
-   - Cam becomes thicker (25mm instead of 15mm)
-   - Profile shape unchanged
-   - Assembly still aligns
-
-</Steps>
-
-</TabItem>
-<TabItem label="Design Exploration">
-
-**Try these configurations:**
-
-| Configuration | BaseCircleRadius | Lift | Character |
-|---------------|------------------|------|-----------|
-| Compact | 30 | 15 | Small, tight motion |
-| Standard | 40 | 20 | Balanced (original) |
-| Extended | 50 | 30 | Large stroke, smooth |
-| Extreme | 60 | 40 | Very large motion |
-
-:::caution[If Updates Fail]
-**Problem:** Some parts don't update correctly
-
-**Check:**
-- Did you use formulas (`Spreadsheet.BaseCircleRadius`) not hardcoded values?
-- Are all sketches fully constrained?
-- Did you use appropriate constraints (not fixed dimensions where parametric values needed)?
-- Try recomputing individual bodies: Right-click → Recompute
-- Check for circular references in spreadsheet formulas
-:::
+| Change | Result |
+|---|---|
+| Lift 10, 25, 30 | Works. The edge is within 0.022 mm of the law |
+| Base circle 30, 50 | Works |
+| Roller radius 8 | Works |
+| Rise angle 90 to 135 | Works |
+| Rise angle 75 | The sketch fails: the arcs jump to another solution. Set 90 again and the cam comes back |
+| CamThickness | Leave it at 12. Shaft, guide and roller are made for this level |
 
 </TabItem>
 </Tabs>
+
+Set the table back to 40, 20, 10, 120 and 60.
 
 :::tip[Instrument it]
-Once you have printed or machined this cam, instrument it to see whether the real follower behaves like the model. Mount a small accelerometer (an ADXL345, or the wider-band ADXL1002 for sharp impacts) on the follower stem along its line of motion, and add an A3144 Hall sensor or an encoder for the cam angle so each event lines up with a position. Compare the measured acceleration with your design curve, and look for spikes that mark follower jump before it hammers the surface. The [cam and follower experiments](/education/mechanism-design-simulation/cam-follower-experiments/) lesson builds this rig step by step.
-:::
-
-## Learning Outcomes
-
-<InArticleAd />
-
-
-By completing this lesson, you have:
-
-<CardGrid>
-  <Card title="✅ Designed Cam Profiles" icon="pencil">
-    Curve-based profiles with motion laws
-  </Card>
-
-  <Card title="✅ Applied Polar Geometry" icon="setting">
-    Angular constraints and radial dimensions
-  </Card>
-
-  <Card title="✅ Created Contact Systems" icon="puzzle">
-    Cam-follower contact motion
-  </Card>
-
-  <Card title="✅ Used Revolve Operation" icon="star">
-    Rotationally symmetric parts
-  </Card>
-
-  <Card title="✅ Modeled Complex Motion" icon="rocket">
-    Rise-dwell-return cycles
-  </Card>
-
-  <Card title="✅ Documented Motion" icon="document">
-    Displacement diagrams and annotated zones
-  </Card>
-</CardGrid>
-
-## Design Verification Checklist
-
-<InArticleAd />
-
-
-Use this checklist to verify your cam design:
-
-:::note[Verification Questions]
-
-**Cam Profile:**
-- [ ] Does the profile form a complete closed curve (360°)?
-- [ ] Are all transitions smooth (no sharp corners in rise/return)?
-- [ ] Do dwell sections maintain constant radius?
-- [ ] Is the shaft hole centered and properly sized?
-
-**Motion Function:**
-- [ ] Rise section spans 120° (or as designed)?
-- [ ] High dwell spans 60° (or as designed)?
-- [ ] Return section spans 120° (or as designed)?
-- [ ] Low dwell spans 60° (or as designed)?
-- [ ] Total = 360°?
-
-**Parametric Behavior:**
-- [ ] Changing Lift updates prime circle and profile correctly?
-- [ ] Changing BaseCircleRadius scales entire cam?
-- [ ] Changing CamThickness updates 3D model?
-- [ ] All constraints maintain when parameters change?
-
-**Follower System:**
-- [ ] Roller radius appropriate for cam size?
-- [ ] Follower stem long enough for full stroke + clearance?
-- [ ] Guide provides adequate support?
-
-**Documentation:**
-- [ ] Drawing shows top view of cam profile?
-- [ ] Motion zones clearly labeled with angles?
-- [ ] Displacement diagram included?
-- [ ] Critical dimensions annotated?
-
+The model has no weight and no friction, and the real machine has both. Put a small distance sensor, a VL6180X, behind the end of the stem and a Hall sensor at the cam with a magnet beside the mark. Then you can draw the real lift against the cam angle. A lift curve that leaves the computed one at the start of the return says that the roller has left the cam: the spring is too weak or the shaft too fast. [Problem 6](#problem-6-how-fast-before-the-roller-leaves-the-cam) works it out.
 :::
 
 ## Engineering problems
@@ -1567,7 +795,7 @@ Use this checklist to verify your cam design:
 <InArticleAd />
 
 
-Each problem uses the lesson's harmonic rise, $s(\theta) = \tfrac{L}{2}\left[1 - \cos(\pi\theta/\beta)\right]$, where $\beta$ is the rise angle. Check the motion in the [Cam and Follower Mechanism Simulator](/learn/simulators/cam-follower/) and the profile in the cam sketch.
+Each problem uses the lesson's harmonic rise, $s(\theta) = \tfrac{L}{2}\left[1 - \cos(\pi\theta/\beta)\right]$, where $\beta$ is the rise angle. Check the movement in the [cam and follower simulator](/learn/simulators/cam-follower/) and the shape in the sketch `RollerPath`.
 
 ### Problem 1: Dwell time for a labelling press
 
@@ -1607,15 +835,15 @@ A labelling machine presses each label for a set time while the cam holds the fo
 
    $$360 - 90 - 90 - 90 = 90°$$ ✅
 
-4. **Answer and check.** <span data-check="0.00278" data-unit="s" data-label="Time per degree" /> <span data-check="90" data-unit="°" data-label="High dwell angle" /> <span data-check="90" data-unit="°" data-label="Low dwell angle" /> The timing is 90, 90, 90, 90, the first beginner challenge of this lesson. Type these four angles in the spreadsheet: the dwell arcs must then span 90° each in the sketch. ✅
+4. **Answer and check.** <span data-check="0.00278" data-unit="s" data-label="Time per degree" /> <span data-check="90" data-unit="°" data-label="High dwell angle" /> <span data-check="90" data-unit="°" data-label="Low dwell angle" /> The timing is 90, 90, 90, 90. Type RiseAngle 90 and DwellHigh 90 in the table, as in Test 2: both dwell arcs in the sketch then span 90°. ✅
 
 </Steps>
 
 </details>
 
-### Problem 2: Points for the rise spline of a smaller cam
+### Problem 2: Points for the rise of a smaller cam
 
-A sorting gate uses a smaller cam: base circle 35 mm, lift 15 mm, harmonic rise over 90°. The rise starts on the +x axis and runs counterclockwise. You place the points for **B-Spline From Knots** every 22.5°.
+A sorting gate uses a smaller cam: base circle 30 mm, roller radius 5 mm, lift 15 mm, harmonic rise over 90°. The rise starts on the +x axis and runs counterclockwise. You want the path of the roller, with a point every 22.5°.
 
 ```text
               y
@@ -1628,8 +856,8 @@ A sorting gate uses a smaller cam: base circle 35 mm, lift 15 mm, harmonic rise 
 ```
 
 **Given:**
-- $R_b = 35$ mm, $L = 15$ mm, $\beta = 90°$
-- $R(\theta) = R_b + s(\theta)$; a point is at $(R\cos\theta, R\sin\theta)$
+- $R_b = 30$ mm, $R_r = 5$ mm, $L = 15$ mm, $\beta = 90°$
+- The middle of the roller is at $R(\theta) = R_b + R_r + s(\theta)$; a point is at $(R\cos\theta, R\sin\theta)$
 
 **Find:** the radius at 22.5°, 45° and 67.5°, and the x and y of the 45° point.
 
@@ -1654,7 +882,7 @@ A sorting gate uses a smaller cam: base circle 35 mm, lift 15 mm, harmonic rise 
 
    $$x = y = 42.50 \times \cos 45° = 30.05 \text{ mm}$$ ✅
 
-5. **Answer and check.** <span data-check="37.20" data-unit="mm" data-label="Radius at 22.5°" /> <span data-check="42.50" data-unit="mm" data-label="Radius at 45°" /> <span data-check="47.80" data-unit="mm" data-label="Radius at 67.5°" /> <span data-check="30.05" data-unit="mm" data-label="x and y of the 45° point" /> The rise is symmetric about its middle: $2.197 + 12.80 = 15.0$, the lift. Constrain each point by its distance from the origin and its angle, as in the lesson's rise spline. ✅
+5. **Answer and check.** <span data-check="37.20" data-unit="mm" data-label="Radius at 22.5°" /> <span data-check="42.50" data-unit="mm" data-label="Radius at 45°" /> <span data-check="47.80" data-unit="mm" data-label="Radius at 67.5°" /> <span data-check="30.05" data-unit="mm" data-label="x and y of the 45° point" /> The rise is symmetric about its middle: $2.197 + 12.80 = 15.0$, the lift. The edge of the cam is this path, 5 mm further in. ✅
 
 </Steps>
 
@@ -1687,7 +915,7 @@ The lesson's cam (lift 20 mm, rise 120°) drives a small press. It runs at 60 rp
 
    $$a_{\max} = 25 \times 0.888 = 22.21 \text{ m/s}^2$$ ✅
 
-4. **Answer and check.** <span data-check="94.25" data-unit="mm/s" data-label="Peak velocity at 60 rpm" /> <span data-check="0.888" data-unit="m/s²" data-label="Peak acceleration at 60 rpm" /> <span data-check="22.21" data-unit="m/s²" data-label="Peak acceleration at 300 rpm" /> At 300 rpm the follower accelerates at more than twice $g$, so a spring that only holds the follower's weight lets it leave the cam. Enter the same cam in the simulator and read the peaks. ✅
+4. **Answer and check.** <span data-check="94.25" data-unit="mm/s" data-label="Peak velocity at 60 rpm" /> <span data-check="0.888" data-unit="m/s²" data-label="Peak acceleration at 60 rpm" /> <span data-check="22.21" data-unit="m/s²" data-label="Peak acceleration at 300 rpm" /> At 300 rpm the follower accelerates at more than twice $g$, so the spring has real work to do. [Problem 6](#problem-6-how-fast-before-the-roller-leaves-the-cam) asks how much. Enter the same cam in the simulator and read the peaks. ✅
 
 </Steps>
 
@@ -1737,9 +965,9 @@ A designer wants a 60° rise in place of 120°, with the same lift of 20 mm, the
 
 </details>
 
-### Problem 5: A macro for the rise spline
+### Problem 5: A macro for the rise
 
-Five points give a spline within 0.28 mm of the motion law. For a cam that runs fast you want a point every 7.5° and do not want to type them. Write a short FreeCAD macro that adds the rise as one B-spline to the cam sketch.
+Seven points and six arcs follow the law within 0.011 mm. For a cam that runs fast you want it finer, with a point every 7.5°, and you do not want to type them. Write a short FreeCAD macro that adds the rise of the roller path to a sketch as one smooth curve. This cam is smaller than the lesson's: base circle 30 mm.
 
 ```text
    0°            52.5°                     120°
@@ -1748,7 +976,8 @@ Five points give a spline within 0.28 mm of the motion law. For a cam that runs 
 ```
 
 **Given:**
-- $R_b = 40$ mm, $L = 20$ mm, $\beta = 120°$, a point every 7.5°
+- $R_b = 30$ mm, $R_r = 10$ mm, $L = 20$ mm, $\beta = 120°$, a point every 7.5°
+- The path of the roller is at $R = R_b + R_r + s$
 - `Part.BSplineCurve().interpolate(points)` makes a curve through the points
 
 **Find:** the number of points, the radius at 52.5°, and the macro.
@@ -1764,30 +993,65 @@ Five points give a spline within 0.28 mm of the motion law. For a cam that runs 
 
    $$R = 40 + 10\left[1 - \cos\left(\frac{180 \times 52.5}{120}\right)°\right] = 40 + 10\,(1 - \cos 78.75°) = 48.05 \text{ mm}$$ ✅
 
-3. **The macro.** Run it with the cam sketch named `Sketch`:
+3. **The macro.** Run it with an empty sketch named `Sketch`:
 
    ```python
    import math
    import FreeCAD as App, Part
 
-   Rb, L, beta, step = 40.0, 20.0, 120.0, 7.5
+   Rb, Rr, L, beta, step = 30.0, 10.0, 20.0, 120.0, 7.5
    pts = []
    for i in range(int(beta / step) + 1):
        t = i * step
        s = L * (1 - math.cos(math.pi * t / beta)) / 2
-       r = Rb + s
+       r = Rb + Rr + s
        pts.append(App.Vector(r * math.cos(math.radians(t)),
                              r * math.sin(math.radians(t)), 0))
 
-   bs = Part.BSplineCurve()
-   bs.interpolate(pts)
-   App.ActiveDocument.getObject("Sketch").addGeometry(bs)
+   path = Part.BSplineCurve()
+   path.interpolate(pts)
+   App.ActiveDocument.getObject("Sketch").addGeometry(path)
    App.ActiveDocument.recompute()
    ```
 
    ✅
 
-4. **Answer and check.** <span data-check="17" data-unit="" data-tol="0" data-label="Number of points" /> <span data-check="48.05" data-unit="mm" data-label="Radius at 52.5°" /> In FreeCAD 1.1 this curve stays within 0.002 mm of $R_b + s(\theta)$ over the whole rise. To make it follow the spreadsheet, read the values with `float(App.ActiveDocument.Spreadsheet.BaseCircleRadius)` in place of the typed numbers, and run the macro again after a change. ✅
+4. **Answer and check.** <span data-check="17" data-unit="" data-tol="0" data-label="Number of points" /> <span data-check="48.05" data-unit="mm" data-label="Radius at 52.5°" /> We ran it in FreeCAD 26.3: the curve stays within 0.002 mm of the law over the whole rise. It does not follow the table by itself. Read the values with `float(App.ActiveDocument.Spreadsheet.BaseRadius)` in place of the typed numbers, and run the macro again after a change. ✅
+
+</Steps>
+
+</details>
+
+### Problem 6: How fast before the roller leaves the cam?
+
+On the way out the cam pushes the follower. Near the top it must slow down, and only the spring can do that. Turn the shaft too fast, and the spring cannot keep the roller on the cam.
+
+**Given:**
+- Stem, roller, pin and one third of the spring weigh 0.19 kg together
+- Spring rate 0.65 N/mm, free length 62 mm, length 49 mm at rest and 29 mm with the follower out
+- Harmonic rise, $L = 20$ mm, $\beta = 120° = 2.094$ rad, $a_{\max} = \pi^2 L\omega^2/(2\beta^2)$
+- The follower lies flat, so its weight does not press on the cam
+
+**Find:** the force of the spring at rest and with the follower out, the acceleration it can give, and the speed at which the roller leaves the cam.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Spring force.**
+
+   $$F_{\text{rest}} = 0.65 \times (62 - 49) = 8.45 \text{ N}, \qquad F_{\text{out}} = 0.65 \times (62 - 29) = 21.45 \text{ N}$$ ✅
+
+2. **Where is it critical?** The follower slows down hardest at the end of the rise and at the start of the return. There it is out, so the spring gives 21.45 N.
+
+   $$a = \frac{F}{m} = \frac{21.45}{0.19} = 112.9 \text{ m/s}^2$$ ✅
+
+3. **Speed.**
+
+   $$a_{\max} = \frac{\pi^2 \times 0.020}{2 \times 2.094^2}\,\omega^2 = 0.0225\,\omega^2 \quad\Rightarrow\quad \omega = \sqrt{\frac{112.9}{0.0225}} = 70.8 \text{ rad/s} = 676 \text{ rpm}$$ ✅
+
+4. **Answer and check.** <span data-check="8.45" data-unit="N" data-label="Spring force at rest" /> <span data-check="21.45" data-unit="N" data-label="Spring force, follower out" /> <span data-check="112.9" data-unit="m/s²" data-label="Acceleration the spring can give" /> <span data-check="676" data-unit="rpm" data-label="Speed where the roller leaves the cam" /> Friction helps on the way out and holds the follower back on the way home, so stay well below: 300 rpm needs only $0.19 \times 22.2 = 4.2$ N, one fifth of what the spring gives. ✅
 
 </Steps>
 
@@ -1797,172 +1061,37 @@ Five points give a spline within 0.28 mm of the motion law. For a cam that runs 
 
 <InArticleAd />
 
-
-Ready for more? Try these enhancements:
-
-<Tabs>
-<TabItem label="Beginner">
-
-<Steps>
-
-1. **Add return spring**
-
-   Model a compression spring that keeps follower in contact with cam
-
-2. **Create cam with different dwell timing**
-
-   Try 90° rise, 90° dwell, 90° return, 90° dwell
-
-3. **Add more parameters**
-
-   Control rise angle, dwell angles via spreadsheet
-
-</Steps>
-
-</TabItem>
-<TabItem label="Intermediate">
-
-<Steps>
-
-1. **Design cycloidal motion cam**
-
-   Use cycloidal equations for smoother acceleration
-
-2. **Create flat-faced follower**
-
-   Replace roller with flat contact surface
-
-3. **Add manufacturing features**
-
-   Keyway in shaft hole, mounting bolt holes
-
-</Steps>
-
-</TabItem>
-<TabItem label="Advanced">
-
-<Steps>
-
-1. **Calculate and plot velocity/acceleration**
-
-   Derive velocity and acceleration from displacement curve
-
-2. **Design conjugate cam**
-
-   Two cams on same shaft for balanced forces
-
-3. **Create positive-drive cam**
-
-   Groove cam that drives follower in both directions
-
-4. **FEA stress analysis**
-
-   Analyze contact stresses using FEM workbench
-
-</Steps>
-
-</TabItem>
-</Tabs>
+1. Change the law to cycloidal: $s = L\left[\theta/\beta - \sin(360° \times \theta/\beta)/2\pi\right]$. Only the formula in B13 changes. With seven points the arcs are then 0.16 mm off. How many points do you need for 0.02 mm?
+2. Replace the roller by a flat foot. What happens to the pressure angle, and what may the edge of the cam never do?
+3. Leave the spring out: mill a groove into the face of the cam, so that it pushes and pulls the roller. Which play must the groove have?
 
 ## Common Issues and Solutions
 
 <InArticleAd />
 
-
-<Tabs>
-<TabItem label="Profile Issues">
-
-**"Cam profile has sharp corners"**
-
-:::caution[Solution]
-- **Cause:** Abrupt transitions between rise and dwell sections
-- **Fix:** Add tangent constraints where sections meet
-- **Better:** Use B-spline that smoothly blends into circular arcs
-- **Best:** Calculate transition regions using polynomial blends
-:::
-
-**"Profile doesn't close properly"**
-
-:::caution[Solution]
-- **Check:** End of low dwell must connect to start of rise
-- **Use Coincident constraint** on start/end points
-- **Verify:** Angular constraints sum to 360°
-:::
-
-</TabItem>
-<TabItem label="Motion Issues">
-
-**"Follower motion is jerky"**
-
-:::caution[Solution]
-- **Cause:** Rise section not smooth (straight lines or sharp arcs)
-- **Fix:** Use smooth curves (B-spline or multiple blended arcs)
-- **Theory:** Acceleration should be continuous (no jumps)
-- **Reference:** Simple harmonic or cycloidal motion laws
-:::
-
-**"Roller doesn't maintain contact"**
-
-:::caution[Solution]
-- In real mechanism: Add return spring
-- In CAD assembly: Manually position for each cam angle
-- For simulation: Need dedicated cam analysis software
-:::
-
-</TabItem>
-<TabItem label="Parametric Issues">
-
-**"Cam profile breaks when changing parameters"**
-
-:::caution[Solution]
-- **Check:** Are rise/return sections using formulas?
-- **Fix:** Link critical radii to `Spreadsheet.BaseCircleRadius` and `Spreadsheet.PrimeCircleRadius`
-- **Verify:** Construction geometry (angular lines) properly constrained?
-- **Test:** Change parameters in small increments to identify which constraint breaks
-:::
-
-**"Cannot create B-spline smoothly"**
-
-:::caution[Solution]
-- **Alternative:** Use circular arc approximation (3-5 arcs)
-- **Tip:** For 120° rise, try arcs at 40°, 80°, 120° with blended radii
-- **Advanced:** Use Python script to generate exact points from motion equation
-:::
-
-</TabItem>
-</Tabs>
+| Problem | What to check |
+|---------|---------------|
+| A cell shows its own text, like `BaseRadius+...` | The equals sign in front is missing |
+| A height in the sketch is wrong by a few millimeters | The number was placed below the points and measures sideways. Delete it, and place it beside them |
+| An arc bends the wrong way | Its third click was on the other side of the line between the two points. Delete it and draw it again |
+| **Over-constrained** in the sketch | One Tangent too many, or a piece tied itself to another while you drew it |
+| The cam is larger than the path | The offset needs the minus: `=-Spreadsheet.RollerRadius` |
+| A helix stops with an error | Its sketch must be a closed circle that does not touch the axis |
+| A threaded hole has no turns | **Model Thread** is off, or FreeCAD was still busy when you chose the size. Open the Hole and read all values again |
+| The spring or the set screw cannot be joined | Take its **Origin** from the tree, and take it first |
+| **Over-constrained** at the Distance | Two faces were taken. Take a corner and a face |
+| The cam jumps to the other side at the Angle | Type `30` before you click the two faces, then the formula |
+| In the run the roller leaves the edge or cuts into it | The run did not begin at the mark. Close it, set both joints to **Suppressed** *No*, then suppress them again and press **Generate** |
 
 ## Next Steps
 
 <InArticleAd />
 
+- **Use it:** the [cam and follower simulator](/learn/simulators/cam-follower/). Change the law, the lift and the speed, and see when the roller lifts off.
+- **Measure and compare:** the experiments in [Mechanism Design and Simulation](/education/mechanism-design-simulation/cam-follower-experiments/).
+- **More machines:** all our [mechanism simulators](/learn/simulators/#mechanisms), to try before you build.
 
-- **Simulate it:** Use the [Cam and Follower Mechanism Simulator](/learn/simulators/cam-follower/) to analyze the SVAJ chain, pressure angle, radius of curvature, and follower jump of the cam you just built, and adjust the motion profile in real time.
-- **Run the experiments:** Work through the [Cam and Follower Experiments](/education/mechanism-design-simulation/cam-follower-experiments) for structured, Python-verified exercises.
-- **More machines:** All our [mechanism simulators](/learn/simulators/#mechanisms), to try before you build.
-
-In the next lesson on **Geneva Mechanism**, you'll explore:
-
-<CardGrid>
-  <Card title="Intermittent Motion" icon="star">
-    Precise indexing and locking mechanisms
-  </Card>
-
-  <Card title="Polar Patterns" icon="pencil">
-    Symmetrically arranged features
-  </Card>
-
-  <Card title="Locking Geometry" icon="puzzle">
-    Self-locking designs for safety
-  </Card>
-
-  <Card title="Angular Precision" icon="setting">
-    Exact angle control and repeatability
-  </Card>
-</CardGrid>
-
-
-
+The next mechanism is the [Geneva drive](/education/parametric-mechanical-cad-freecad/geneva-mechanism/). It also moves and waits, but it turns step by step, and it locks itself while it waits.
 
 <InArticleAd />
 <ParametricMechanicalCadFreecadComments />
