@@ -1,10 +1,10 @@
 ---
 title: "Pantograph Mechanism"
-description: "Design a pantograph mechanism for motion scaling and copying with ratio-driven parametric control in FreeCAD"
+description: "Design a pantograph in FreeCAD that copies a drawing at another size: one ratio sets every bar, with real clamps, threads, pins and a stylus and pen that change places"
 contributors: "sam-macharia,francis-maina,sila-mulwa"
 pubDate: 2025-12-17
 tags: ["freecad", "pantograph", "motion-scaling", "parametric-design", "mechanism-design"]
-excerpt: "Create a fully parametric pantograph mechanism with adjustable scaling ratio, learning similar triangle geometry and expression-driven design."
+excerpt: "Model a pantograph in which one number, the scaling ratio, sizes every bar. Twenty-two parts, a clamp for the stylus and the pen, and a line that is exactly twice as large."
 heroImage: "https://cdn.siliconwit.com/education/parametric-mechanical-CAD-with-FreeCAD/parametric-mechanical-cad-freecad-course.png"
 ---
 
@@ -13,78 +13,68 @@ import TawkWidget from '../../../../components/TawkWidget.astro';
 import UniversalContentContributors from '../../../../components/UniversalContentContributors.astro';
 import InArticleAd from '../../../../components/InArticleAd.astro';
 import Copyright from '../../../../components/Copyright.astro';
-import BionicText from '../../../../components/BionicText.astro';
-import TailwindWrapper from '../../../../components/TailwindWrapper.jsx';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/starlight/components';
+import LessonAudio from '../../../../components/LessonAudio.astro';
 
 <UniversalContentContributors 
   contributors={frontmatter.contributors}
 />
 
+A sign painter must copy a small drawing onto a board at twice the size. Measured point by point, the work takes hours, and every measured point adds a small error. A pantograph does it in one pass: you move a stylus along the small drawing, and a pen draws the large one. The ratio comes from the lengths of four bars and from nothing else. In this lesson you find out which lengths set the ratio, and you model a pantograph in FreeCAD in which one number sizes every bar. #FreeCAD #Pantograph #MotionScaling #SimilarTriangles
 
+:::tip[Try it before you build it]
+Drag the stylus of our <a href="/learn/simulators/pantograph/" target="_blank">pantograph simulator</a> first, and watch the pen copy your line.
+:::
 
-A sign painter must copy a small drawing onto a board at twice the size. Measured point by point, the work takes hours and every measured point adds a small error. A pantograph does it in one pass: you move a stylus along the small drawing and a pen draws the large one, with every length multiplied by the same ratio. The ratio is fixed by the lengths of four bars and by nothing else. In this lesson you learn which lengths set the ratio, and you model a pantograph in FreeCAD in which one number, the scaling ratio, sizes every bar. #FreeCAD #Pantograph #MotionScaling #SimilarTriangles
+<LessonAudio src="/media/lesson-audio/parametric-mechanical-cad-freecad/pantograph-mechanism-c3d2bd65.mp3" minutes={5} />
 
 ## Learning Objectives
 
 By the end of this lesson, you will be able to:
 
 1. Explain with similar triangles why a pantograph copies at one fixed ratio
-2. Use spreadsheet formulas so that one ratio $k$ sets several lengths
-3. Use a master sketch to give several parts the same hinge points
-4. Count the degrees of freedom of a linkage, and of a sketch
-5. Test the scaling ratio in the assembly and after a change of $k$
+2. Use formulas in a table, so that one ratio sets several lengths
+3. Test the machine as a sketch of four sticks, before any part exists
+4. Turn one bar into four by copying it, without a second table
+5. Assemble a closed loop with two degrees of freedom, and check its ratio
+6. Work out how play in the joints shows in the drawn line
 
 ## Engineering Context: Why This Mechanism Matters
 
 <InArticleAd />
 
-
-<div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-  <TailwindWrapper>
-    ![Animation of a pantograph made of four wooden bars. One point follows a small red heart, and the end of the longest bar draws the same heart larger in green.](https://cdn.siliconwit.com/education/parametric-mechanical-CAD-with-FreeCAD/pantograph-mechanism.gif)
-  </TailwindWrapper>
-</div>
-
-The animation shows the common arrangement, with the fixed pivot at the end of one long bar. The pantograph of this lesson uses the same parallelogram but arranges its bars differently: two links start at the fixed pivot O.
-
-### Real-World Applications
-
-Pantographs copy patterns in engraving and routing machines, enlarge and reduce drawings, and scale the motion of a hand down to small movements in some manipulators.
+Pantographs copy patterns in engraving and routing machines and enlarge or reduce drawings. The same four bars, turned upright, guide the hand of some robots: a small motor moves one point, and the far point makes the same move, only larger.
 
 ### The Engineering Problem
 
-> **Design Challenge:** A stylus follows a path. Make a pen draw the same path at another size, with no change of shape.
+A stylus follows a path. Make a pen draw the same path at another size, with no change of shape, and let one machine both enlarge and reduce.
 
 ## Mechanism Fundamentals
 
 <InArticleAd />
 
-
 ### Pantograph Principle
 
-The pantograph of this lesson has four bars on a fixed base:
+Four bars turn about a fixed point:
 
 ```text
-                              P  pen (output)
+                              P  pen
                              ╱
                             ╱
        A ─────── I ─────── Q
       ╱       stylus       ╱
-     ╱        (input)     ╱
+     ╱                    ╱
     O ───────────────── B
     fixed pivot
 ```
 
 - **O** is the fixed pivot on the base. **Link OA** and **Link OB** both turn about it.
-- The **input arm** runs from A through I to Q. It is hinged to Link OA at A and carries the stylus at I.
-- The **output arm** runs from B through Q to P. It is hinged to Link OB at B and carries the pen at P.
-- **Q** is the hinge that joins the two arms.
+- The **input arm** runs from A through the stylus I to Q. Your hand moves it.
+- The **output arm** runs from B through Q to the pen P.
 - O, A, Q and B are the corners of a parallelogram: $AQ = OB$ and $BQ = OA$.
-- No link joins A and B. The part "Creating Link AB" shows that such a link locks the mechanism.
 
-The lengths follow one rule. With a base length $L$ (BaseLength, 100 mm) and a scaling ratio $k$ (ScalingRatio, 2):
+The lengths follow one rule. With a base length $L$, here 100 mm, and a scaling ratio $k$, here 2:
 
 $$
 OA = AI = BQ = L \qquad OB = AQ = BP = k \times L
@@ -115,18 +105,18 @@ This holds in every position, so P draws the path of I, $k$ times larger.
 
     - **$k > 1$ enlarges.** With $k = 2$ the pen moves twice as far as the stylus.
     - **$k = 1$ cannot be built.** The points I, Q and P become one point, so the stylus and the pen would need the same hole.
-    - **To reduce,** build with $k = 2$ and exchange the two tools: the stylus at P and the pen at I give a ratio of 0.5.
+    - **To reduce,** keep the machine and change the two tools over: the stylus at P and the pen at I give a ratio of 0.5. So both clamps must take both tools.
 
   </TabItem>
   <TabItem label="Mobility">
 
-    A degree of freedom is one independent way in which a mechanism can move. Grübler's equation counts them for a flat mechanism with $n$ bodies (the base included) and $j$ pin joints. Each free body has 3 (two directions and a rotation), and each pin removes 2. Here $n = 5$ (base, two links, two arms) and $j = 5$ (two at O, one each at A, B and Q):
+    A degree of freedom is one independent way in which a mechanism can move. Grübler's equation counts them for a flat mechanism with $n$ bodies (the base included) and $j$ pin joints. Each free body has 3 (two directions and a turn), and each pin removes 2. Here $n = 5$ (base, two links, two arms) and $j = 5$ (two at O, one each at A, B and Q):
 
     $$
     M = 3(n - 1) - 2j = 3(5 - 1) - 2(5) = 2
     $$
 
-    Two degrees of freedom is what a drawing tool needs: the stylus can move left and right, and up and down.
+    Two is what a drawing tool needs: the stylus can go left and right, and up and down. A fifth bar between A and B would take one away, and the machine could only draw one fixed curve.
 
   </TabItem>
 </Tabs>
@@ -135,1292 +125,635 @@ This holds in every position, so P draws the path of I, $k$ times larger.
 
 <InArticleAd />
 
-
-You will build a spreadsheet in which formulas calculate every length from BaseLength and ScalingRatio, a master sketch that places the six points, five parts that take their hole positions from that sketch, and an assembly with five pin joints.
-
-## Part 1: Getting Started with FreeCAD
-
-<InArticleAd />
-
-
-### Installing FreeCAD
-
-<Steps>
-
-1. **Download FreeCAD 1.0 or later**
-
-   Visit [www.freecad.org](https://www.freecad.org/). It is free, open source and runs on Linux, macOS and Windows. These steps were checked in FreeCAD 1.1.
-
-2. **Create new document**
-
-   Launch FreeCAD
-   File → New (Ctrl+N)
-   Save as `Pantograph.FCStd`
-
-3. **Switch to Part Design workbench**
-
-   Use workbench dropdown at top
-
-</Steps>
-
-### Workbenches We'll Use
-
-<Tabs>
-  <TabItem label="Overview">
-
-    **Key Workbenches for This Lesson:**
-
-    - **Part Design** - Creating individual parametric parts
-    - **Sketcher** - Creating 2D constraint-based sketches
-    - **Spreadsheet** - Parameter tables with formulas
-    - **Assembly** - Combining parts with constraints
-    - **TechDraw** - Creating engineering drawings
-
-  </TabItem>
-  <TabItem label="New Concepts">
-
-    :::tip[New in This Lesson]
-    - **Master sketch:** one reference sketch defines all key points; the parts refer to it with External Geometry, so a change reaches every part.
-    - **Expressions:** formulas in spreadsheet cells calculate the dependent dimensions.
-    :::
-
-  </TabItem>
-</Tabs>
-
-## Part 2: Parametric Design Strategy
-
-<InArticleAd />
-
-
-This is the first mechanism of the course driven by a ratio. One master sketch defines the layout and every part refers to it, so two values control the whole model: base length and scaling ratio.
-
-### Our Design Approach
-
-<Card title="🎯 Ratio-Based Control Philosophy" icon="rocket">
-
-We'll control the **entire pantograph mechanism** with just two parameters:
-
-**BaseLength** = 100 mm
-**ScalingRatio** = 2
-
-Expressions calculate all other dimensions:
-
-$$\text{InputLength} = \text{BaseLength} \times \text{ScalingRatio}$$
-
-$$\text{OutputLength} = \text{BaseLength} \times \text{ScalingRatio}$$
-
-$$\text{CrossLink} = \text{BaseLength} \times \text{ScalingRatio}$$
-
-The short dimensions ($OA$, $AI$, $BQ$) are equal to BaseLength. The long dimensions ($AQ$, $BP$, $OB$) are InputLength, OutputLength and CrossLink.
-
-</Card>
-
-### Design Workflow
-
-<Tabs>
-  <TabItem label="Components">
-
-    **Our Pantograph Configuration:**
-
-    - Fixed pivot O at origin
-    - Scaling ratio $k = 2:1$ (output is $2\times$ input)
-    - Input stylus at point I
-    - Output tracer at point P
-    - O, I and P always on one straight line, with $OP = k \times OI$
-
-    **Link Naming:**
-
-    1. **Base** - Fixed ground (mounting plate)
-    2. **Link OA** - From fixed pivot O to moving pivot A (length BaseLength)
-    3. **Link OB** - From fixed pivot O to moving pivot B (length CrossLink)
-    4. **Input Arm** - From A through input point I to hinge Q (length InputLength)
-    5. **Output Arm** - From B through hinge Q to output point P (length OutputLength)
-
-    There is no link between A and B. Part 7 shows why.
-
-  </TabItem>
-  <TabItem label="Build Sequence">
-
-    <Steps>
-
-    1. Create Spreadsheet (parameters and formulas)
-
-    2. Create Master Sketch (kinematic layout)
-
-    3. Create Link OA
-
-    4. Create Link OB
-
-    5. Check the mobility (why there is no Link AB)
-
-    6. Create Input Arm (A to Q, with input point I)
-
-    7. Create Output Arm (B to P, with hinge Q)
-
-    8. Create Base
-
-    9. Assemble with constraints
-
-    10. Test parametric control
-
-    </Steps>
-
-  </TabItem>
-  <TabItem label="Why Master Sketch?">
-
-    :::note[Master Sketch Benefits]
-    Several parts share exact points, and the similar triangles must hold in all of them. With one master sketch, a change in that sketch reaches every part. The master sketch is the plan of the mechanism; the parts are its physical form.
-    :::
-
-  </TabItem>
-</Tabs>
-
-## Part 3: Creating the Parameter Spreadsheet
-
-<InArticleAd />
-
-
-### Building Your Parameter Table with Formulas
-
-<Steps>
-
-1. **Switch to the Spreadsheet workbench**
-
-   Use the workbench dropdown at top
-
-2. **Create a spreadsheet**
-
-   Spreadsheet → Create Spreadsheet
-
-   A "Spreadsheet" object appears in the left tree
-
-3. **Double-click to open the spreadsheet**
-
-   Click on "Spreadsheet" in the tree
-
-</Steps>
-
-### Entering Parameters with Expressions
-
-<Tabs>
-  <TabItem label="Setup Table">
-
-    In the spreadsheet, create this table:
-
-    | Cell | Value | Meaning |
-    |------|-------|---------|
-    | **A1** | Parameter | Header |
-    | **B1** | Value | Header |
-    | **C1** | Unit | Header |
-    | **D1** | Formula/Note | Header |
-    | **A2** | ScalingRatio | Parameter name |
-    | **B2** | 2 | Numeric value ($k$) |
-    | **C2** | ratio | Unit |
-    | **D2** | k (output/input) | Note |
-    | **A3** | BaseLength | Parameter name |
-    | **B3** | 100 | Numeric value |
-    | **C3** | mm | Unit |
-    | **D3** | Length OA = AI = BQ | Note |
-
-  </TabItem>
-  <TabItem label="Calculated Values">
-
-    **Expressions for the long bars:**
-
-    | Cell | Value | Formula | Meaning |
-    |------|-------|---------|---------|
-    | **A4** | InputLength | - | Parameter name |
-    | **B4** | =B3*B2 | $\text{BaseLength} \times k$ | Auto-calculated! |
-    | **C4** | mm | - | Unit |
-    | **D4** | $AQ = \text{BaseLength} \times k$ | - | Note (input arm, A to Q) |
-    | **A5** | OutputLength | - | Parameter name |
-    | **B5** | =B3*B2 | $\text{BaseLength} \times k$ | Auto-calculated! |
-    | **C5** | mm | - | Unit |
-    | **D5** | $BP = \text{BaseLength} \times k$ | - | Note (output arm, B to P) |
-    | **A6** | CrossLink | - | Parameter name |
-    | **B6** | =B3*B2 | $\text{BaseLength} \times k$ | Auto-calculated! |
-    | **C6** | mm | - | Unit |
-    | **D6** | $OB = \text{BaseLength} \times k$ | - | Note (Link OB, O to B) |
-
-    With the default values, BaseLength is 100 mm and the three calculated values are each 200 mm.
-
-    :::tip[Expression Power]
-    The expressions in column B keep the similar-triangle relationships: change BaseLength or ScalingRatio and every dependent value follows.
-    :::
-
-    :::caution[Keep k greater than 1]
-    Use a ScalingRatio greater than 1. At exactly 1 the points I, Q and P become one point and the pantograph cannot be built.
-    :::
-
-  </TabItem>
-  <TabItem label="Additional Parameters">
-
-    **Add physical dimensions:**
-
-    | Cell | Value | Meaning |
-    |------|-------|---------|
-    | **A7** | LinkWidth | Parameter name |
-    | **B7** | 20 | Numeric value |
-    | **C7** | mm | Unit |
-    | **A8** | LinkThickness | Parameter name |
-    | **B8** | 6 | Numeric value |
-    | **C8** | mm | Unit |
-    | **A9** | PinDiameter | Parameter name |
-    | **B9** | 6 | Numeric value |
-    | **C9** | mm | Unit |
-    | **A10** | PinRadius | Parameter name |
-    | **B10** | =B9/2 | Formula (Diameter/2) |
-    | **C10** | mm | Unit |
-
-  </TabItem>
-  <TabItem label="Creating Aliases">
-
-    **Why Aliases?**
-
-    Aliases let you reference cells by name instead of "B2", making formulas readable and maintainable.
-
-    **Create aliases:**
-
-    <Steps>
-
-    1. Click cell **B2** → Right-click → Properties → Alias: `ScalingRatio`
-    2. Click cell **B3** → Right-click → Properties → Alias: `BaseLength`
-    3. Click cell **B4** → Right-click → Properties → Alias: `InputLength`
-    4. Click cell **B5** → Right-click → Properties → Alias: `OutputLength`
-    5. Click cell **B6** → Right-click → Properties → Alias: `CrossLink`
-    6. Click cell **B7** → Right-click → Properties → Alias: `LinkWidth`
-    7. Click cell **B8** → Right-click → Properties → Alias: `LinkThickness`
-    8. Click cell **B10** → Right-click → Properties → Alias: `PinRadius`
-
-    </Steps>
-
-    Now you can use `Spreadsheet.ScalingRatio` anywhere in your model!
-
-  </TabItem>
-</Tabs>
-
-**Close the spreadsheet** when done (click the Close button).
-
-## Part 4: Creating the Master Sketch
-
-<InArticleAd />
-
-
-### Design Intent
-
-<Card title="🗺️ Master Sketch Purpose" icon="document">
-
-The master sketch defines the **kinematic layout** of the pantograph:
-
-- All critical points (O, A, B, I, Q, P)
-- All link lengths with parametric control
-- Geometric relationships between components
-
-Think of it as the "blueprint" that all parts will reference.
-
-</Card>
-
-### Step-by-Step: Master Sketch
-
-<Steps>
-
-1. **Create standalone sketch**
-
-   - Switch to the **Sketcher workbench**, with no body in the file yet
-   - Click **New Sketch**, select the **XY plane**
-   - This sketch belongs to no body: it is reference geometry only (a sketch made with Part Design is put inside a body)
-
-</Steps>
-
-### Drawing the Kinematic Layout
-
-<Tabs>
-  <TabItem label="Fixed Pivot O">
-
-    **The center of rotation:**
-
-    The origin $(0, 0)$ is our fixed pivot point O.
-
-    No need to draw anything - the origin marker is already there!
-
-  </TabItem>
-  <TabItem label="Link OA">
-
-    **First base link:**
-
-    <Steps>
-
-    1. **Line tool** (press G, L)
-    2. Click at **origin** $(0, 0)$
-    3. Draw at approximately $45^\circ$ upward-right
-    4. Click to place endpoint
-    5. Press **Escape**
-
-    6. **Add length constraint:**
-       - Distance/Length constraint tool
-       - Click the line
-       - Click **ƒx** button
-       - Type: `Spreadsheet.BaseLength`
-       - Enter
-
-    7. **Add angle constraint:**
-       - Angle constraint tool
-       - Click the line
-       - Type: `45` (degrees from horizontal)
-       - Enter
-
-    </Steps>
-
-    Label this endpoint mentally as "A"
-
-  </TabItem>
-  <TabItem label="Link OB">
-
-    **Second base link:**
-
-    <Steps>
-
-    1. **Line tool**
-    2. Click at **origin**
-    3. Draw horizontally to the right
-    4. Click to place endpoint
-    5. Escape
-
-    6. **Make horizontal:**
-       - Select the line
-       - Press **H** key (or apply Horizontal constraint)
-
-    7. **Add length constraint:**
-       - Distance constraint
-       - Click the line
-       - ƒx → `Spreadsheet.CrossLink`
-       - Enter
-
-    </Steps>
-
-    Label this endpoint as "B"
-
-    OA and OB are two sides of the parallelogram. With $k = 2$, OB is 200 mm and OA is 100 mm.
-
-  </TabItem>
-  <TabItem label="Input Arm AQ">
-
-    **The arm that carries the input point:**
-
-    The input arm starts at A and is parallel to OB. Draw it as two lines, A to I and I to Q, so that the sketch has a point at I.
-
-    <Steps>
-
-    1. **Line tool**
-    2. Start at **A** (endpoint of OA)
-    3. Draw horizontally to the right
-    4. Click to place endpoint (this is point I)
-    5. Start a second line at **I** and draw horizontally to the right
-    6. Click to place endpoint (this is point Q), then Escape
-
-    7. **Make both lines horizontal:**
-       - Select line AI, press **H**
-       - Select line IQ, press **H**
-       - Both lines are now parallel to OB and on one straight line
-
-    8. **Length A to I:**
-       - Distance constraint
-       - Click line AI
-       - ƒx → `Spreadsheet.BaseLength`
-       - Enter
-
-    9. **Total distance A to Q:**
-       - Distance constraint
-       - Click **point A**
-       - Click **far endpoint** (point Q)
-       - ƒx → `Spreadsheet.InputLength`
-       - Enter
-
-    </Steps>
-
-    Point I is the input point. With $k = 2$ it is at the middle of AQ.
-
-  </TabItem>
-  <TabItem label="Closing Side BQ">
-
-    **The fourth side of the parallelogram:**
-
-    <Steps>
-
-    1. **Line tool**
-    2. Click on point **B** (endpoint of OB)
-    3. Click on point **Q** (far endpoint of the input arm)
-    4. Escape
-
-    </Steps>
-
-    Both ends of this line are coincident with points that are already fixed. **Do not add a length or an angle to this line.**
-
-    :::tip[Why No Dimension Here?]
-    AQ is parallel to OB and has the same length ($k \times \text{BaseLength}$). So OAQB is already a parallelogram, and BQ is already parallel to OA with length BaseLength. One more dimension on BQ would be a redundant constraint.
-    :::
-
-  </TabItem>
-  <TabItem label="Output Arm BP">
-
-    **Extension to output point:**
-
-    The output arm runs from B through Q to P. The part from B to Q is the line you just drew. Now add the extension from Q to P.
-
-    <Steps>
-
-    1. **Line tool**
-    2. Start at **Q**
-    3. Draw upward-right, continuing the direction of line BQ
-    4. Click to place endpoint
-    5. Escape
-
-    6. **Add angle constraint:**
-       - Angle constraint tool
-       - Click the new line
-       - Type: `45` (the same angle as OA, so the line continues BQ)
-       - Enter
-
-    7. **Total distance B to P:**
-       - Distance constraint
-       - Click **point B**
-       - Click **far endpoint** (point P)
-       - ƒx → `Spreadsheet.OutputLength`
-       - Enter
-
-    </Steps>
-
-    Point P is the output point. Check it: O, I and P are on one straight line.
-
-  </TabItem>
-  <TabItem label="Construction Mode">
-
-    **Leave the master lines as normal lines.** Construction mode (**G, N**, blue dashed lines) is for guide lines inside one sketch. A construction line is not part of the sketch's shape, so the parts could not pick it, and they would have nothing to copy. The master sketch is never padded, so normal lines make no solid.
-
-  </TabItem>
-  <TabItem label="Verify Constraints">
-
-    **Check the solver:**
-
-    Should show: **"Fully constrained"**
-
-    **What's defined:**
-    - O is at origin (coincident)
-    - OA length and angle ($45^\circ$)
-    - OB length and horizontal
-    - AI length and horizontal
-    - IQ horizontal, and total distance A to Q
-    - QP angle ($45^\circ$), and total distance B to P
-    - BQ: coincident at both ends, no dimension
-
-    **Count the degrees of freedom:**
-
-    | Item | Count | Degrees of freedom |
-    |------|-------|--------------------|
-    | Lines (OA, OB, AI, IQ, BQ, QP) | 6 | $6 \times 4 = +24$ |
-    | Coincident points (O twice, A, I, B, Q twice) | 7 | $7 \times 2 = -14$ |
-    | Horizontal (OB, AI, IQ) | 3 | $-3$ |
-    | Angle (OA, QP) | 2 | $-2$ |
-    | Length or distance (OA, OB, AI, AQ, BP) | 5 | $-5$ |
-    | **Remaining** | | $24 - 14 - 3 - 2 - 5 = 0$ |
-
-    The **sketch** has zero degrees of freedom because it shows the pantograph in one fixed position. The angle constraints and the horizontal constraints fix this position. The **assembly** in Part 11 does not have these constraints, so it keeps two degrees of freedom and can move.
-
-    With the default values the points are at $O = (0, 0)$, $A = (70.7, 70.7)$, $B = (200, 0)$, $I = (170.7, 70.7)$, $Q = (270.7, 70.7)$ and $P = (341.4, 141.4)$, in mm. Notice that $P = 2 \times I$.
-
-    :::caution[If Not Fully Constrained]
-    Missing constraints might include:
-    - Origin coincident with O
-    - Horizontal constraint on OB, AI or IQ
-    - Angle constraint on OA or QP
-    - Distance A to Q or distance B to P
-
-    If the solver reports a redundant constraint, remove any length or angle that you added to line BQ.
-    :::
-
-  </TabItem>
-</Tabs>
-
-<Steps>
-
-1. **Close the sketch**
-
-   Click **Close** button in toolbar
-
-2. **Rename for clarity**
-
-   - Find "Sketch" in the tree
-   - Right-click → Rename → `MasterSketch`
-
-</Steps>
-
-## Part 5: Creating Link OA
-
-<InArticleAd />
-
-
-### Design Intent
-
-<Card title="⚙️ Link OA Requirements" icon="document">
-
-Link from fixed pivot O to moving pivot A:
-
-- **Holes at O and A** for pin joints
-- **Rectangular body** connecting the holes
-- **References master sketch** for exact positioning
-
-</Card>
-
-### Step-by-Step: Link OA
-
-<Steps>
-
-1. **Create Body**
-
-   - Part Design workbench
-   - Click **New Body**
-   - Right-click → Rename → `Link_OA`
-
-2. **Bind the master sketch**
-
-   - Select **MasterSketch** in the tree and click **Sub-Shape Binder** (Part Design toolbar). A `Binder` appears in the body
-   - A sketch in a body may not take external geometry straight from an object outside it: FreeCAD 1.1 refuses with "not allowed as external geometry". The binder is a copy inside the body that follows the master sketch
-   - Hide MasterSketch (**Space**) so that you pick the binder
-
-3. **Create Sketch**
-
-   - Select Link_OA body
-   - New Sketch → **XY_Plane**
-
-4. **Reference the master line**
-
-   - Click the **External Geometry** tool (**G, X**)
-   - Click the **line OA** of the binder in the 3D view
-   - The line and its end points O and A appear in **purple**. They follow the master sketch
-
-5. **Draw the link profile**
-
-   - **Circle** at point O: Radius constraint → ƒx → `Spreadsheet.PinRadius`
-   - **Circle** at point A: Radius constraint → ƒx → `Spreadsheet.PinRadius`
-   - **Four lines** (G, L) joined end to end around both circles. The Rectangle tool cannot follow a line at 45°: it holds its edges horizontal and vertical
-   - Long edges **parallel** (P) to the purple line, short edges **perpendicular** (N) to a long edge
-   - Four distances, ƒx → `Spreadsheet.LinkWidth / 2`: point O to each long edge and to the short edge behind it, point A to the short edge beyond it. This sets the **width** to LinkWidth and closes the outline 10 mm past each hole
-
-6. **Close sketch**
-
-7. **Pad the link**
-
-   - Select the sketch
-   - Click **Pad** tool
-   - Length: ƒx → `Spreadsheet.LinkThickness`
-   - OK
-
-</Steps>
-
-## Part 6: Creating Link OB
-
-<InArticleAd />
-
-
-Same process as Link OA, but reference points O and B. This link is longer: its length is CrossLink ($k \times \text{BaseLength}$, 200 mm with the default values).
-
-<Steps>
-
-1. **Body:** Create and rename to `Link_OB`, with its own Sub-Shape Binder of MasterSketch
-
-2. **Sketch on XY_Plane**
-
-3. **External Geometry:**
-   - The line OB of the binder (points O and B)
-
-4. **Draw profile:**
-   - Circles at O and B (PinRadius)
-   - An outline around them (LinkWidth); OB is horizontal, so the Rectangle tool works here, with the same four distances
-
-5. **Pad:** LinkThickness
-
-</Steps>
-
-## Part 7: Creating Link AB
-
-<InArticleAd />
-
-
-A working pantograph has **no link between A and B**. Do not create one. This part shows why, with a mobility count.
-
-### Counting the Degrees of Freedom
-
-Grübler's equation gives the mobility $M$ of a planar mechanism with $n$ bodies (the base included) and $j$ pin joints:
-
-$$M = 3(n - 1) - 2j$$
-
-<Tabs>
-  <TabItem label="Without Link AB">
-
-    **Bodies:** Base, Link_OA, Link_OB, InputArm, OutputArm, so $n = 5$.
-
-    **Pin joints:** Link_OA to Base at O, Link_OB to Base at O, InputArm to Link_OA at A, OutputArm to Link_OB at B, InputArm to OutputArm at Q, so $j = 5$.
-
-    $$M = 3(5 - 1) - 2(5) = 2$$
-
-    ✓ Two degrees of freedom. The input point I can move in $x$ and in $y$, and P follows it.
-
-  </TabItem>
-  <TabItem label="With Link AB">
-
-    **Bodies:** one more, so $n = 6$.
-
-    **Pin joints:** two more (Link AB to Link_OA at A, Link AB to Link_OB at B), so $j = 7$.
-
-    $$M = 3(6 - 1) - 2(7) = 1$$
-
-    Only one degree of freedom remains. O, A and B now form a rigid triangle, so the parallelogram cannot change shape. The whole mechanism can only turn about O as one rigid piece. It cannot scale a drawing.
-
-  </TabItem>
-</Tabs>
-
-:::tip[Design Rule]
-Each hinge joins two bars with one pin. No bar is pinned twice to the same bar. Two pins between the same two bars make them one rigid body.
+Twelve different parts, twenty-two together, and every length from one table.
+
+| Part | Number | Job |
+|---|---|---|
+| Base | 1 | Stands still and carries the fixed pivot O |
+| Link OA, Link OB | 1 each | Turn round O |
+| Input arm | 1 | Your hand moves it. A clamp holds the stylus at I |
+| Output arm | 1 | Makes the larger motion. A clamp holds the pen at P |
+| Pivot pin, joint pin | 1 and 3 | The long one stands at O, the short ones at A, B and Q |
+| Washer 8 x 14 x 0.5 | 5 | Lies between two bars, so they do not rub |
+| Stylus, pen | 1 each | Both 8 mm thick, so each fits in both clamps |
+| Thumb screw M4 | 2 | Holds a tool at its height |
+| Screw M4 x 12 | 4 | Holds the base on a board |
+
+The bars lie in two levels, with a washer between them:
+
+| Level | Height above the table (mm) |
+|---|---|
+| Base, its boss | 0 to 8, the boss to 20 |
+| Link OA and output arm | 20.5 to 26.5 |
+| Link OB and input arm | 27 to 33 |
+| Heads of the pins | 33.2 to 35.7 |
+| Clamps | up to 36.5 and 43 |
+
+Stylus and pen stand on the paper, and that is on purpose. Two arms of 200 mm that hang on one pin at O sink at the far end. Here the two tools carry them, like the legs of a table.
+
+:::note[Before you start]
+You need **FreeCAD 26.3**, from [freecad.org](https://www.freecad.org/downloads.php). If it is no longer offered there, use [our kept copy](https://drive.google.com/drive/folders/1icWUWti9JaqonnNeIJRDKqSI1il188ux). Every step below was followed by hand in this version. The [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/) explains the tools one by one. Here they are only named.
 :::
 
-The pantograph needs four moving parts, not five.
-
-## Part 8: Creating Input Arm (OI)
+## Parametric Design Strategy
 
 <InArticleAd />
 
+Two numbers decide this machine: the base length and the ratio. Every other length is a formula in the table, and every bar asks the table. So a new ratio is one new number, and all four bars follow.
 
-### Design Intent
+```text
+                       ┌──────────────────────────┐
+ ┌─────────────┐  ┌───►│ Master sketch: 4 sticks  │  does it copy?
+ │ Spreadsheet ├──┤    └──────────────────────────┘
+ │ L and k     │  │    ┌─────────┐  copy  ┌─────────┐
+ └─────────────┘  └───►│ Link OB ├───┬───►│ Link OA │
+                       └─────────┘   │    └─────────┘
+                                     │    ┌───────────┐ copy ┌────────────┐
+                                     └───►│ Input arm ├─────►│ Output arm │
+                                          └───────────┘      └────────────┘
+```
 
-<Card title="📍 Input Arm Purpose" icon="puzzle">
+- The **master sketch** has only four sticks. It shows that the ratio is right before any part exists.
+- **Link OB** is drawn once. The other three bars are copies of it with a change or two.
 
-This arm carries the input point I (input stylus). It does not touch O. It runs from A through I to Q:
+## Part 1: Creating the Parameter Spreadsheet
 
-- **Pivot at A** (joins Link OA)
-- **Hole at I** (input point for user to control), at distance BaseLength from A
-- **Pivot at Q** (joins the Output Arm), at distance InputLength from A
-- **Stylus holder** at point I
-
-</Card>
-
-### Step-by-Step: Input Arm
+<InArticleAd />
 
 <Steps>
 
-1. **Body:** Create and rename to `InputArm`, with its own Sub-Shape Binder of MasterSketch
+1. **File → New** (`Ctrl+N`), then **File → Save** (`Ctrl+S`), name `Pantograph`. Save before you open a table: while a table is in front, Save is grey.
 
-2. **Sketch on XY_Plane**
+2. In the workbench list pick **Spreadsheet**, then **Spreadsheet → New Spreadsheet**. Type names in column A and values in column B. Two cells hold a formula.
 
-3. **External Geometry:**
-   - The lines AI and IQ of the binder (points A, I and Q)
-
-4. **Draw arm profile:**
-
-   - **Long rectangle** from A to Q
-   - **Holes at A and Q** for pin joints (PinRadius)
-   - **Width:** LinkWidth (or slightly narrower if needed)
-   - **Stylus holder at I:** Small protrusion or marking hole
-
-   :::tip[Design Tip]
-   You might want to make this arm slightly narrower than LinkWidth to avoid interference with other links. Try LinkWidth - 2mm.
-   :::
-
-5. **Pad:** LinkThickness
+3. Click cell **B2**. In the **Alias** box at the top right type `BaseLength`, **Enter**. The cell turns blue. Do the same for B3 to B10, each with the name in column A of its row. Nine blue cells.
 
 </Steps>
 
-With the default values the holes are at 0 mm (A), 100 mm (I) and 200 mm (Q) along the arm.
+| | A | B | What it is |
+|---|---|---|---|
+| **1** | Name | Value | |
+| **2** | BaseLength | 100 | $L$: OA, AI and BQ, mm |
+| **3** | ScalingRatio | 2 | $k$: how many times larger the pen draws |
+| **4** | LongLength | `=B2*B3` | OB, AQ and BP, mm |
+| **5** | LinkWidth | 20 | width of the bars, mm |
+| **6** | LinkThickness | 6 | thickness of the bars, mm |
+| **7** | PinDiameter | 8 | pins, stylus and pen, mm |
+| **8** | HoleDiameter | `=B7+0.1` | a hole that turns on a pin, mm |
+| **9** | AngleOA | 75 | Link OA in the master sketch, degrees |
+| **10** | AngleOB | 15 | Link OB in the master sketch, degrees |
 
-## Part 9: Creating Output Arm (OP)
-
-<InArticleAd />
-
-
-This arm carries the output point P (output tracer). It does not touch O. It runs from B through Q to P.
-
-### Step-by-Step: Output Arm
-
-<Steps>
-
-1. **Body:** `OutputArm`, with its own Sub-Shape Binder
-
-2. **Sketch on XY_Plane**
-
-3. **External Geometry:**
-   - The lines BQ and QP of the binder (points B, Q and P)
-
-4. **Draw arm profile:**
-
-   - **Four lines from B to P**, as for Link OA: this arm is at 45°
-   - **Holes at B and Q** (PinRadius)
-   - **Width:** LinkWidth (or narrower)
-   - **Tracer mount at P:** Protruding pin or marking feature
-
-5. **Pad:** LinkThickness
-
-</Steps>
-
-With the default values the holes are at 0 mm (B), 100 mm (Q) and 200 mm (P) along the arm. The hole spacing is the same as on the Input Arm.
-
-## Part 10: Creating the Base
-
-<InArticleAd />
-
-
-### Design Intent
-
-<Card title="⚓ Base Requirements" icon="document">
-
-Fixed mounting plate providing:
-
-- **Pivot mount at O** for Link OA and Link OB
-- **Stable foundation** for the mechanism
-- **Mounting holes** for securing to work surface
-
-</Card>
-
-### Step-by-Step: Base
-
-<Steps>
-
-1. **Create Body**
-
-   - Body: `Base`
-
-2. **Create Sketch on XY_Plane**
-
-3. **Draw base plate:**
-
-   - **Rectangle** centered at origin
-   - Width: `150` mm
-   - Height: `100` mm
-   - Center it with one **Symmetric** constraint: bottom left corner, top right corner, then the origin (two edges about an axis repeat a rule of the Rectangle tool, and the solver reports it redundant)
-
-4. **Add pivot hole at O:**
-
-   - **Circle** at origin
-   - Radius: ƒx → `Spreadsheet.PinRadius`
-
-5. **Optional: Add mounting holes**
-
-   - Four circles in corners for bolt holes
-   - Radius: `4.5` mm (M8 clearance, 9 mm hole)
-   - Position: 10mm from edges
-
-6. **Check:** Fully constrained
-
-7. **Pad:** Thickness = `15` mm
-
-</Steps>
-
-## Part 11: Assembly
-
-<InArticleAd />
-
-
-The assembly has five parts and five hinges. Each hinge is one revolute joint, and the parallelogram keeps its shape from the hole positions. These steps use the Assembly workbench built into FreeCAD 1.0 and later, run in 1.1; in a 0.21 add-on the Revolute joint is called Axial Alignment (Assembly3) or axisCoincident (A2plus).
-
-### Assembly Strategy
-
-<Card title="🎯 Assembly Constraints Plan" icon="rocket">
-
-1. **Base:** Fixed (ground link)
-2. **Two links pivot at O:** Link_OA, Link_OB
-3. **Joint at A:** Link_OA and InputArm meet
-4. **Joint at B:** Link_OB and OutputArm meet
-5. **Joint at Q:** InputArm and OutputArm meet
-6. **All motion in XY plane**
-
-Five joints in total. Each joint connects two parts once. This leaves two degrees of freedom, as calculated in Part 7.
-
-</Card>
-
-:::note[Two Levels]
-Parallel bars can share a level. Put Link_OA and OutputArm on the lower level, and Link_OB and InputArm on the upper level. Then the two parts at every hinge are on different levels and no bar collides with another. A joint sets the level: pick the hole edge on the face where the second part should rest. The front face is the top one, away from the sketch plane.
+:::tip[Check it]
+B4 shows **200** and B8 shows **8.1**. If a cell shows its own text, like `B7+0.1`, the equals sign in front is missing.
 :::
 
-### Creating the Assembly
+Why only 0.1 mm of room in a hole, when the [four-bar](/education/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism/) had 0.4? Because this machine draws, and the pen shows every loose joint. [Problem 5](#problem-5-how-much-play-can-the-line-take) works it out.
 
-<Tabs>
-  <TabItem label="Setup">
-
-    <Steps>
-
-    1. **Switch to Assembly workbench**
-
-       Use workbench dropdown
-
-    2. **Create new assembly**
-
-       Assembly → **New Assembly**
-
-    3. **Add all parts**
-
-       **Insert Component** (**I**):
-       - Base
-       - Link_OA
-       - Link_OB
-       - InputArm
-       - OutputArm
-
-    </Steps>
-
-  </TabItem>
-  <TabItem label="Fixing Base">
-
-    <Steps>
-
-    1. Select **Base** in assembly tree
-
-    2. Click **Toggle Grounded** (**G**)
-
-    3. Base is now locked in place (ground link)
-
-    </Steps>
-
-    :::note[Why Fix the Base?]
-    Every mechanism needs a ground reference. The base provides this fixed reference point from which all other motion is measured. Point O on the base becomes our fixed pivot.
-    :::
-
-  </TabItem>
-  <TabItem label="Central Pivot at O">
-
-    **Two links pivot at O:**
-
-    <Steps>
-
-    1. **Link_OA to Base:** **Revolute Joint** (**R**): Base hole edge at O on its front face, then Link_OA hole edge at O on its back face. Link_OA is on the lower level
-
-    2. **Link_OB on Link_OA:** Revolute: Link_OA hole edge at O on its **front** face, then Link_OB hole edge at O on its back face. Link_OB is on the upper level, and turns about the same pin O
-
-    </Steps>
-
-    Both links can now rotate about O! The two arms do not connect to O.
-
-  </TabItem>
-  <TabItem label="Joint at A">
-
-    **Two parts meet at point A:**
-
-    <Steps>
-
-    1. **InputArm on Link_OA:**
-       - Revolute: Link_OA hole at A (front face) → InputArm hole at A (back face). The input arm is on the upper level
-
-    </Steps>
-
-  </TabItem>
-  <TabItem label="Joint at B">
-
-    **Two parts meet at point B:**
-
-    <Steps>
-
-    1. **OutputArm under Link_OB:**
-       - Revolute: Link_OB hole at B on its **back** face → OutputArm hole at B on its **front** face. The output arm is on the lower level
-
-    </Steps>
-
-  </TabItem>
-  <TabItem label="Joint at Q">
-
-    **The two arms meet at point Q:**
-
-    <Steps>
-
-    1. **InputArm to OutputArm:**
-       - **Cylindrical Joint** (**C**): InputArm hole at Q → OutputArm hole at Q
-
-    </Steps>
-
-    Point Q closes the parallelogram OAQB. This is the fifth and last joint, and it closes the loop, so it is Cylindrical: in 3D a fifth Revolute joint would repeat what the other four already hold.
-
-    :::caution[One Joint per Hinge]
-    Do not add a second joint between two parts that are already joined. Two pins between the same two parts lock them together and the pantograph stops working.
-    :::
-
-  </TabItem>
-  <TabItem label="Testing Motion">
-
-    **Test the pantograph:**
-
-    <Steps>
-
-    1. **Try dragging the input arm** (at point I)
-
-    2. **Observe the output arm** (at point P)
-
-    3. **Verify scaling:**
-       - Input moves 10mm → Output should move 20mm
-       - Ratio should be 2:1
-       - O, I and P should stay on one straight line
-
-    </Steps>
-
-    **Check it:** in FreeCAD 1.1 this model kept $P = 2 \times I$ exactly, with O, I and P on one line, at every angle between Link_OA and Link_OB from 5° to 175°. Measure with **Tools → Measure** from the hole at O to the hole at I and to P: 2.000 times. No two plates touch while that angle is between 12° and 165°. Below about 11.5° the upper bars Link_OB and InputArm meet (their lines are only $100 \sin\theta$ apart, less than the 20 mm width), and above about 168.5° they meet again. Drag in small steps: a large jump can let the solver close the loop the crossed way, where O, I and P are no longer in line.
-
-    :::tip[Troubleshooting Motion]
-    **If mechanism won't move:**
-    - Check that only Base is grounded
-    - Pins at O, A and B are Revolute, the pin at Q is Cylindrical (not Fixed)
-    - Remove any redundant constraints (five joints only, and no Link AB)
-    - Links may need Z-offset to avoid interference
-
-    **If parts interfere:**
-    - Link_OB and InputArm may need to be offset in Z (the upper level)
-    - Or make them narrower (LinkWidth - 2mm)
-    :::
-
-  </TabItem>
-</Tabs>
-
-## Part 12: Verifying the Scaling Ratio
+## Part 2: Creating the Master Sketch
 
 <InArticleAd />
 
-
-Check the scaling ratio in the assembly, then check it again after a change of the ratio.
-
-### Verification Methods
-
-<Tabs>
-  <TabItem label="Manual Test">
-
-    **Measure actual motion:**
-
-    <Steps>
-
-    1. **Mark starting position**
-
-       - Note coordinates of input point I
-       - Note coordinates of output point P
-       - Record or screenshot
-
-    2. **Move input 10mm horizontally**
-
-       - Drag input arm to move I exactly 10mm right
-       - Use FreeCAD measurement tools if needed
-
-    3. **Measure output displacement**
-
-       - Check new position of P
-       - Calculate displacement
-       - Should be 20mm ($2\times$ input) with $k = 2$
-
-    4. **Test vertical motion**
-
-       - Move I 10mm upward
-       - P should move 20mm upward
-
-    </Steps>
-
-    ✅ **Success indicator:** Output displacement = $k \times$ Input displacement
-
-  </TabItem>
-  <TabItem label="Parametric Test">
-
-    **Change the scaling ratio:**
-
-    <Steps>
-
-    1. **Open Spreadsheet**
-
-       Double-click Spreadsheet in tree
-
-    2. **Change ScalingRatio**
-
-       - Click cell B2
-       - Change from `2` to `3`
-       - Press Enter
-
-    3. **Recompute**
-
-       Press **Ctrl+R** or click Recompute button
-
-    4. **Observe automatic updates:**
-
-       - InputLength now = 300mm ($100 \times 3$)
-       - OutputLength now = 300mm ($100 \times 3$)
-       - CrossLink now = 300mm
-       - Link OA and the distances AI and BQ stay at 100mm
-       - All parts and the assembly update
-
-    5. **Test motion again**
-
-       - Move input 10mm
-       - Output should now move 30mm ($3\times$ input)
-
-    </Steps>
-
-    ✅ **This is parametric design power!**
-
-  </TabItem>
-  <TabItem label="Mathematical Verification">
-
-    **Verify the math:**
-
-    For a pantograph with scaling ratio $k$:
-
-    ```
-    If input point I is at (x, y) relative to O,
-    Then output point P is at (k×x, k×y) relative to O
-    ```
-
-    **Example with $k = 2$:**
-    - Input moves to $I = (50, 50)\ \text{mm}$
-    - Output should be at $P = (100, 100)\ \text{mm}$
-
-    **Why:** $\vec{OI} = \vec{OA} + \tfrac{1}{k}\,\vec{OB}$ and $\vec{OP} = \vec{OB} + k\,\vec{OA}$, so $\vec{OP} = k\,\vec{OI}$ in every position.
-
-    **Test this:**
-
-    <Steps>
-    1. Position input at $I = (50, 50)$
-    2. Measure $P$ coordinates
-    3. Verify $P = (100, 100)$
-    </Steps>
-
-    :::tip[Perfect Geometry]
-    If your measurements match the calculation, the similar triangles are built correctly.
-    :::
-
-  </TabItem>
-</Tabs>
-
-## Part 13: Technical Drawing
-
-<InArticleAd />
-
-
-### Creating Professional Documentation
+Four sticks, and nothing to pad. If the sticks copy, the machine will copy.
 
 <Steps>
 
-1. **Switch to TechDraw workbench**
+1. Click the tab of the 3D view, then an empty place in it. Workbench **Sketcher**, **New Sketch**, **XY-plane**, **OK**.
 
-   Use workbench dropdown
+2. **Two sticks, O to A to Q.** **Polyline** (**G**, **M**): the origin, then A up and a little right, then Q to the right. **Esc**.
 
-2. **Create a page**
+3. **Two more, O to B to P.** **Polyline** again: the origin, B to the right, P up and right. **Esc**.
 
-   - **New Page From Template** (Insert Page in 0.21)
-   - Choose an A3 landscape template
+4. **Q lies on both arms.** Click the free end Q of the first line, then the stick from B to P, and press **C**.
 
-3. **Add assembly view**
+5. **The lengths.** **Dimension** (**D**), click a stick, and place the number **close to the line**. Far from a slanted line the tool measures only the level distance.
+   - O to A `=Spreadsheet.BaseLength`
+   - A to Q, O to B and B to P `=Spreadsheet.LongLength`
+   - from the point B to the point Q `=Spreadsheet.BaseLength`
 
-   - Select the assembly, then **New View**
-   - Position: Front view showing full mechanism
-   - Scale: 1:2 or 1:1 depending on size
-
-4. **Add dimensional callout**
-
-   Create text box showing:
-
-   **Scaling Ratio:** $k = 2:1$
-
-   **Link Lengths:**
-   - $OA = AI = BQ = 100 \text{ mm (BaseLength)}$
-   - $OB = 200 \text{ mm} (k \times \text{BaseLength})$
-   - $AQ = 200 \text{ mm} (k \times \text{BaseLength})$
-   - $BP = 200 \text{ mm} (k \times \text{BaseLength})$
-
-5. **Add motion diagram (optional)**
-
-   - Show two positions of mechanism
-   - Dimension: $\Delta I = 10\ \text{mm}$, $\Delta P = 20\ \text{mm}$
-   - Demonstrates scaling relationship
-
-6. **Title block**
-
-   - Part name: "Pantograph Mechanism"
-   - Scaling ratio: $k = 2:1$
-   - Scale, date, your name
-
-7. **Export**
-
-   **Export Page as PDF** (TechDraw menu)
+6. **The stylus I.** **Point**, click on the stick from A to Q, but **not near its middle**: there the point ties itself to the middle, and that is right only for a ratio of 2. Then **Dimension** from A to the point, `=Spreadsheet.BaseLength`. The panel says **2** degrees of freedom.
 
 </Steps>
 
-## Part 14: Testing Parametric Control
+### Test it before you build it
+
+<Steps>
+
+1. **Dimension** from O to I and place it. In the small box tick **Reference**, **OK**. A reference only measures, it holds nothing. The same from O to P.
+
+2. Pull the point I with the mouse. All four sticks move, and both numbers change. The second one is always twice the first. No part exists yet, and you know that the machine copies.
+
+3. **Two angles hold it still.** **Dimension**, the stick O to A and the red axis, `=Spreadsheet.AngleOA`. Then O to B and the red axis, `=Spreadsheet.AngleOB`. The panel says **Fully constrained**.
+
+4. **OK**. Click the sketch in the tree, **F2**, `MasterSketch`. Hide it with **Space**, save.
+
+</Steps>
+
+:::tip[Check it]
+With 75° and 15° the two reference sizes say **173.205** and **346.410**. By hand: $2 \times 100 \times \cos 30° = 173.205$.
+:::
+
+If pins and round edges look like pencils on your screen, set [smooth curves](/education/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism/#once-before-the-first-part-smooth-curves) once. It stays for every file.
+
+## Part 3: The Two Links
 
 <InArticleAd />
 
+### Link OB: the bar that the others copy
 
-Change one parameter and watch the expressions recalculate every dependent dimension.
+A bar with round ends, so no corner sticks out to hit a neighbor. Both of its holes turn on a pin, so both get 8.1 mm.
 
-### Parametric Experiments
+<Steps>
+
+1. Workbench **Part Design**, **New Body**, **F2**, `Link_OB`. **New Sketch** on the **XY-plane**.
+
+2. **Slot** (**G**, **S**): the origin, a point on the red axis to the right, then the width. **Dimension**: from center to center `=Spreadsheet.LongLength`. On a round end press **M** before you place the number, and it gives the radius: `=Spreadsheet.LinkWidth / 2`.
+
+3. A **Circle** on the center of each end. Give **each** its own size, `=Spreadsheet.HoleDiameter`. Do not use **Equal** here: in the copies one of these holes becomes a tight one. **Fully constrained**, **OK**.
+
+4. **Pad** `=Spreadsheet.LinkThickness`, **OK**.
+
+5. **No sharp edge.** Click the top face, press **5** to look from below, hold **Ctrl** and click the lower face. **Chamfer** `0.5` mm, **OK**. One step takes every edge and the rims of the holes.
+
+6. Color it amber, `#e0a72e`: **Ctrl+D**, **Appearance**, **Diffuse color**. Amber passes the motion on, as in every machine of this course.
+
+</Steps>
+
+:::tip[Check it]
+**Mass Properties**, the small weight in the toolbar: **25.14 ml**.
+:::
+
+### Link OA: a copy with two changes
+
+<Steps>
+
+1. Click `Link_OB`, **Edit → Duplicate Selection**. FreeCAD lists what it wants to copy along. Take the tick from **Spreadsheet**, **OK**. With a second table the copy would no longer follow the first one.
+
+2. Name the copy `Link_OA`, hide `Link_OB`, and double-click the copy, so that it is the active body.
+
+3. Open its `Pad` in the tree and double-click the sketch. Double-click the size `200` and type `=Spreadsheet.BaseLength`.
+
+4. At A a pin is pressed in. So the far hole gets the size of the pin: `=Spreadsheet.PinDiameter`. **OK**.
+
+</Steps>
+
+:::tip[Check it]
+**13.20 ml**, and still only one `Spreadsheet` in the tree.
+:::
+
+## Part 4: The Input Arm
+
+<InArticleAd />
+
+### Input arm: design intent
+
+The input arm is Link OB once more, and it must hold a stylus at I, straight and at the right height.
+
+- **A round post, 18 mm across and 10 mm high**, stands on the bar. A hole of only 6 mm depth would let the stylus lean. Through post and bar it is 16 mm.
+- **A flat side** on the post, where the thumb screw goes in. A drill slips off a round side.
+- **A real M4 thread** in the post. The screw presses on the stylus.
+- **The post has its own origin.** In the output arm the same post must stand at another place. Then one number moves it.
+
+### Input arm: steps
+
+<Steps>
+
+1. Show `Link_OB` again, **Duplicate Selection**, without the **Spreadsheet**. Name `InputArm`, hide `Link_OB`, double-click the copy.
+
+2. **An origin for the post.** Open **Origin** in the tree and click the **XY-plane**, then **Coordinate System**. **In X-direction** `=Spreadsheet.BaseLength`. **OK**. **F2**, `ClampPlace`.
+
+3. **The post.** **New Sketch**, open `ClampPlace` in the list and click **its** XY-plane. Hide the last `Chamfer` with **Space**, so that you see what you draw. A **Circle** on the origin of `ClampPlace`. A level **Line** across its lower part. **Trim** (**G**, **T**): both ends of the line, and the small arc below it.
+
+4. **Dimension**: the radius `9`, and from the center to the line `8.5`. **Fully constrained**, **OK**. **Pad** `=Spreadsheet.LinkThickness + 10`.
+
+5. **The hole.** **New Sketch** on the XY-plane of `ClampPlace` again, a **Circle** on its origin, `=Spreadsheet.HoleDiameter`. **OK**. **Pocket**, *Symmetric*, *Through all*. Hide `ClampPlace`.
+
+6. **Two upright corners.** Click the two upright edges beside the flat side, **Fillet** `2` mm. Do this before the next step: with a sharp corner here the chamfer stops with an error.
+
+7. **The other edges.** Click the top of the post. Press **5**, hold **Ctrl** and click the rim of the hole from below. **Chamfer** `0.5` mm. The list must say *Face* and *Edge*. If it says *Vertex*, you hit the one corner point of the circle: click the rim at another place.
+
+8. **The thread.** Zoom in on the flat side, click it, **New Sketch**. A **Circle** in the middle of it, any size. **Dimension**: from the origin to its center, level, `=Spreadsheet.BaseLength`, and from the red axis up to the center `=Spreadsheet.LinkThickness + 5`. **OK**.
+
+9. **Hole**: **Standard** *ISO metric regular*, **Size** `M4x0.7`, **Hole type** *Threaded*, **Class** `6H`, **Depth** `6`. **Head type** *Countersink*, **Head diameter** `4.6`. Tick **Model Thread**, **OK**. The turns are cut for real.
+
+10. Color it teal, `#2fa79b`: your hand moves this one.
+
+</Steps>
+
+:::tip[Check it]
+**26.78 ml**. Look into the threaded hole from the side: you see the turns.
+:::
+
+## Part 5: The Output Arm
+
+<InArticleAd />
+
+The output arm has the same post, but at its end. Pins are pressed in at B and at Q. So it is a copy of the input arm with three changes.
+
+<Steps>
+
+1. **Duplicate Selection** of `InputArm`, without the **Spreadsheet**. Name `OutputArm`, hide `InputArm`, double-click the copy.
+
+2. **The holes.** The sketch under the first `Pad`: give the hole at the origin `=Spreadsheet.PinDiameter`. In the list **Elements** click the far circle and press **Delete**: the post will stand there and bring its own hole. Draw a new **Circle** on the red axis, `=Spreadsheet.BaseLength` from the origin, `=Spreadsheet.PinDiameter`. **OK**.
+
+3. **The post.** Double-click `ClampPlace001`. **In X-direction** `=Spreadsheet.LongLength`, **OK**. Post and hole go with it.
+
+4. **The thread.** The sketch under `Hole001`: its level size becomes `=Spreadsheet.LongLength`. **OK**.
+
+5. **One lost edge.** The chamfer of the post now has a mark in the tree. The rim below the post is a new edge, and the chamfer still looks for the old one. Double-click it. In its list click the line with the question mark and press **Delete**. Press **5** and click the rim of the hole. **OK**, and the mark is gone.
+
+6. Color it violet, `#8d6bb8`: this is the motion you want.
+
+</Steps>
+
+:::tip[Check it]
+**26.79 ml**. Four bars in the tree, one table, no mark at any part.
+:::
+
+:::note[A mark in the tree is no drama]
+Change a part and a fillet or a chamfer may lose an edge. FreeCAD then marks it and shows a question mark in its list. Delete that line, click the edge again, and it is repaired.
+:::
+
+## Part 6: The Base
+
+<InArticleAd />
+
+- **Plate 104 x 90 x 8 mm.** It reaches back from O, away from the paper, so that the stylus has free space in front.
+- **A boss, 24 mm across and 12 mm high.** It lifts the bars, so that the clamps pass above the plate.
+- **A bore 8 mm wide and 12 deep** for the pin, then 3 mm right through: the air gets out when the pin goes in, and a punch can push the pin out again.
+- **Four holes** for M4 screws, with room for their heads.
+
+<Steps>
+
+1. **The plate.** **New Body**, `Base`, **New Sketch** on the **XY-plane**. **Rectangle** (**G**, **R**), then **U** for round corners. Two corners, then the radius `8`. **Dimension**, each time from the origin to an edge: back `90`, front `14`, both sides `45`. **OK**, **Pad** `8` mm.
+
+2. **The boss.** The top face, **New Sketch**, a **Circle** on the origin, `24`. **OK**, **Pad** `12` mm.
+
+3. **The bore.** The top of the boss, **New Sketch**, a **Circle** on the origin, any size. **OK**. **Hole**: **Depth type** *Through all*, **Head type** *Counterbore*. **Diameter** `3`, **Head diameter** `8`, **Head depth** `12`.
+
+4. **Four screws.** The top of the plate, **New Sketch**. **G**, **N**, **External geometry** on the face, **G**, **N**. A **Circle** on the center of each round corner, any size. **OK**. **Hole**: *Through all*, *Counterbore*, `4.5`, `8`, `4.6`.
+
+5. **No sharp edge.** The upper rim of the plate, **Ctrl** and its lower rim, **Ctrl** and the top of the boss. **Chamfer** `0.5` mm.
+
+</Steps>
+
+It stays grey: it stands still.
+
+:::tip[Check it]
+**77.96 ml**.
+:::
+
+## Part 7: Pins and Washers
+
+<InArticleAd />
+
+Each pin is pressed into the lower part, and the upper bar turns on it. Its head keeps the bar from lifting off. The washers are bought parts, DIN 988, 8 x 14 x 0.5.
+
+<Steps>
+
+1. **PivotPin**, the long one at O. A **Circle** on the origin of the **XY-plane**, `=Spreadsheet.PinDiameter`. **Pad** `=Spreadsheet.LinkThickness * 2 + 13.2`: 12 in the base, two links, two washers, and 0.2 mm of play. That is 25.2 mm.
+
+2. The top face, a **Circle** `14`, **Pad** `2.5` mm: the head. Then the rim at the foot and both rims of the head, **Chamfer** `0.5` mm. Color `#dde1e5`.
+
+3. **JointPin**, a copy of it. Double-click its first `Pad`: `=Spreadsheet.LinkThickness * 2 + 0.7`. No base here, and one washer. That is 12.7 mm.
+
+4. **Washer.** Two circles on the origin, `14` and `=Spreadsheet.HoleDiameter`. **Pad** `0.5` mm. Color `#dde1e5`.
+
+</Steps>
+
+:::tip[Check it]
+PivotPin **1.64 ml**, JointPin **1.01 ml**, Washer **0.05 ml**. Change `LinkThickness` to 8 for a moment: both pins grow with the bars. Set it back to 6.
+:::
+
+## Part 8: The Stylus and the Pen
+
+<InArticleAd />
+
+Both are 8 mm thick. That is why they can change places.
+
+<Steps>
+
+1. **Stylus.** A **Circle** on the origin, `=Spreadsheet.PinDiameter`, **Pad** `60` mm. The top face, a **Circle** `16`, **Pad** `16` mm: the knob. The rim at the foot, **Fillet** `3.9` mm: a round tip slides over the paper and does not cut it. Both rims of the knob, **Fillet** `2` mm.
+
+2. **Pen.** The same circle, **Pad** `70` mm. The top face, a **Circle** `12`, **Pad** `12` mm: the cap. Both of its rims, **Chamfer** `1` mm.
+
+3. **The point of the pen** is one more chamfer, with two sizes. The rim at the foot, **Chamfer**, **Type** *Two distances*: **Size** `12` along the pen, **Size 2** `3.7` to the middle.
+
+4. Color both dark, `#3a3d42`: this is where you hold them.
+
+</Steps>
+
+:::tip[Check it]
+Stylus **6.09 ml**, pen **4.45 ml**.
+:::
+
+## Part 9: Two Screws
+
+<InArticleAd />
+
+The M4 x 12 screw is already in the four-bar's file, with its thread. A standard part is drawn once and then copied.
+
+<Steps>
+
+1. **File → Open**, `FourBarLinkage`. If you did not build it, take the file <a href="/media/cad/four-bar/FourBarLinkage.FCStd" download>here</a>. Click `Screw` in the tree, **Ctrl+C**, **OK**.
+
+2. Click the tab `Pantograph`, **Ctrl+V**. Close the other file. Double-click `Screw` and press **F5**.
+
+3. **ThumbScrew.** **Duplicate Selection** of `Screw`. It gets a larger head for two fingers and a shorter shank. In the copy change:
+   - the sketch of the tooth, under `SubtractiveHelix001`: `5.3` becomes `7.3`
+   - `SubtractiveHelix001`: **Height** `8`
+   - the first sketch `12`, the first `Pad` `6`, the second `Pad` `8`
+
+4. The rim of the head next to the shank, **Chamfer** `0.5` mm.
+
+5. **A grip.** Press **5**, click the head, **New Sketch**. A **Circle** on the red axis, `2.4` across and `6.8` from the origin. **OK**, **Pocket**, *Symmetric*, *Through all*. Click the pocket in the tree, **Polar Pattern**, **Occurrences** `10`. Color `#3a3d42`.
+
+</Steps>
+
+:::tip[Check it]
+Screw **0.26 ml**, ThumbScrew **0.71 ml**. Twelve bodies in the tree.
+:::
+
+## Part 10: Assembly
+
+<InArticleAd />
+
+### Count before you click
+
+FreeCAD works in space, where a free part has 6 degrees of freedom. The panel shows how many are left.
+
+| Step | Joint | Takes away | Left |
+|---|---|---|---|
+| Link OA on the base, at O | Revolute | 5 of 6 | 1 |
+| Link OB, at O | Revolute | 5 of 6 | 2 |
+| Input arm on Link OA, at A | Revolute | 5 of 6 | 3 |
+| Output arm, still free | none | 0 of 6 | 9 |
+| Output arm and Link OB, at B | Ball | 3 | 6 |
+| Output arm and input arm, at Q | Cylindrical | 4 | **2** |
+
+Five pins, and not five Revolutes. The last two together may take 7, and two Revolutes would take 10: the solver would say **Over-constrained**. A Ball and a Cylindrical take exactly 7. Two stay, as in Grübler's count.
+
+### How to pick
+
+- Keep the twelve bodies **hidden**. The assembly makes its own copies.
+- Bring in **one part at a time**, pull it clear by its arrows, then join it.
+- A chamfer leaves **two** edges. Take the one that borders the **flat face**, because that is where the parts touch. Round a hole that is the **wide** rim.
+- **2** looks from above, **5** from below, **0** from the corner. The panel stays open while you turn the view.
+- A part points the wrong way? The first small button in the panel turns it over.
+
+### Assembly steps
+
+<Steps>
+
+1. **Base.** Workbench **Assembly**, **Create Assembly** (**A**), **Insert** (**I**), `Base`. FreeCAD asks whether to ground it: **Yes**.
+
+2. **Four screws,** before the links cover two of the holes. Insert `Screw` and pull it to the front. **Fixed**, from above: the outer round line under its head, then the small rim at the bottom of a stepped hole. If the screw points up, turn it over. The same for the other three.
+
+3. **A washer on the boss.** Insert `Washer` and pull it clear. **Fixed**: from above the edge of the boss's flat top, from below the rim of the washer.
+
+4. **Link OA.** **Revolute**: from above the rim of the washer, from below the wide rim of the link's hole at O. Take the end with the **larger** hole. The panel says **1**.
+
+5. **A washer on it, then Link OB.** The washer **Fixed** on the wide rim at O, the link **Revolute** on the washer. The panel says **2**.
+
+6. **Set the pose.** From above, pull the long link down by about 60°, then the short one up to about 75°. The short one takes the long one along, because the washer between them sits on it. Now they stand as in the master sketch.
+
+7. **Washer and input arm at A.** The washer **Fixed** on the free end of Link OA. The arm **Revolute** on the washer. The panel says **3**. From above, turn the arm until it lies parallel to the long link.
+
+8. **The output arm** lies below. So it gets its two washers now, while it is free: one **Fixed** on its end hole, one on the hole in the middle.
+
+9. **At B a Ball.** From above the rim of the washer at the end, from below the wide rim under the end of Link OB. Then swing the arm from above, until its middle hole is near the end of the input arm.
+
+10. **At Q a Cylindrical.** The rim of the other washer, then the wide rim under the end of the input arm. The loop is closed, and the panel says **2**.
+
+11. **Three joint pins.** Insert `JointPin`. **Fixed**, both from below: the wide rim of the hole at A, then the round edge of the pin's foot. The same at B and at Q.
+
+12. **The long pin at O.** It stands on the floor of its bore, 8 mm above the table, and that floor is hidden now. **Fixed**, both from below: the small 3 mm hole in the base, the foot of `PivotPin`. **Offset** `-8`.
+
+13. **Stylus and pen.** `Stylus`: **Fixed**, from above the wide rim on the clamp of the input arm, from below the round line under the knob. **Offset** `-17`: its tip stands on the paper. `Pen`: the same on the output arm, **Offset** `-33.5`.
+
+14. **Two thumb screws.** **Fixed**: the rim of a threaded hole, then the round line under the head of `ThumbScrew`. **Offset** `3.5`. The gap stays open, so the screw can press on the tool.
+
+</Steps>
+
+Save now.
+
+:::tip[Check it]
+**Measure** the place of the stylus and of the pen, or read **Placement** in their properties. Ours stood at (131.38, 117.31) and (262.77, 234.62): twice as far from O, in both directions. Your numbers depend on your pose, and the factor does not.
+:::
+
+### Let it run
+
+Two degrees of freedom need two motions: one for each link at O.
+
+<Steps>
+
+1. From above (**2**). In the assembly tools click **Simulation**, then the green **plus**.
+
+2. **Joint**: the first Revolute, Link OA. **Formula**: `initialValue + 0.25*sin(2*pi*time)`. The angle is in radians, and 0.25 is about 14°. **OK**.
+
+3. **Plus** again. Open the list **Joint** and click the second Revolute, Link OB. **Formula**: `initialValue + 0.25*(1 - cos(2*pi*time))`. **OK**. The panel now says **Fully constrained**: two freedoms, two motions.
+
+4. **Generate**, 101 frames. Drag the **Frame** slider, then press play.
+
+</Steps>
+
+The stylus goes round a closed curve, and the pen makes the same curve, twice as large. In every frame O, the stylus and the pen stand on one straight line.
+
+Stop, then **OK**: the machine goes back to where it started.
+
+:::caution[Pull Link OA, or use Simulation]
+In a closed loop FreeCAD does not let you pull every part. Here only Link OA follows the mouse, and it takes all the others along without changing the angle between the links. This is the program and not the machine. To see both freedoms, use **Simulation**.
+:::
+
+:::caution[Keep fingers out of the corners]
+The bars pass 0.5 mm above each other and close like scissors at every joint. Hold the machine only by the knob of the stylus.
+:::
+
+## Part 11: Technical Drawing
+
+<InArticleAd />
+
+The workshop does not open your model. It reads a drawing. One sheet must give it the distances that set the ratio, the fits that let the machine turn without play, and a cut that shows the levels.
+
+### Hold the machine still
+
+Two degrees of freedom, so two more joints. They turn the machine into a right angle by themselves, and then one straight cut goes through two pins.
+
+<Steps>
+
+1. From above (**2**). **Perpendicular**: the straight left edge of the base plate, then a long edge of Link OB. **OK**. The panel says **1**.
+
+2. **Perpendicular** again: a long edge of Link OB, then a long edge of Link OA. **OK**. **Fully constrained**. Save.
+
+</Steps>
+
+To let the machine move again, delete these two joints.
+
+:::tip[Check it]
+The stylus stands at (100, 100) and the pen at (200, 200).
+:::
+
+### A file for the drawing
+
+<Steps>
+
+1. If `Assembly` is bold in the tree, it is still open. Double-click it until the name is thin.
+
+2. **File → Save As**, `Pantograph-drawing`. `Pantograph` stays as it is, with its threads.
+
+3. Open the body `Screw`, click `SubtractiveHelix` and set **Suppressed** to *Yes*. The same for `SubtractiveHelix001` in `ThumbScrew`. On paper a thread is two thin lines and not its turns (ISO 6410).
+
+</Steps>
+
+### The page, the plan and the cut
+
+<Steps>
+
+1. Workbench **TechDraw**. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. If this is your first sheet, set the drawing rules once, as in the [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#the-page-and-the-plan), and the finer lines, **Line width group** `FC 0.35mm`, as in the [four-bar](/education/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism/#the-page-and-the-plan).
+
+2. **The plan, 1 : 2.** Click `Assembly` in the tree, **New View**, the **down** arrow, scale **Custom** 1 : 2, **OK**. In its properties **X** `115`, **Y** `108`.
+
+3. **Section A-A.** Click the plan, **Section View**, the picture with **both arrows up**, **Identifier** A. Section plane **X** `60`, **Y** `0`, **Z** `20`. **OK**.
+
+4. **The cut at full size.** The washers are 0.5 mm thick, and at half size they would vanish. In the properties of `Section`: **Scale Type** *Custom*, **Scale** `1`, **X** `184`, **Y** `217`, **Caption** `A - A (1 : 1)`. Tick **Lock Position**, and set **Cut Surface Display** to *Hide*: this view gives the outline.
+
+5. **The threads, two thin lines.** The ends of two screws stand out below the plate. Zoom in, click the left outer line of a screw, then **Ctrl** and the right one. **TechDraw → Centerlines/Threading → Cosmetic Thread Bolt Side View**. The same for the other.
+
+</Steps>
+
+### Hatching: three layers
+
+Parts that touch are hatched in different directions. Lay three cuts on the same place, in this order:
+
+| Layer | Parts | Letter | Cut Surface Display |
+|---|---|---|---|
+| 1 | Link OA, output arm | B | *PatHatch*, `Diagonal5` |
+| 2 | Base, Link OB | C | *PatHatch*, `Diagonal4` |
+| 3 | Pivot pin, the joint pin at B, their three washers | D | *Color*, white: a pin cut along its length is not hatched |
+
+For each layer:
+
+<Steps>
+
+1. Click its parts in the assembly (hold **Ctrl**), **New View**, the **down** arrow, **OK**. Set its **Y** to `-200`: it lies below the sheet and does not print.
+
+2. With that view selected, **Section View**, **both arrows up**, the letter from the table, and the **same cut position**: `60`, `0`, `20`. **OK**.
+
+3. In its properties: **X** `184`, **Y** `217`, **Caption** empty, **Cut Surface Display** and **Name Geom Pattern** from the table. Tick **Lock Position**.
+
+</Steps>
+
+### Sizes, list and frames
+
+<Steps>
+
+1. **200 and 100, pivot to pivot.** These two set the ratio. Click the plan, so that its small center dots show. The dot of O, **Ctrl** and the dot of B, **Dimension**, a free place: `200`. The dots of O and A: `100`.
+
+2. **20 and 104.** Select the three hatched sections in the tree and press **Space**: they hide. On the outline that is left measure from the lower edge of the plate to the top of the boss, `20`, and from the left end of the plate to its right end, `104`. Put the `20` left of the plate: over the hatching a part of its arrow would disappear. Show the three sections again.
+
+3. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows below, click cell A1 and press **Ctrl+V**.
+
+   ```text
+   Item	Qty	Name	Material	Note
+   1	1	Base 104 x 90 x 20	EN AW-6082 T6	bore 8 H7
+   2	1	Link OA	EN AW-6082 T6	8.1 H8 and 8 H7
+   3	1	Link OB	EN AW-6082 T6	2x 8.1 H8
+   4	1	Input arm	EN AW-6082 T6	3x 8.1 H8, M4
+   5	1	Output arm	EN AW-6082 T6	2x 8 H7, 8.1 H8, M4
+   6	1	Pivot pin, head 14	Steel 1.4305	8 p6, ground
+   7	3	Joint pin, head 14	Steel 1.4305	8 p6, ground
+   8	5	Washer DIN 988 8x14x0.5	Steel	bought
+   9	1	Stylus with knob 16	Steel 1.4305	round tip
+   10	1	Pen, body 8	Plastic	bought
+   11	2	Thumb screw M4 x 8	Steel	bought
+   12	4	Screw ISO 4762 M4 x 12	Steel A2	bought
+   ```
+
+4. **On the page:** click `ItemList` in the tree, **Spreadsheet View**, range `A1` to `E13`, **OK**. Then **X** `328`, **Y** `141`.
+
+5. **A small picture.** Turn the 3D view to the corner (**0**). Back on the page click `Assembly`, **New View**, the **camera** button, scale Custom 1 : 5. **X** `66`, **Y** `262`.
+
+6. **Balloons.** Click a view in the tree, **Balloon Annotation**, then the part. The number counts up by itself, so follow the list. 1 to 5 and 7 show best in the plan, `View`. For 6, 8, 9, 10 and 11 click `Section` first, and for 12 `Section002`.
+
+7. **Fits.** A fit is a balloon without a circle. Click `Section003`, the top layer, and put one on the pivot pin inside the base. Double-click it: text `⌀8 H7/p6`, size `3.5`, bubble shape **None**. The pin is pressed in. The same way `⌀8.1 H8` on Link OB: there the link turns. The letters are explained in [Limits and fits](/learn/concepts/limits-and-fits/).
+
+8. **Frames.** Save these two files: <a href="/media/cad/pantograph/symbols/parallelism-frame.svg" download>level with A</a> and <a href="/media/cad/pantograph/symbols/datum-a.svg" download>datum A</a>. **TechDraw → TechDraw Views → Insert SVG** puts one in the middle of the sheet. Click it in the tree and type its place.
+   - *Datum A*: **X** `80`, **Y** `191`. It touches the base from below.
+   - First the note `boss top`, a balloon without a circle that points to the edge of the boss. Then *level with A* under it: **X** `164`, **Y** `203`. The long bars lie on this face, so a small slope here is a large one at the pen.
+
+9. **Notes.** Click an **empty** place on the sheet, or the text ties itself to the last frame. **Rich Text Annotation**, size 10, at the bottom left, and paste:
+
+    ```text
+    Ratio 2 : 1. The pen stands 2 x as far from O as the stylus.
+    All hole distances in links and arms: 100 and 200, +/- 0.05.
+    Pressed in: ⌀8 H7 8.000 / 8.015 on pin 8 p6 8.015 / 8.024.
+    Turning: ⌀8.1 H8 8.100 / 8.122.
+    All edges 0.5 x 45°. Deburr all parts.
+    ```
+
+10. **No crosses on round corners.** Select `View`, the four sections and the small picture. On the **View** tab of the properties take the tick from **Arc Center Marks**.
+
+11. **Title block.** **TechDraw → Page → Update Template Fields**: the title, the date, and as **Created by** a link to the model, here `siwit.co/CAD5`. Double-click every sample text that is left, also the scale, `1 : 2`, and the revision `AAA`: the first one is `A`. In the **Owner** box, double-click the second of the four small blue lines and type who owns the drawing: here SiliconWit, on your own sheet your company or school. **Approved by** is the person who answers for the drawing: here Dr. Sam Macharia, on your own sheet you.
+
+12. **TechDraw → Page → Export Page as PDF.** Open the PDF before you send it, because the screen and the print can differ.
+
+</Steps>
+
+## Part 12: Testing Parametric Control
+
+<InArticleAd />
+
+One new number in the table, and four bars follow. Look at the parts, not only at the table.
 
 <Tabs>
-  <TabItem label="Experiment 1: k = 1.5">
+<TabItem label="Test 1: Another ratio">
 
-    **Create a small enlargement, close to a 1:1 copy:**
+<Steps>
 
-    <Steps>
+1. Double-click **Spreadsheet**. Type `2.5` in cell **B3**, **Enter**. LongLength becomes 250.
 
-    1. **Open Spreadsheet**
+2. Three bars grow: Link OB, the input arm and the output arm. Link OA stays. Both clamps are still in the right place, because each has its own origin.
 
-    2. **Change ScalingRatio**
-       - Cell B2: Type `1.5`
-       - Enter
+3. Measure O to the stylus and O to the pen again. The second is 2.5 times the first. Set the ratio back to 2.
 
-    3. **Recompute** (Ctrl+R)
+</Steps>
 
-    4. **Observe:**
-       - InputLength = 150mm ($100 \times 1.5$)
-       - OutputLength = 150mm
-       - CrossLink = 150mm
-       - On each arm the last two holes are now only 50mm apart
+</TabItem>
+<TabItem label="Test 2: Reduce">
 
-    5. **Test motion:**
-       - Input 10mm → Output 15mm
-       - 1.5:1 scaling ratio
+<Steps>
 
-    </Steps>
+1. Delete the two **Fixed** joints of the stylus and the pen.
 
-    :::note[Why Not k = 1?]
-    As $k$ approaches 1, the points I, Q and P move together. At exactly $k = 1$ they are one point, so the stylus and the pen would need the same hole. This pantograph cannot make a 1:1 copy. Keep ScalingRatio greater than 1.
-    :::
+2. Join the stylus to the clamp of the output arm and the pen to the clamp of the input arm, with the offsets `-23.5` and `-27`.
 
-  </TabItem>
-  <TabItem label="Experiment 2: k = 3">
+3. Run the **Simulation** again. The pen now makes the same move at half the size. No other part has changed.
 
-    **Create a $3\times$ enlargement:**
+</Steps>
 
-    <Steps>
+</TabItem>
+<TabItem label="Test 3: The limits">
 
-    1. **Change ScalingRatio to 3**
+| Ratio | What happens |
+|---|---|
+| 3 | Works. The long bars are 300 mm and the pen reaches 591 mm |
+| 1.5 | Works. I and Q are 50 mm apart, still enough room for the clamp |
+| 1.2 | I and Q are only 20 mm apart. The stylus goes down beside the output arm and hits it when the links close below 45° |
+| 1 | I, Q and P are one point. The machine cannot be built |
 
-    2. **Recompute**
-
-    3. **Observe:**
-       - InputLength = 300mm
-       - OutputLength = 300mm ($3\times$ BaseLength)
-       - CrossLink = 300mm
-       - Mechanism is larger
-
-    4. **Test motion:**
-       - Input 10mm → Output 30mm
-       - 3:1 scaling ratio
-
-    </Steps>
-
-  </TabItem>
-  <TabItem label="Experiment 3: Reduction">
-
-    **Create a $0.5\times$ reduction:**
-
-    A pantograph works in both directions. To reduce, exchange the stylus and the pen.
-
-    <Steps>
-
-    1. **Keep ScalingRatio at 2**
-
-    2. **Recompute**
-
-    3. **Exchange the roles:**
-       - Point P is now the input (stylus)
-       - Point I is now the output (pen)
-       - The ratio is $1/k = 1/2 = 0.5$
-
-    4. **Test motion:**
-       - Move P 10mm → I moves 5mm
-       - Perfect reduction pantograph
-
-    </Steps>
-
-    :::tip[Reduction Applications]
-    Reduction pantographs are used for miniaturization, engraving small text from large templates, and precision scaling down.
-    :::
-
-  </TabItem>
-  <TabItem label="Experiment 4: Scale Up">
-
-    **Change base size:**
-
-    <Steps>
-
-    1. **Reset ScalingRatio to 2**
-
-    2. **Change BaseLength**
-       - Cell B3: Type `150`
-       - Enter
-
-    3. **Recompute**
-
-    4. **Observe:**
-       - Entire mechanism scales up proportionally
-       - InputLength = 300mm ($150 \times 2$)
-       - OutputLength = 300mm ($150 \times 2$)
-       - CrossLink = 300mm
-       - Link OA and the distances AI and BQ = 150mm
-       - Scaling ratio remains $k = 2$
-
-    </Steps>
-
-    **This demonstrates the power of two-parameter control!**
-
-  </TabItem>
+</TabItem>
 </Tabs>
 
-## Learning Outcomes
+Set the ratio back to 2.
 
-<InArticleAd />
-
-
-By completing this lesson, you have:
-
-- ✅ Designed a ratio-driven mechanism
-- ✅ Used expressions to link multiple dimensions
-- ✅ Created similar triangle geometry
-- ✅ Implemented parametric scaling control
-- ✅ Designed for smooth planar motion
-- ✅ Reused parametric parts across assembly
-- ✅ Documented ratio-based mechanisms
-- ✅ Verified motion scaling through testing
-
----
-
-## Design Verification
-
-<InArticleAd />
-
-
-1. **Does the output point move smoothly as input moves?**
-2. **Is the scaling ratio correct? (Test with measurements)**
-3. **When you change ScalingRatio parameter, do all links update correctly?**
-4. **Does the mechanism maintain similar triangle geometry throughout motion?**
-5. **Are there any binding points or dead spots?**
-
----
-
-## Mathematical Verification
-
-<InArticleAd />
-
-
-### Calculating Output Position
-
-For a pantograph with scaling ratio $k$:
-
-$$\text{If input point } I \text{ is at } (x, y) \text{ relative to } O,$$
-
-$$\text{Then output point } P \text{ is at } (k \cdot x, k \cdot y) \text{ relative to } O$$
-
-**Example:**
-- Input moves to $I = (50, 50)$
-- With $k = 2$
-- Output should be at $P = (100, 100)$
-
-Test this in your assembly!
-
----
+:::tip[Instrument it]
+The model has no friction and no bending, and the real machine has both. Draw a square of 50 mm with the stylus and measure the four sides and the two diagonals of the large one. Sides of 100 mm with unequal diagonals mean that a bar has the wrong length. To log a longer test, put an AS5600 magnetic encoder on each of the two links at O: two angles give the place of the stylus at every moment.
+:::
 
 ## Engineering problems
 
 <InArticleAd />
 
-
-Each problem uses the lesson's rule, $OA = AI = BQ = L$ and $OB = AQ = BP = kL$, with the pen on the line from O through the stylus. Check positions by hovering over points in the master sketch.
+Each problem uses the lesson's rule, $OA = AI = BQ = L$ and $OB = AQ = BP = kL$. Check the results in the master sketch or in the [pantograph simulator](/learn/simulators/pantograph/).
 
 ### Problem 1: Links for a sign enlarger
 
@@ -1476,7 +809,7 @@ A sign maker traces a 120 × 80 mm logo with the stylus and wants the pen to dra
 
 ### Problem 2: Where the pen is
 
-The lesson's pantograph ($L = 100$ mm, $k = 2$) stands with link OA at 60° and link OB at 15° from the horizontal. You want the stylus and pen positions before you drag the assembly there.
+The lesson's pantograph ($L = 100$ mm, $k = 2$) stands with link OA at 60° and link OB at 15° from the horizontal. You want to know where the stylus and the pen are before you pull the assembly there.
 
 ```text
           A
@@ -1512,7 +845,7 @@ The lesson's pantograph ($L = 100$ mm, $k = 2$) stands with link OA at 60° and 
 
 4. **Ratio.** $OI = 184.78$ mm and $OP = 369.55$ mm, so $OP/OI = 2.000$. ✅
 
-5. **Answer and check.** <span data-check="146.59" data-unit="mm" data-label="x of I" /> <span data-check="112.48" data-unit="mm" data-label="y of I" /> <span data-check="293.19" data-unit="mm" data-label="x of P" /> <span data-check="224.97" data-unit="mm" data-label="y of P" /> <span data-check="2.000" data-unit="" data-label="OP / OI" /> Both points are at 37.5° from O, so they lie on one line through O, and P is exactly twice as far. Set the two angles in the master sketch and hover over I and P to read the same values. ✅
+5. **Answer and check.** <span data-check="146.59" data-unit="mm" data-label="x of I" /> <span data-check="112.48" data-unit="mm" data-label="y of I" /> <span data-check="293.19" data-unit="mm" data-label="x of P" /> <span data-check="224.97" data-unit="mm" data-label="y of P" /> <span data-check="2.000" data-unit="" data-label="OP / OI" /> Both points are at 37.5° from O, so they lie on one line through O, and P is exactly twice as far. Set AngleOA to 60 in the table. Then O to I and O to P in the master sketch read 184.776 and 369.552. ✅
 
 </Steps>
 
@@ -1590,72 +923,118 @@ A workshop wants one pantograph to copy a 70 mm part outline onto a 175 mm templ
 
 3. **Long links.** $kL = 2.5 \times 100 = 250$ mm. ✅
 
-4. **Answer and check.** <span data-check="2.5" data-unit="" data-label="k for enlarging" /> <span data-check="2.5" data-unit="" data-label="k for reducing" /> <span data-check="250" data-unit="mm" data-label="Long links" /> Make the holes at I and P the same size, so the stylus and the pen can change places. A ratio of exactly 1 is not possible, because I, Q and P become one point. ✅
+4. **Answer and check.** <span data-check="2.5" data-unit="" data-label="k for enlarging" /> <span data-check="2.5" data-unit="" data-label="k for reducing" /> <span data-check="250" data-unit="mm" data-label="Long links" /> In the lesson's machine both clamps have the same hole, so the stylus and the pen can change places. A ratio of exactly 1 is not possible, because I, Q and P become one point. ✅
 
 </Steps>
 
 </details>
 
-## Challenges for Further Practice
+### Problem 5: How much play can the line take?
+
+A pin needs a little room in its hole, or it does not turn. In this machine every loose joint shows in the line. You must choose a hole that turns freely and still draws well.
+
+**Given:**
+- Ground pins 8 p6, as in the four-bar: 8.015 to 8.024 mm
+- Holes 8.1 H8: 8.100 to 8.122 mm
+- With a ratio of 2 the [simulator](/learn/simulators/pantograph/) shows a pen error of 2.5 times the play in a joint (95 of 100 cases)
+- A pen line is 0.5 mm wide
+
+**Find:** the smallest and the largest play of this pair, the largest pen error, the pen error with the four-bar's play of 0.4 mm, and the largest play that hides inside the line.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Play.** Smallest hole on the largest pin: $8.100 - 8.024 = 0.076$ mm. Largest hole on the smallest pin: $8.122 - 8.015 = 0.107$ mm. ✅
+
+2. **Pen error with this pair,** at the largest play:
+
+   $$2.5 \times 0.107 = 0.27 \text{ mm}$$ ✅
+
+3. **With the four-bar's holes:**
+
+   $$2.5 \times 0.4 = 1.0 \text{ mm}$$ ✅
+
+   That is twice the width of the line. A circle would not close.
+
+4. **Largest play that the line hides:**
+
+   $$\frac{0.5}{2.5} = 0.20 \text{ mm}$$ ✅
+
+5. **Answer and check.** <span data-check="0.076" data-unit="mm" data-tol="0.001" data-label="Smallest play" /> <span data-check="0.107" data-unit="mm" data-tol="0.001" data-label="Largest play" /> <span data-check="0.27" data-unit="mm" data-label="Pen error" /> <span data-check="1.0" data-unit="mm" data-label="Pen error, play 0.4" /> <span data-check="0.20" data-unit="mm" data-label="Largest play" /> The smallest play is above zero, so every joint turns. Move the slider **Play in each joint** to 0.20: the design check says 0.50 mm. ✅
+
+</Steps>
+
+</details>
+
+### Problem 6: The weight of Link OB
+
+Before you order the material you want to know what the longest bar weighs.
+
+**Given:**
+- Two round ends of radius 10 mm, 200 mm apart, width 20 mm
+- Two holes of 8.1 mm, thickness 6 mm
+- Aluminum: 0.00270 g/mm³
+
+**Find:** the volume and the mass, before the edges are chamfered.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Area.** Two half circles make one full circle:
+
+   $$A = 200 \times 20 + \pi \times 10^2 - 2 \times \pi \times 4.05^2 = 4000 + 314.16 - 103.06 = 4211.1 \text{ mm}^2$$ ✅
+
+2. **Volume.**
+
+   $$V = 4211.1 \times 6 = 25\,267 \text{ mm}^3$$ ✅
+
+3. **Mass.**
+
+   $$m = 25\,267 \times 0.00270 = 68.2 \text{ g}$$ ✅
+
+4. **Answer and check.** <span data-check="25267" data-unit="mm³" data-label="Volume" /> <span data-check="68.2" data-unit="g" data-label="Mass" /> **Mass Properties** on `Link_OB` shows 25.14 ml. The 0.5 mm chamfer took the difference. ✅
+
+</Steps>
+
+</details>
+
+## Extension Challenges
 
 <InArticleAd />
 
-
-1. **Design a reduction pantograph** ($k = 0.5$, output smaller than input, with the stylus at P and the pen at I)
-2. **Add a stylus holder** at input point (removable, adjustable)
-3. **Add a pen/pencil holder** at output point
-4. **Create a locking mechanism** to fix position
-5. **Design a trammel attachment** (for drawing ellipses)
-6. **Build a 3D pantograph** (scales motion in XY plane vertically)
-
----
+1. Lift the pen: change the output arm so that the pen can go up between two letters without loosening the thumb screw.
+2. Make the ratio adjustable: a row of holes in both arms. Which holes must move together, so that O, I and P stay on one line?
+3. Let the machine stand on a wheel at Q. What does that do to the sag, and to the force your hand needs?
 
 ## Common Issues and Solutions
 
 <InArticleAd />
 
-
-### ``Output doesn't scale correctly"
-
-- **Cause:** Incorrect link length ratios
-- **Solution:** Verify expressions in spreadsheet
-- **Fix:** InputLength, OutputLength and CrossLink must each = BaseLength $\times\ k$
-- **Fix:** Distance AI must = BaseLength, so that O, I and P are on one line
-
-### ``Mechanism binds or locks up"
-
-- **Cause:** Links interfering, or over-constrained assembly (a link between A and B, or two joints between the same two parts)
-- **Solution:** Check clearances, ensure only Base is Fixed, and count five joints
-- **Fix:** May need to offset arms in Z-direction
-
-### ``Scaling ratio parameter doesn't update links"
-
-- **Cause:** Dimensions not using formulas
-- **Solution:** Check that InputLength cell has `=B3*B2` not a hardcoded value
-- **Fix:** Recreate spreadsheet formulas
-
-### ``Parts misalign in assembly"
-
-- **Cause:** Not referencing master sketch consistently
-- **Solution:** All part sketches must use External Geometry from same master sketch
-- **Fix:** Rebuild parts referencing master sketch points
-
----
+| Problem | What to check |
+|---------|---------------|
+| The stylus point stays in the middle of its stick | It was tied to the middle point as you placed it. Delete it and place it away from the middle |
+| A slanted stick gets the wrong length | The size was placed far from the line and holds only the level distance. Delete it, and place it close to the line |
+| The copy does not follow the table | It has its own table. Delete the copy and duplicate again, without the tick at **Spreadsheet** |
+| The chamfer of the post stops with an error | Round the two upright corners first |
+| A chamfer has a mark after a change | It lost an edge. In its list delete the line with the question mark and click the edge again |
+| The post stays where it was | `ClampPlace` must hold a formula in **In X-direction**, and the post's sketch must lie on **its** XY-plane |
+| **Over-constrained** | The last arm takes a Ball and a Cylindrical, not two Revolutes |
+| The assembly does not move | Fixed only for the base, the washers, the pins, the tools and the screws. The panel must say 2 |
+| The pen is not exactly twice as far | One bar has a typed length. Every length must come from the table |
 
 ## Next Steps
 
 <InArticleAd />
 
+- **Use it:** the [pantograph simulator](/learn/simulators/pantograph/). Trace a drawing, change the ratio, and put a hole in the wrong place.
+- **Another closed loop:** the [four-bar linkage](/education/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism/), where the lengths decide whether a crank can turn.
+- **More machines:** all our [mechanism simulators](/learn/simulators/#mechanisms), to try before you build.
 
-In the next lesson on **Cam and Follower Mechanism**, we'll explore:
-
-- Motion programming through geometry
-- Curve-based sketching
-- Rise-dwell-return profiles
-- Contact-driven motion
-- Datum axes and reference geometry
-
-
+The next mechanism is the [cam and follower](/education/parametric-mechanical-cad-freecad/cam-and-follower-mechanism/). There the motion is not in the lengths of bars. It is in the shape of one edge.
 
 <InArticleAd />
 <ParametricMechanicalCadFreecadComments />
