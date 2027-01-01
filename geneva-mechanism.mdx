@@ -1,10 +1,10 @@
 ---
 title: "Geneva Mechanism"
-description: "Design a Geneva mechanism for precise intermittent motion and indexing with parametric slot control in FreeCAD"
+description: "Design a Geneva mechanism in FreeCAD: one number sets the stops, a disc locks the wheel between them, and a simulation proves that nothing touches where it should not"
 contributors: "sam-macharia,francis-maina,sila-mulwa"
 pubDate: 2025-12-17
 tags: ["freecad", "geneva-mechanism", "indexing", "intermittent-motion", "parametric-design"]
-excerpt: "Create a fully parametric Geneva mechanism for intermittent rotary motion, learning polar patterns, indexing, and locking geometry design."
+excerpt: "A shaft that never stops, and a wheel that moves one step and waits, firmly locked. Twenty parts, and one number makes it four, six or eight stops."
 heroImage: "https://cdn.siliconwit.com/education/parametric-mechanical-CAD-with-FreeCAD/parametric-mechanical-cad-freecad-course.png"
 ---
 
@@ -13,168 +13,113 @@ import TawkWidget from '../../../../components/TawkWidget.astro';
 import UniversalContentContributors from '../../../../components/UniversalContentContributors.astro';
 import InArticleAd from '../../../../components/InArticleAd.astro';
 import Copyright from '../../../../components/Copyright.astro';
-import BionicText from '../../../../components/BionicText.astro';
-import TailwindWrapper from '../../../../components/TailwindWrapper.jsx';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/starlight/components';
+import LessonAudio from '../../../../components/LessonAudio.astro';
 
 <UniversalContentContributors 
   contributors={frontmatter.contributors}
 />
 
+A bottle turns under a filling head, stops, is filled, and turns on. If the table creeps while it should stand still, the liquid goes beside the bottle. A motor that never stops cannot do this alone, and a motor that stops and starts sixty times a minute needs a brake and a control. A Geneva mechanism does it with two turning parts: one pin pushes the wheel a step further, and one round disc locks it until the next step. In this lesson you build one with six stops, and one number in a table makes it four or eight. #FreeCAD #GenevaDrive #IntermittentMotion #Indexing
 
+:::tip[Try it before you build it]
+Turn the driver in the moving figure below. Watch the moment in which the pin enters the slot: the wheel starts from rest, without a knock.
+:::
 
-A rotary table that stops a little off its station, or creeps while a tool works on the part, spoils every part that follows. A Geneva mechanism turns a motor that never stops into exact steps with a firm lock between them, as in film projectors and machine tool changers. In this lesson you build one in FreeCAD, with the slot count and every radius driven by a spreadsheet. #FreeCAD #GenevaDrive #IntermittentMotion #IndexingMechanism
+<LessonAudio src="/media/lesson-audio/parametric-mechanical-cad-freecad/geneva-mechanism-d85fb2da.mp3" minutes={5} />
 
 ## Learning Objectives
 
 By the end of this lesson, you will be able to:
 
-1. Design polar geometry with angular patterns and radial features
-2. Create parameter-driven angular features with precise indexing
-3. Apply circular patterns for repeated slot features
-4. Build intermittent motion mechanisms with locking geometry
-5. Generate indexed position documentation and timing diagrams
+1. Work out a Geneva mechanism from two numbers: the stops in one turn and the distance between the shafts
+2. Say how long the wheel stands still, and how fast it turns in between
+3. Model one slot and one hollow, and let a pattern repeat them as often as the table says
+4. Lock a wheel with a disc, and make room for the wheel where the disc would be in its way
+5. Use parts again that you made for another machine
+6. Prove in a simulation that nothing touches where it should not
 
 ## Engineering Context: Why This Mechanism Matters
 
 <InArticleAd />
 
-
-The Geneva mechanism (also called the Maltese cross mechanism) gives intermittent rotary motion: the driver turns continuously, and the driven wheel steps to exact positions and is locked still between steps.
-
-<div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-  <TailwindWrapper>
-    ![Geneva Mechanism](https://cdn.siliconwit.com/education/parametric-mechanical-CAD-with-FreeCAD/geneva-mechanism-6spoke.gif)
-  </TailwindWrapper>
-</div>
-
-### Real-World Applications
-
-The Geneva mechanism appears everywhere precise indexing is needed:
-
-:::note[Common Applications]
-- **Film projectors** - Advancing film frame-by-frame with precise positioning
-- **Movie cameras** - Frame advance between exposures
-- **Automatic machine tool changers** - Rotating tool turrets to exact positions
-- **Conveyor indexing systems** - Precise product positioning
-- **Rotary tables in manufacturing** - Exact angular positioning for multi-station work
-- **Turret lathes** - Tool position indexing for automated operations
-- **Packaging machinery** - Precise container positioning for filling operations
-:::
+Film projectors used it for a hundred years: each picture stands still while the light is on, and moves on while it is off. Filling machines, rotary tables and tool changers still use it. The stop is made by the shape of the parts. It needs no sensor and no brake, and it cannot drift.
 
 ### The Engineering Problem
 
-> **Design Challenge:** Given continuous rotational input, how do we create intermittent, precise angular output with exact dwell periods and self-locking to prevent drift between indexes?
+A shaft turns at an even speed. Make a second shaft turn exactly one sixth of a turn, stand still and locked, and turn again, once for every turn of the first. It must start and stop without a knock.
 
 ## Mechanism Fundamentals
 
 <InArticleAd />
 
+### Two parts, three jobs
 
-### Components and Motion
+| Part | Job |
+|---|---|
+| **Pin** on the driver | Enters a slot and pushes the wheel one step |
+| **Locking disc** on the driver | Lies in a hollow of the wheel while the pin is away. The wheel cannot turn |
+| **Wheel** | Has one slot and one hollow for every stop |
 
-A Geneva mechanism consists of three key elements working together:
+The locking disc has a piece cut away on the side of the pin. There the arms of the wheel swing through.
 
-<Tabs>
-  <TabItem label="Components">
+### Why the pin enters without a knock
 
-    1. **Driver (crank):** turns continuously and carries a pin and a locking arc on its periphery.
-    2. **Driven wheel (Geneva wheel):** has radial slots (typically 4, 5, 6 or 8). It turns one step when the pin is in a slot and stays still during the dwell.
-    3. **Locking arc:** a circular arc on the driver that bears on the periphery of the driven wheel and stops it from turning during the dwell.
+The pin moves on a circle around the driver shaft. The wheel stands still. If the pin came in at a slant, it would hit the side of the slot. So at the moment of entry the pin must move exactly **along** the slot. That is so when the crank and the slot make a right angle.
 
-</TabItem>
-  <TabItem label="Operation Phases">
+```text
+                  pin enters here
+                       ●
+              R_d   ╱  90° ╲   R_g
+                 ╱             ╲
+              ╱                    ╲
+   driver  ●──────────── C ───────────●  wheel
+                                180° / n
+```
 
-    1. **Dwell (locked):** the locking arc bears on the periphery of the driven wheel, so the wheel stays still while the driver turns.
-    2. **Index (motion):** the pin enters a slot and turns the wheel to the next position.
-    3. **Return to dwell:** the pin leaves the slot and the locking arc holds the wheel again.
+With $n$ slots, the angle at the wheel is half a step, $180°/n$. The right angle then gives both radii:
 
-    :::tip[Engineering Insight]
-    Without the locking arc, the driven wheel could drift or vibrate during the dwell and lose its position. This self-locking is the advantage of a Geneva mechanism over a simple indexing cam.
-    :::
+$$
+R_d = C \sin\frac{180°}{n}, \qquad R_g = C \cos\frac{180°}{n}
+$$
 
-</TabItem>
-  <TabItem label="Key Parameters">
+Here $C$ is the distance between the shafts, $R_d$ the distance from the driver shaft to the pin, and $R_g$ the radius of the wheel. For 80 mm and six slots: 40 mm and 69.28 mm.
 
-    <Card title="⚙️ Critical Design Parameters" icon="setting">
-
-    **Number of slots ($n$)**
-    - Typically 4, 5, 6, or 8
-    - Determines index angle: $\theta = 360° / n$
-    - More slots = smaller index steps
-
-    **Driver radius ($R_d$)**
-    - Distance from driver center to pin center
-    - Calculated: $R_d = C \times \sin(180° / n)$, where $C$ is the center distance
-
-    **Driven wheel radius ($R_g$)**
-    - Distance from center to slot entry
-    - Calculated: $R_g = R_d / \tan(180° / n) = C \times \cos(180° / n)$
-
-    **Dwell ratio**
-    - Fraction of driver rotation where driven wheel is stationary
-    - For $n$ slots: Dwell $= (n + 2) / (2n)$ of full rotation
-
-    </Card>
-
-</TabItem>
-</Tabs>
-
-### Mathematical Relationships
-
-For an external Geneva mechanism with n slots:
+### How long it moves, how long it waits
 
 <Tabs>
-  <TabItem label="Geometric Formula">
+<TabItem label="Timing">
 
-    **Driven wheel radius calculation:**
+The driver turns $180° - 360°/n$ while it pushes the wheel. For the rest of the turn, $180° + 360°/n$, the wheel stands still.
 
-    $$R_g = \frac{R_d}{\tan\left(\frac{180°}{n}\right)}$$
+| Slots | One step | The wheel moves during | It stands still during | Share of the turn |
+|---|---|---|---|---|
+| 4 | 90° | 90° | 270° | 75% |
+| 6 | 60° | 120° | 240° | 67% |
+| 8 | 45° | 135° | 225° | 62.5% |
 
-    **Where:**
-    - $R_g$ = Geneva wheel radius (center to slot entry)
-    - $R_d$ = Driver radius (center to pin), with $R_d = C \sin(180°/n)$ for center distance $C$
-    - $n$ = Number of slots
-
-    These two radii make the pin enter and leave each slot along the slot direction, with no impact: at entry the crank is at a right angle to the slot, so $R_d^2 + R_g^2 = C^2$.
-
-    **Slot spacing:**
-
-    $$\text{Slot center angle} = \frac{360°}{n}$$
+The wheel always rests longer than it moves. You cannot change this share freely: it comes with the number of slots.
 
 </TabItem>
-  <TabItem label="Timing Analysis">
+<TabItem label="Speed">
 
-    **Index angle per step:**
+The wheel starts at zero, is fastest in the middle of the step, and ends at zero. In the middle the pin stands between the two shafts, and the wheel turns $R_d / (C - R_d)$ times as fast as the driver:
 
-    $$\theta = \frac{360°}{n}$$
+- 4 slots: 2.41 times
+- 6 slots: exactly as fast
+- 8 slots: 0.62 times
 
-    **Dwell angle:**
+So few slots mean hard pushes. Six and eight run more softly.
 
-    $$\text{Dwell} = 180° + \frac{360°}{n} = \frac{360° \times (n + 2)}{2n}$$
-
-    **Index duration:**
-
-    $$\text{Index} = 180° - \frac{360°}{n}$$
-
-    :::note[Example: 6-Slot Geneva]
-    - Index angle: 360° / 6 = 60° per step
-    - Dwell: 180° + 60° = 240° of driver rotation
-    - Index: 180° - 60° = 120° of driver rotation
-    - The driven wheel is stationary for 2/3 of each cycle!
-    :::
+The speed begins at zero, but the push does not: it is there at once when the pin enters. That is a small jolt, and it grows with the square of the speed. For very fast machines engineers take a cam indexer.
 
 </TabItem>
-  <TabItem label="Common Configurations">
+<TabItem label="Lock">
 
-    | Slots | Index Angle | Dwell Ratio | Application |
-    |-------|-------------|-------------|-------------|
-    | **4-slot** | 90° | 75% (270°) | Film projectors |
-    | **6-slot** | 60° | 67% (240°) | Machine tool changers |
-    | **8-slot** | 45° | 62.5% (225°) | High-frequency indexing |
+The radius of the locking disc is a choice. It must leave room for the hub and the shaft, and it must stay clear of the pin. We take 0.7 of $R_d$: 28 mm. The hollow in the wheel is a tenth of a millimeter larger.
 
-    We'll build a **6-slot Geneva** for balanced performance and clear learning.
+With that tenth the locked wheel can move less than 0.1° to each side. In the finished machine you can feel it at the knob.
 
 </TabItem>
 </Tabs>
@@ -183,987 +128,518 @@ For an external Geneva mechanism with n slots:
 
 <InArticleAd />
 
+Eleven different parts, twenty together. Six of the eleven come from the [cam and follower](/education/parametric-mechanical-cad-freecad/cam-and-follower-mechanism/).
 
-By completing this lesson, you'll create:
+| Part | Number | Job |
+|---|---|---|
+| Base | 1 | A plate with two bosses. It holds the shafts 80 mm apart |
+| Driver | 1 | Plate for the pin, locking disc and hub in one piece |
+| Wheel | 1 | Six slots, six hollows, hub and collar |
+| Roller and roller pin | 1 each | Push the wheel. The roller rolls, so the slot does not wear |
+| Shaft with knob | 2 | From the cam. One to turn, one to try the lock |
+| Bush 12 x 18 x 15 | 2 | From the cam. Steel turns in bronze |
+| Washer 8 x 14 x 0.5 | 3 | From the cam. One under the roller, one under each shaft |
+| Clip, size 6 | 2 | From the cam. They hold the shafts |
+| Set screw M4 x 8 | 2 | From the cam. They hold driver and wheel on their shafts |
+| Screw M4 x 12 | 4 | From the cam. They hold the base on a table |
 
-<CardGrid>
-  <Card title="Parametric Driver Wheel" icon="pencil">
-    Rotating disc with driving pin and locking arc
-  </Card>
+The parts lie in levels:
 
-  <Card title="Geneva Wheel" icon="puzzle">
-    Indexed wheel with 6 radial slots and polar pattern
-  </Card>
+| Level | Height above the table (mm) |
+|---|---|
+| Plate, its two bosses | 0 to 8, the bosses to 20 |
+| Bushes | 5.5 to 20.5, so driver and wheel rub on bronze |
+| Plate of the driver | 20.5 to 26.5 |
+| Wheel | 27 to 35, half a millimeter above that plate |
+| Locking disc | 26.5 to 35.5 |
+| Both hubs | to 44.5 |
 
-  <Card title="Working Mechanism" icon="setting">
-    Complete assembly with intermittent indexing motion
-  </Card>
+:::note[Before you start]
+You need **FreeCAD 26.3**, from [freecad.org](https://www.freecad.org/downloads.php). If it is no longer offered there, use [our kept copy](https://drive.google.com/drive/folders/1icWUWti9JaqonnNeIJRDKqSI1il188ux). Every step below was followed by hand in this version. The [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/) explains the tools one by one. Here they are only named.
+:::
 
-  <Card title="Timing Diagram" icon="document">
-    Technical drawing showing all 6 index positions and dwell phases
-  </Card>
-</CardGrid>
-
-## Part 1: Getting Started with FreeCAD
-
-<InArticleAd />
-
-
-### Installing FreeCAD
-
-<Steps>
-
-1. **Download FreeCAD 1.0 or later**
-
-   Visit [www.freecad.org](https://www.freecad.org/). These steps were checked in FreeCAD 1.1
-
-   Free & Open Source
-   Cross-Platform
-
-2. **Install and launch**
-
-   Follow the installer for your operating system
-
-3. **Create new document**
-
-   File → New (Ctrl+N)
-
-   Save as "GenevaMechanism.FCStd"
-
-</Steps>
-
-### Understanding Workbenches for This Project
-
-<Tabs>
-  <TabItem label="Key Workbenches">
-
-    **For this Geneva mechanism, we'll use:**
-
-    - **Part Design** - Creating individual parametric parts
-    - **Sketcher** - Polar geometry and circular patterns
-    - **Spreadsheet** - Parameter tables with calculated values
-    - **Assembly** - Combining driver and driven wheels
-    - **TechDraw** - Creating indexed position drawings
-
-    :::tip[Switching Workbenches]
-    Use the dropdown in the top toolbar. You'll switch frequently between Part Design and Sketcher!
-    :::
-
-</TabItem>
-  <TabItem label="New Concepts">
-
-    **What's Unique about Geneva Design:**
-
-    <Card title="🔄 Polar Geometry Focus" icon="star">
-
-    A Geneva design is polar geometry: slots in circular arrays, features spread round a center, and constraints of angular spacing and position.
-
-    </Card>
-
-</TabItem>
-</Tabs>
-
-## Part 2: Parametric Design Strategy
+## Parametric Design Strategy
 
 <InArticleAd />
 
+```text
+ You decide:                  It follows:                      Parts:
+ ┌────────────────┐   ┌──────────────────────────┐   ┌──────────────────────┐
+ │ NumSlots       ├──►│ DriverRadius = C sin     ├──►│ Driver: place of pin │
+ │ CenterDistance │   │ WheelRadius  = C cos     │   │ Wheel: slot, hollow, │
+ └────────────────┘   │ LockRadius   = 0.7 of it │   │        and how often │
+                      └──────────────────────────┘   │ Base: its size       │
+                                                     └──────────────────────┘
+```
 
-Change the number of slots of a Geneva, and every other dimension must be calculated again, so formulas in the spreadsheet drive the whole model.
+- **Two numbers** make the machine. The two radii are not free: only these values let the pin in without a knock.
+- **The wheel** is drawn once: one slot, one hollow. A pattern repeats both.
+- **The shafts** and everything you buy stay the same for every version.
 
-### Our Design Approach
-
-<Card title="🎯 Multi-Parameter Control Philosophy" icon="rocket">
-
-We'll control the **entire Geneva mechanism** with key parameters:
-
-**NumSlots** = 6 (number of slots)
-**DriverCenterDistance** = 80 mm (between wheel centers)
-**PinDiameter** = 10 mm
-
-From these, FreeCAD will **automatically calculate**:
-- Slot angle spacing (60°)
-- Driven wheel radius (geometric formula)
-- Index angle per step
-- Slot width (with clearance)
-
-</Card>
-
-### Our Geneva Configuration
-
-We'll design a **6-slot external Geneva mechanism**:
-
-<Tabs>
-  <TabItem label="Configuration">
-
-    **Design Specifications:**
-    - **6 radial slots** on driven wheel
-    - **Index angle:** 360° / 6 = 60° per step
-    - **Driver:** Rotates continuously
-    - **Dwell period:** Driver completes 240° (4/6 of rotation)
-    - **Index period:** Driven wheel rotates 60° while driver completes 120° (2/6 of rotation)
-
-</TabItem>
-  <TabItem label="Design Workflow">
-
-    **Build Sequence:**
-    <Steps>
-    1. Create Spreadsheet (with formulas!)
-    
-    2. Create Driver Wheel (with pin)
-    
-    3. Create Geneva Wheel (with polar slot pattern)
-    
-    4. Create Frame (mounting base)
-    
-    5. Assemble with rotation constraints
-    
-    6. Create technical drawing with timing diagram
-    
-    7. Test parametric control (change slot count!)
-    </Steps>
-
-</TabItem>
-  <TabItem label="Why This Configuration?">
-
-    :::note[6-Slot Selection Rationale]
-    60° angles are easy to see and check, the wheel is still for 67% of the cycle, the pattern stays simple, 6 slots are common in machine tool indexers, and you can change to 4 or 8 slots later to see the same rules at work.
-    :::
-
-</TabItem>
-</Tabs>
-
-## Part 3: Creating the Parameter Spreadsheet
+## Part 1: Six Numbers and Four Formulas
 
 <InArticleAd />
 
-
-### Building Your Parameter Table
-
 <Steps>
 
-1. **Ensure you're in Part Design workbench**
+1. **File → New**, then **File → Save** as `GenevaMechanism`.
 
-   Use the workbench dropdown at top
+2. Workbench **Spreadsheet**, **Spreadsheet → New Spreadsheet**. Type the first two columns. Then click each value in column B and type its name in the **Alias** box, **Enter**.
 
-2. **Insert a spreadsheet**
+   | Row | A: Parameter | B: Value | Meaning |
+   |---|---|---|---|
+   | 2 | `NumSlots` | `6` | Stops in one turn of the wheel |
+   | 3 | `CenterDistance` | `80` | Between the two shafts |
+   | 4 | `RollerDiameter` | `14` | The roller that runs in the slot |
+   | 5 | `ShaftDiameter` | `12` | Both shafts |
+   | 6 | `PinDiameter` | `8` | The pin under the roller, and the thin end of the shafts |
+   | 7 | `Clearance` | `0.1` | Room at each side |
 
-   Switch to the Spreadsheet workbench, then Spreadsheet → Create Spreadsheet
+3. **Four values that follow.** Type them in the next rows, with their aliases:
 
-   A "Spreadsheet" object appears in the left tree
+   | Row | A: Parameter | B: Formula | Shows |
+   |---|---|---|---|
+   | 8 | `DriverRadius` | `=CenterDistance * sin(180 deg / NumSlots)` | 40 |
+   | 9 | `WheelRadius` | `=CenterDistance * cos(180 deg / NumSlots)` | 69.28 |
+   | 10 | `LockRadius` | `=0.7 * DriverRadius` | 28 |
+   | 11 | `PlateHalf` | `=max(WheelRadius; DriverRadius + 9) + 1` | 70.28 |
 
-3. **Double-click to open the spreadsheet**
-
-   Click on "Spreadsheet" in the tree
+   Write `deg` behind 180. Without it FreeCAD takes the number as radians.
 
 </Steps>
 
-### Entering Parameters with Formulas
+`PlateHalf` is half the depth of the base. With six slots the wheel decides it, with four slots the driver comes close to it. So the formula takes the larger of the two.
 
-<Tabs>
-  <TabItem label="Parameter Table">
+:::tip[Check it]
+Ten blue cells. 40² + 69.28² = 6400 = 80²: the right angle at the pin.
+:::
 
-    Create this table in the spreadsheet:
-
-    | Cell | Value | Meaning |
-    |------|-------|---------|
-    | **A1** | Parameter | Header |
-    | **B1** | Value | Header |
-    | **C1** | Unit | Header |
-    | **D1** | Notes | Header |
-    | **A2** | NumSlots | Number of slots |
-    | **B2** | 6 | Count |
-    | **C2** | count | |
-    | **D2** | Number of slots | |
-    | **A3** | DriverCenterDistance | Center-to-center |
-    | **B3** | 80 | mm |
-    | **C3** | mm | |
-    | **D3** | Between wheel centers | |
-    | **A4** | PinDiameter | Pin diameter |
-    | **B4** | 10 | mm |
-    | **C4** | mm | |
-    | **D4** | Driving pin size | |
-    | **A5** | PinRadius | Pin radius |
-    | **B5** | =B4/2 | **Formula!** |
-    | **C5** | mm | |
-    | **A6** | IndexAngle | Index angle |
-    | **B6** | =360/B2 | **Formula!** |
-    | **C6** | deg | |
-    | **D6** | Rotation per index | |
-    | **A7** | SlotAngle | Slot spacing |
-    | **B7** | =360/B2 | **Formula!** |
-    | **C7** | deg | |
-    | **D7** | Angular spacing | |
-    | **A8** | DriverRadius | Driver radius |
-    | **B8** | =B3*sin(180/B2) | **Formula!** |
-    | **C8** | mm | |
-    | **D8** | To pin center | |
-    | **A9** | DrivenRadius | Geneva wheel radius |
-    | **B9** | =B8/tan(180/B2) | **Formula!** |
-    | **C9** | mm | |
-    | **D9** | Geometrically calculated | |
-    | **A10** | WheelThickness | Thickness |
-    | **B10** | 15 | mm |
-    | **C10** | mm | |
-    | **A11** | ShaftDiameter | Shaft diameter |
-    | **B11** | 20 | mm |
-    | **C11** | mm | |
-    | **A12** | ShaftRadius | Shaft radius |
-    | **B12** | =B11/2 | **Formula!** |
-    | **C12** | mm | |
-    | **A13** | SlotWidth | Slot width |
-    | **B13** | =B5*2.5 | **Formula!** |
-    | **C13** | mm | |
-    | **D13** | Pin clearance | |
-    | **A14** | LockRadius | Locking disc radius |
-    | **B14** | =B8*0.75 | **Formula!** |
-    | **C14** | mm | |
-    | **D14** | 30 mm for 6 slots | |
-    | **A15** | HollowRadius | Hollow in the wheel |
-    | **B15** | =B14+0.5 | **Formula!** |
-    | **C15** | mm | |
-    | **D15** | 0.5 mm clearance round the disc | |
-    | **A16** | ReliefRadius | Cut-away on the disc |
-    | **B16** | =B9+1.5 | **Formula!** |
-    | **C16** | mm | |
-    | **D16** | 1.5 mm clearance for the wheel | |
-
-</TabItem>
-  <TabItem label="Understanding Formulas">
-
-    **Key Calculated Parameters:**
-
-    <Card title="🔢 Intelligent Calculations" icon="star">
-
-    **PinRadius** (B5): `=B4/2`
-    - Automatically half of pin diameter
-
-    **IndexAngle** (B6): `=360/B2`
-    - Changes with number of slots!
-    - 6 slots → 60°, 4 slots → 90°
-
-    **DriverRadius** (B8): `=B3*sin(180/B2)`
-    - For 6 slots: $R_d = 80 \times \sin(30°) = 40 \text{ mm}$
-
-    **DrivenRadius** (B9): `=B8/tan(180/B2)`
-    - This is the **geometric relationship** from the formula!
-    - For 6 slots: $R_g = R_d / \tan(30°) = 69.28 \text{ mm}$
-    - FreeCAD calculates this automatically
-
-    **SlotWidth** (B13): `=B5*2.5`
-    - Provides clearance: 1.25 × pin diameter
-    - Allows smooth pin entry/exit
-
-    </Card>
-
-    :::caution[TAN Function Note]
-    In the FreeCAD spreadsheet the function names are written in lower case, and `sin()` and `tan()` read a plain number as degrees. The formula `tan(180/B2)` uses the angle in degrees (30° for 6 slots). To make the unit explicit, write `tan(180 deg / B2)`.
-    :::
-
-</TabItem>
-  <TabItem label="Creating Aliases">
-
-    **Create aliases for all B column values:**
-
-    <Steps>
-
-    1. Click cell **B2**
-    2. Right-click → **Properties**
-    3. In "Alias" field, type: `NumSlots`
-    4. Click **OK**
-
-    5. **Repeat for each parameter:**
-       - B3 → `DriverCenterDistance`
-       - B4 → `PinDiameter`
-       - B5 → `PinRadius`
-       - B6 → `IndexAngle`
-       - B7 → `SlotAngle`
-       - B8 → `DriverRadius`
-       - B9 → `DrivenRadius`
-       - B10 → `WheelThickness`
-       - B11 → `ShaftDiameter`
-       - B12 → `ShaftRadius`
-       - B13 → `SlotWidth`
-       - B14 → `LockRadius`
-       - B15 → `HollowRadius`
-       - B16 → `ReliefRadius`
-
-    </Steps>
-
-    Now you can use `Spreadsheet.NumSlots`, `Spreadsheet.DrivenRadius`, etc. throughout your model!
-
-</TabItem>
-  <TabItem label="Best Practices">
-
-    :::tip[Spreadsheet Best Practices for Geneva]
-    - **Use formulas liberally** - Let FreeCAD do the geometry math!
-    - **Document calculated values** - Column D explains what formulas mean
-    - **Include units** for clarity (even though they're just documentation)
-    - **Verify calculated values** - Check that B8 shows 40 mm and B9 shows ~69.28 mm for 6-slot config
-    - **Test formulas** - Change NumSlots to 4, verify DriverRadius and DrivenRadius both update to ~56.57 mm
-    :::
-
-</TabItem>
-</Tabs>
-
-**Close the spreadsheet** when done.
-
-## Part 4: Creating the Driver Wheel
+## Part 2: Parts You Already Have
 
 <InArticleAd />
 
-
-### Design Intent
-
-<Card title="⚙️ Driver Requirements" icon="document">
-
-The driver wheel is a rotating disc with a central shaft hole for its fixed pivot, a driving pin at radius $R_d$ that engages the Geneva slots, and a locking disc whose circular edge serves as the locking arc. The spreadsheet drives every dimension.
-
-</Card>
-
-### Step-by-Step: Driver Wheel
+Shaft, bush, washer, clip and both screws are the same as in the [cam and follower](/education/parametric-mechanical-cad-freecad/cam-and-follower-mechanism/). A machine shop keeps such parts on a shelf. We copy them.
 
 <Steps>
 
-1. **Create a Body**
+1. Click the tab `GenevaMechanism : 1`. **File → Open**, `CamFollower`. If you did not build it, take the file <a href="/media/cad/cam-follower/CamFollower.FCStd" download>here</a>. If FreeCAD asks **Recompute now?**, press **Yes**.
 
-   - In the **Part Design workbench**, click **New Body**
-   - Right-click → Rename → type `Driver`
+2. In the tree of `CamFollower` click `Bush`, then with **Ctrl** `Shaft`, `Washer`, `Screw`, `Clip` and `SetScrew`. **Ctrl+C**.
 
-2. **Create a Sketch**
+3. A list opens. Take the tick from **Spreadsheet**, **OK**. The old table stays behind.
 
-   - Select the "Driver" body, click **New Sketch**, select **XY_Plane**, **OK**
-
-   FreeCAD changes to the **Sketcher workbench** by itself
+4. Click the tab `GenevaMechanism : 1`, **Ctrl+V**. Close `CamFollower` and press **F5**.
 
 </Steps>
 
-### Drawing the Driver Profile
+The copies ask for `Spreadsheet.ShaftDiameter` and `Spreadsheet.PinDiameter`. They find both in the new table, because the names are the same.
 
-<Tabs>
-  <TabItem label="Main Disk">
+:::tip[Check it]
+Six parts in the tree, all grey because they are hidden. Show `Shaft`: **18.04 ml**. Hide it again.
+:::
 
-    **Draw the outer circle:**
-
-    <Steps>
-    1. Click **Circle tool** (or press G, C)
-    2. Click at the **origin** (white/yellow dot at center)
-    3. Move mouse outward and click to complete circle
-    4. Press **Escape**
-
-    5. **Radius constraint:**
-       - Click the circle
-       - Click **ƒx** and type: `Spreadsheet.DriverRadius + 10` (50 mm here, so the disk stays larger than the pin circle when DriverRadius changes)
-       - Press **Enter**
-    </Steps>
-
-    This creates the main driver body.
-
-</TabItem>
-  <TabItem label="Shaft Hole">
-
-    **Draw the center shaft hole:**
-
-    <Steps>
-    1. **Circle tool** again (press G, C)
-    2. Click at **origin**
-    3. Draw a smaller circle inside
-    4. Press **Escape**
-
-    5. **Make it concentric:**
-       - Centers already coincident (both at origin)
-
-    6. **Parametric radius:**
-       - **Radius constraint** tool
-       - Click the inner circle
-       - Click **ƒx** button
-       - Type: `Spreadsheet.ShaftRadius`
-       - Press **Enter**
-    </Steps>
-
-</TabItem>
-  <TabItem label="Driving Pin">
-
-    **Draw the hole for the driving pin.** A circle inside the disk is cut out by the Pad, so this circle makes a hole. It marks where the pin goes; the pin itself is padded after the locking disc and fills this hole.
-
-    <Steps>
-    1. **Circle tool** (press G, C)
-    2. Click somewhere to the **right** of center (on horizontal axis)
-    3. Draw a small circle
-    4. Press **Escape**
-
-    5. **Constrain pin position horizontally:**
-       - Click **Horizontal constraint** tool
-       - Click the **pin circle center**
-       - Click the **origin**
-       - This locks pin on horizontal axis!
-
-    6. **Parametric distance from center:**
-       - **Distance constraint** tool
-       - Click **origin point**
-       - Click **pin circle center**
-       - Click **ƒx** button
-       - Type: `Spreadsheet.DriverRadius`
-       - Press **Enter**
-
-    7. **Parametric pin radius:**
-       - **Radius constraint** tool
-       - Click the pin circle
-       - Click **ƒx** button
-       - Type: `Spreadsheet.PinRadius`
-       - Press **Enter**
-    </Steps>
-
-</TabItem>
-  <TabItem label="Check Constraints">
-
-    **Verify the sketch:**
-
-    Look at "Solver Messages" panel:
-    - Should say **"Fully constrained"**
-    - 3 circles: outer disk, shaft hole, driving pin
-    - All dimensions linked to spreadsheet
-
-    :::tip[Locking Arc Note]
-    The driver disk (radius 50 mm) and the Geneva wheel (radius 69 mm) overlap at a center distance of 80 mm, so this disk sits on a level below the wheel and does not touch it. It does not lock the wheel. The lock is a smaller locking disc on top of this disk, at the level of the wheel, which sits in matching hollows cut between the slots of the wheel. A cut-away on the pin side of the locking disc lets the wheel turn during the index. You add both after the pad below.
-    :::
-
-</TabItem>
-</Tabs>
-
-### Creating 3D: Pad Operation
-
-<Steps>
-
-1. **Close the sketch**
-
-   Click the **Close** button in the toolbar
-
-2. **Pad the profile**
-
-   - Select the sketch in the tree (if not selected)
-   - Click **Pad** tool in Part Design toolbar
-   - In the Pad panel (left side):
-     - Type: **Dimension**
-     - Length: Click **ƒx** button
-     - Type: `Spreadsheet.WheelThickness`
-     - Click **OK**
-
-</Steps>
-
-Press **V** then **F** to fit the view to the 3D driver wheel.
-
-### Adding the Locking Disc and the Pin
-
-The pin circle in the first sketch made a hole, not a pin. These steps add the locking disc, its cut-away and a pin that stands up into the level of the wheel. Each new sketch goes on the **top face** of the solid below it (select the face, then **Create Sketch**).
-
-<Steps>
-
-1. **Locking disc:** on the top face of the driver disk, draw a circle on the origin with radius `Spreadsheet.LockRadius` (30 mm). **Pad** it by `Spreadsheet.WheelThickness`.
-
-2. **Cut-away:** on the top face of the locking disc, draw a circle whose center is on the horizontal axis, on the pin side, at `Spreadsheet.DriverCenterDistance` (80 mm) from the origin. Give it the radius `Spreadsheet.ReliefRadius` (70.78 mm). **Pocket** it, Length `Spreadsheet.WheelThickness`. This removes the part of the locking disc that faces the wheel while the pin drives it.
-
-3. **Pin:** on **XY_Plane**, draw a circle at the pin position (horizontal constraint with the origin, distance `Spreadsheet.DriverRadius`) with radius `Spreadsheet.PinRadius`. **Pad** it by `2 * Spreadsheet.WheelThickness` (30 mm). It fills the pin hole and stands 15 mm above the driver disk.
-
-</Steps>
-
-The cut-away must face the same way as the pin. Its edge meets the locking disc 61.5° each side of the pin, a little more than the 60° each side in which the pin drives the wheel.
-
-## Part 5: Creating the Geneva Wheel (Driven Wheel)
+## Part 3: The Base
 
 <InArticleAd />
 
-
-### Design Intent
-
-<Card title="🔧 Geneva Wheel Requirements" icon="puzzle">
-
-The Geneva wheel has n radial slots in a polar pattern (6 here), a central shaft hole for its fixed pivot, and a hollow in the rim between each pair of slots, where the locking arc sits. The number of slots drives the whole geometry.
-
-</Card>
-
-### Step-by-Step: Geneva Wheel
+One plate holds both shafts. Their distance is the whole machine, so both seats are made in one sketch.
 
 <Steps>
 
-1. **Create new Body**
+1. Workbench **Part Design**. **New Body**, `Base`, **New Sketch** on the **XY-plane**. **Rectangle** (**G**, **R**) with round corners (**U**), radius `8`.
 
-   - Part Design workbench, **New Body**, rename it `GenevaWheel`
+2. **Four sizes,** each from the origin to one edge. Left `=Spreadsheet.DriverRadius + 17`, right `=Spreadsheet.CenterDistance + Spreadsheet.WheelRadius + 8`, front and back `=Spreadsheet.PlateHalf`. **Fully constrained**, **OK**, **Pad** `8` mm.
 
-2. **Create Sketch**
+3. **Two bosses.** Click the top face, **New Sketch**. Two **Circles**, one on the origin, one on the red axis. From center to center `=Spreadsheet.CenterDistance`, both `30` across. **OK**, **Pad** `12` mm.
 
-   - Select GenevaWheel body, **New Sketch** → XY_Plane
+4. **Two seats.** Click the top of a boss, **New Sketch**. Two **Circles** on the same centers, again `=Spreadsheet.CenterDistance` apart, any size. **OK**, **Hole**: *Through all*, *Counterbore*, **Diameter** `16`, **Head diameter** `18`, **Head depth** `14.5`. The bush is 15 long, so half a millimeter of it stays out.
 
-</Steps>
+5. **Four screws for the table.** Click the plate, **New Sketch**. **G**, **N** for construction, **External geometry** on the face, **G**, **N**. A **Circle** on the center of each round corner. **OK**. **Hole**: *Through all*, *Counterbore*, `4.5`, `8`, `4.6`.
 
-### Drawing the Geneva Wheel Profile
-
-<Tabs>
-  <TabItem label="Base Circle">
-
-    **Draw the main wheel circle:**
-
-    <Steps>
-    1. **Circle tool** (press G, C)
-    2. Click at **origin**
-    3. Move mouse outward and click
-    4. Press **Escape**
-
-    5. **Parametric radius (the calculated one!):**
-       - **Radius constraint** tool
-       - Click the circle
-       - Click **ƒx** button
-       - Type: `Spreadsheet.DrivenRadius`
-       - Press **Enter**
-    </Steps>
-
-    This radius was **automatically calculated** from the Geneva formula!
-
-    :::note[Verify Calculation]
-    For 6 slots with DriverRadius = 40mm:
-    - DrivenRadius should show approximately 69mm
-    - This is $R_d / \tan(30°) \approx 40 / 0.577 \approx 69 \text{ mm}$
-    :::
-
-</TabItem>
-  <TabItem label="Shaft Hole">
-
-    **Add the center shaft hole:**
-
-    <Steps>
-    1. **Circle tool**
-    2. Click at **origin**
-    3. Draw smaller circle inside
-    4. Press **Escape**
-
-    5. **Parametric radius:**
-       - **Radius constraint**
-       - Click inner circle
-       - Click **ƒx** button
-       - Type: `Spreadsheet.ShaftRadius`
-       - Press **Enter**
-    </Steps>
-
-</TabItem>
-  <TabItem label="First Slot">
-
-    **Do not draw the slot in this sketch.** A slot rectangle that crosses the outer circle makes wires that cross. FreeCAD 1.1 pads such a sketch without a message, but the solid fails FreeCAD's validity check, and later features on it can fail. The slot is cut after the pad (see "Cutting the Slots" under the Pad step below). This sketch keeps only the two circles.
-
-    :::tip[Slot Geometry Tips]
-    - Slot must be **radial** (pointing toward center)
-    - Slot must **extend beyond** wheel periphery to ensure clean cutout
-    - Width controlled by `SlotWidth` parameter (has clearance for pin)
-    - Its inner end must stay clear of the pin's deepest point, $C - R_d$ from the wheel center, less the pin radius
-    :::
-
-</TabItem>
-  <TabItem label="Polar Pattern">
-
-    The polar pattern copies the slot round the wheel. It is made in Part Design after the slot pocket (see "Cutting the Slots" below), not with the Sketcher polar pattern.
-
-    :::caution[Pattern Limitation]
-    The Sketcher polar pattern does not accept a spreadsheet formula for the count. The Part Design **Polar Pattern** does: its Occurrences field takes the formula `Spreadsheet.NumSlots` (click **ƒx** beside the field, or type `=`), so a change of NumSlots changes the number of slots.
-    :::
-
-</TabItem>
-  <TabItem label="Verify & Finish">
-
-    **Check the sketch:**
-
-    You should now see:
-    - Outer circle (Geneva wheel periphery)
-    - Inner circle (shaft hole)
-
-    **Verify constraints:**
-    - Both radii linked to the spreadsheet
-    - Solver shows "Fully constrained"
-
-    **The locking surface:**
-    - The rim between the slots will carry the hollows, cut after the pad
-    - The driver's locking disc sits in a hollow during the dwell
-
-</TabItem>
-</Tabs>
-
-### Creating 3D: Pad Operation
-
-<Steps>
-
-1. **Close the sketch**
-
-   Click **Close** button
-
-2. **Pad the profile**
-
-   - Select sketch
-   - Click **Pad** tool
-   - Length: Click **ƒx** button
-   - Type: `Spreadsheet.WheelThickness`
-   - Click **OK**
+6. The upper and the lower rim of the plate and the top of both bosses, with **Ctrl**. **Chamfer** `0.5` mm.
 
 </Steps>
 
-**Cutting the Slots:**
+The base stays grey: it stands still.
 
-1. **Slot sketch** on the top face of the wheel: a rectangle on the horizontal axis to the right of the center. Constrain it with the vertical distance from its bottom left corner to the origin, `Spreadsheet.SlotWidth / 2`; its height, `Spreadsheet.SlotWidth`; its inner end from the origin, `Spreadsheet.DriverCenterDistance - Spreadsheet.DriverRadius - Spreadsheet.PinRadius - 2`; its outer end, `Spreadsheet.DrivenRadius + 5`, beyond the rim. (Do not make two edges symmetric about the axis: that repeats a rule of the Rectangle tool, and the solver reports it redundant.)
-2. **Pocket**, Type **Through all**.
-3. **Polar Pattern** (Part Design) of the pocket, about the sketch's normal axis, Angle 360°, Occurrences `Spreadsheet.NumSlots`.
+:::tip[Check it]
+**246.56 ml**. The plate is 214.3 by 140.6 mm.
+:::
 
-The inner end is 33 mm for 6 slots: the pin center comes to $80 - 40 = 40$ mm from the wheel center, so its edge to 35 mm, 2 mm short of the slot end. A typed 25 mm works for 6 slots but not for 4: there the pin edge comes to 18.4 mm and strikes the end of a 25 mm slot. The formula gives 16.4 mm for 4 slots and 42.4 mm for 8.
-
-Rotate the view to see the radial slots cutting through the wheel.
-
-### Cutting the Hollows for the Locking Disc
-
-<Steps>
-
-1. **Sketch on the top face** of the wheel.
-
-2. **First hollow:** draw a circle with its center at `Spreadsheet.DriverCenterDistance` (80 mm) from the origin, on the line halfway between two slots (30° from a slot for 6 slots). Radius: `Spreadsheet.HollowRadius` (30.5 mm). In the dwell the driver's center sits exactly at this point, so the locking disc fits the hollow with 0.5 mm all round.
-
-3. **Pocket**, Type **Through all**.
-
-4. **Polar Pattern** (Part Design) of this pocket, Occurrences `Spreadsheet.NumSlots`, as for the slots.
-
-</Steps>
-
-Each hollow cuts a concave arc into the rim between two slots. Checked over a full driver turn for 4, 6 and 8 slots, with these formulas the locking disc and the pin never touch the wheel, and in the dwell the wheel cannot turn more than about 0.4° (0.5 mm of clearance at 80 mm); for 4 slots the play is a little larger, under 1°.
-
-**Check it:** the wheel is one solid with NumSlots slots and NumSlots hollows. Set NumSlots to 4 and recompute: four slots and four hollows appear, with no pattern to repeat by hand. In FreeCAD 1.1 a full driver turn in 1° steps gave no contact for 4, 6 and 8 slots; in the dwell, turning the wheel 1° by hand made the locking disc cut into it, which is the lock working. A wheel that turns freely in the dwell has its hollows on the slot lines, not halfway between.
-
-## Part 6: Creating the Base Frame
+## Part 4: The Driver
 
 <InArticleAd />
 
-
-### Design Intent
-
-The frame provides the fixed reference for both rotating wheels:
-
-<Card title="📐 Frame Requirements" icon="setting">
-
-A stationary base with two shaft bearings (driver and Geneva wheel) at the center distance set by `DriverCenterDistance`, and bolt holes to fix it to the machine.
-
-</Card>
-
-### Creating the Frame
+The driver is one piece with three jobs: a plate carries the pin, a thick disc locks the wheel, and a hub holds on to the shaft.
 
 <Steps>
 
-1. **Create new Body**
+1. Hide the base. **New Body**, `Driver`. On the **XY-plane** a **Circle** on the origin, `=2 * Spreadsheet.DriverRadius + 18` across. **Pad** `6` mm. So there are 9 mm of metal outside the middle of the pin.
 
-   - Part Design workbench, **New Body**, rename it `Frame`
+2. **The locking disc.** The top face, **New Sketch**. A **Circle** on the origin, `=2 * Spreadsheet.LockRadius` across. **Pad** `9` mm. The wheel is 8 thick: the ninth millimeter keeps the hub clear of it.
 
-2. **Create Sketch**
+3. **Room for the wheel.** The top of the disc, **New Sketch**. A **Circle** on the red axis, its center `=Spreadsheet.CenterDistance` from the origin, `=2 * Spreadsheet.WheelRadius + 2` across. This is the wheel, and one millimeter more all round. **OK**, **Pocket** `9` mm. What is left looks like a moon.
 
-   - Select Frame body, **New Sketch** → XY_Plane
+4. **The hub.** Click the top of the moon, **New Sketch**. A **Circle** on the origin, `30` across. **Pad** `9` mm. It must stand on the disc and not on the plate. Otherwise it fills the room you just made, and the wheel hits it.
 
-3. **Draw base plate**
+5. **Two holes in one sketch.** **New Sketch** on the **XY-plane**. On the origin a **Circle** `=Spreadsheet.ShaftDiameter + Spreadsheet.Clearance` across: the driver slides onto its shaft. On the red axis, `=Spreadsheet.DriverRadius` away, a **Circle** `=Spreadsheet.PinDiameter` across: here the pin is pressed in. **Pocket**, *Symmetric*, *Through all*.
 
-   - **Rectangle tool**
-   - Draw centered rectangle
-   - Width: `200` mm
-   - Height: `120` mm
-   - Center it with one **Symmetric** constraint: bottom left corner, top right corner, then the origin
+6. **The set screw.** **New Sketch** on the **YZ-plane**. A **Circle** of any size on the blue axis, its center `18` up. **OK**. **Hole**: *ISO metric regular*, `M4x0.7`, *Threaded*, **Class** `6H`, **Depth** `16`, **Switch direction**, tick **Model Thread**. Wait after each list until FreeCAD has finished.
 
-4. **Add driver shaft hole**
-
-   - **Circle** at origin
-   - Radius: `12` mm (shaft radius + clearance)
-
-5. **Add Geneva wheel shaft hole**
-
-   - **Circle** to the right of origin
-   - **Horizontal constraint** with origin
-   - **Distance constraint** from origin: Click **ƒx** → `Spreadsheet.DriverCenterDistance`
-   - Radius: `12` mm
-
-6. **Add mounting holes (optional)**
-
-   - Four circles at corners
-   - Radius: `6` mm (for M10 bolts)
-   - Position symmetrically
-
-7. **Close and Pad**
-
-   - Close sketch
-   - **Pad**: `20` mm
+7. From above the rims of hub, disc and plate, from below (**5**) the rims of the plate and of the bore. **Chamfer** `0.5` mm. Color `#0f9d94`, teal: it drives.
 
 </Steps>
 
-All three parts are now ready for assembly.
+:::tip[Check it]
+**64.94 ml**. The cut-away side and the hole of the pin are on the same side.
+:::
+
+## Part 5: The Wheel
+
+<InArticleAd />
+
+You draw one slot and one hollow. Everything else is the same again, a few degrees further.
+
+<Steps>
+
+1. **A disc.** **New Body**, `Wheel`. On the **XY-plane** a **Circle** on the origin, `=2 * Spreadsheet.WheelRadius` across. **Pad** `8` mm.
+
+2. **One slot.** The top face, **New Sketch**, **Slot**: two points on the red axis, the second one near the edge, then the width. From the origin to the inner center `=Spreadsheet.CenterDistance - Spreadsheet.DriverRadius - 1`, to the outer one `=Spreadsheet.WheelRadius`. The radius of the round end `=Spreadsheet.RollerDiameter / 2 + Spreadsheet.Clearance`. **OK**, **Pocket**, *Symmetric*, *Through all*. Press **F2** and name it `SlotCut`.
+
+3. **One hollow.** The top face, **New Sketch**. As construction (**G**, **N**) a **Line** from the origin to the upper right. It is `=Spreadsheet.CenterDistance` long, and `=180 deg / Spreadsheet.NumSlots` above the red axis: half a step. On its end a **Circle**, `=2 * Spreadsheet.LockRadius + 2 * Spreadsheet.Clearance` across. **OK**, **Pocket**, *Symmetric*, *Through all*, and name it `HollowCut`. Seen from the wheel, the end of that line is the shaft of the driver.
+
+4. **The pattern.** Click `SlotCut` in the tree, with **Ctrl** also `HollowCut`. **Polar Pattern**. Tick **Show final result** and untick **Show preview overlay**, so that you see the wheel and not the tools. **Occurrences** `=Spreadsheet.NumSlots`. Six slots and six hollows.
+
+5. **The edges,** before the hub comes. One click on the top face, and from below one on the other face with **Ctrl**. **Chamfer** `0.4` mm: every edge of both faces.
+
+6. **The hub and the collar.** Two sketches on the **XY-plane**, each with one **Circle** on the origin. `30` across, **Pad** `17.5` mm upward. `24` across, **Pad** `6.5` mm, **Reversed**: this collar stands on the bush and lifts the wheel over the plate of the driver.
+
+7. **The bore** as on the driver: `=Spreadsheet.ShaftDiameter + Spreadsheet.Clearance`, **Pocket**, *Symmetric*, *Through all*. **The set screw** as well, its center `11.5` up.
+
+8. **A mark.** The top face, **New Sketch**, **View Section**. A **Circle** of `3` between two slots: sideways `=(Spreadsheet.CenterDistance - Spreadsheet.LockRadius - 10) * cos(180 deg / Spreadsheet.NumSlots)`, upward the same with `sin`. **Pocket** `1` mm. With it you can count the steps.
+
+9. The top of the hub, and from below the collar and the bore. **Chamfer** `0.5` mm. Color `#8d6bb8`, violet: this is the motion you want.
+
+</Steps>
+
+:::tip[Check it]
+**75.21 ml**. Type `8` for `NumSlots` in the table: eight slots and eight hollows. Then `6` again.
+:::
+
+## Part 6: The Roller and its Pin
+
+<InArticleAd />
+
+A pin alone would scrape along the slot. A roller rolls.
+
+<Steps>
+
+1. **Roller.** **New Body**. Two **Circles** on the origin of the **XY-plane**, `=Spreadsheet.RollerDiameter` and `=Spreadsheet.PinDiameter + Spreadsheet.Clearance`. **Pad** `7.8` mm. Both outer rims, **Chamfer** `0.5` mm. Color `#e0a72e`, amber: it passes the motion on.
+
+2. **RollerPin.** **New Body**, **New Sketch** on the **XZ-plane**. **Polyline** with six corners, closed on the origin: the pin below, the head on top. Radii `=Spreadsheet.PinDiameter / 2` and `6`, lengths `14.5` and `2`. **OK**, **Revolution**. The rim of the head and the rim of the foot, **Chamfer** `0.5` mm. Color `#dde1e5`.
+
+</Steps>
+
+14.5 is a sum: 6 in the plate, 0.5 for the washer, 7.8 for the roller, and 0.2 of air, so the roller turns.
+
+:::tip[Check it]
+Roller **0.79 ml**, pin **0.95 ml**. Eleven bodies in the tree.
+:::
 
 ## Part 7: Assembly
 
 <InArticleAd />
 
+### Count before you click
 
-In the assembly you see the indexing: the Geneva wheel steps from position to position and stands still between steps.
+A free part has 6 degrees of freedom. The panel shows how many are left.
 
-### Assembly Strategy
+| Step | Joint | Takes away | Left |
+|---|---|---|---|
+| Roller on the driver | Revolute | 5 of 6 | it spins |
+| Driver on its bush | Revolute | 5 of 6 | it turns |
+| Shaft, washer, clip, set screw | Fixed | 6 of 6 | nothing new |
+| Wheel on its bush | Revolute | 5 of 6 | it turns. Together **3** |
 
-<Card title="🎯 Assembly Constraints Plan" icon="rocket">
+No joint ties the wheel to the driver. In the real machine the roller and the slot do that, and FreeCAD has no joint for a pin in a slot. So the two do not know each other. We use that later for a test.
 
-1. **Frame:** grounded (ground reference)
-2. **Driver:** Rotates continuously about left shaft
-3. **Geneva Wheel:** Rotates intermittently about right shaft
-4. **Pin engagement:** Driver pin enters Geneva slots to create indexing
+### How to pick
 
-</Card>
+- Keep the eleven bodies **hidden**. The assembly makes its own copies.
+- Bring in **one part at a time**, pull it clear by its arrows, then join it.
+- A chamfer leaves **two** edges. Take the one that borders the **flat face**, because that is where the parts touch.
+- **2** looks from above, **5** from below, **6** from the left, **1** from the front, **0** from the corner. The panel stays open while you turn the view.
+- A part points the wrong way? The first small button in the panel turns it over. The second turns it by 90°.
+- If neither part is fixed yet, the one you click **first** moves to the other.
 
-### Creating the Assembly
+### The base
 
-<Tabs>
-  <TabItem label="Setup">
+<Steps>
 
-    <Steps>
+1. **Base.** Workbench **Assembly**, **Create Assembly** (**A**), **Insert** (**I**), `Base`. FreeCAD asks whether to ground it: **Yes**.
 
-    1. **Switch to Assembly workbench**
+2. **Four screws for the table,** before driver and wheel cover the holes. Insert `Screw` and pull it to the front. **Fixed**, from above: the outer round line under its head, then the small rim at the bottom of a stepped hole. The same for the other three.
 
-       Use workbench dropdown
+3. **Two bushes.** **Fixed**: from above the inner edge at the bottom of the seat, from below the lower rim of the bush.
 
-    2. **Create new assembly**
+</Steps>
 
-       Assembly → **New Assembly** (the Assembly workbench built into FreeCAD 1.0 and later; in a 0.21 add-on a Revolute joint is called Axial Alignment or axisCoincident)
+### The driver
 
-    3. **Add parts**
+<Steps>
 
-       **Insert Component** (**I**):
-       - Frame
-       - Driver
-       - GenevaWheel
+1. **Build it while it is loose.** Insert `Driver` and pull it to the front, free of everything. Insert `Washer`. **Fixed**: first the rim of the washer from below, then the rim of the small hole from above.
 
-    </Steps>
+2. **The roller.** **Revolute**: from below its rim, from above the rim of the washer. The roller can spin.
 
-</TabItem>
-  <TabItem label="Fixing Frame">
+3. **The pin.** `RollerPin`, **Fixed**, both from below: the end of the pin, then the rim of the small hole. Now its foot is level with the plate.
 
-    <Steps>
+4. **Onto the base.** **Revolute**: from above the upper rim of the left bush, from below the lower rim of the bore. Press the second small button until the roller is on the far left, away from the wheel.
 
-    1. Select **Frame** in assembly tree
+5. **The shaft.** **Fixed**: from above the upper rim of the hub, from below the rim under the knob. **Offset** `0.8`: this is the play of the shaft along its axis. The flat must look to the thread in the hub.
 
-    2. Click **Toggle Grounded** (**G**)
+6. **Washer and clip, from below.** `Washer`, **Fixed**: the edge of the shoulder, then its rim. `Clip`, **Fixed**: the edge at the end of the shaft, then its outer rim, **Offset** `-1.62`.
 
-    3. Frame is now locked in place (ground reference)
+7. **The set screw.** A thread leaves no clean round edge to click. So take its origin. Insert `SetScrew` and hide `Driver001`. **Fixed**: in the tree open `SetScrew001` and click its **Origin**, then click the flat of the shaft. Show `Driver001` again.
 
-    </Steps>
+</Steps>
 
-    :::note[Why Fix the Frame?]
-    Every mechanism needs a ground reference. The frame provides the fixed mounting from which we measure all rotational motion.
-    :::
+### The wheel
 
-</TabItem>
-  <TabItem label="Driver Rotation">
+<Steps>
 
-    **Allow driver to rotate about its shaft:**
+1. Insert `Wheel` and pull it clear. **Revolute**: from above the upper rim of the right bush, from below the lower rim of the bore. Press the second small button until a hollow lies against the locking disc.
 
-    <Steps>
+2. Its `Shaft`, `Washer`, `Clip` and `SetScrew`, exactly as on the driver. This flat looks to the front (**1**).
 
-    1. **Revolute Joint** (**R**)
+</Steps>
 
-    2. Pick the driver shaft hole edge on the front face of the frame, then the shaft hole edge on the back face of the driver
+Save now.
 
-    </Steps>
+:::tip[Check it]
+**3** degrees of freedom, twenty parts. Pull the driver: it turns with its roller and its shaft.
+:::
 
-    The driver lies on the frame and can spin continuously.
+### The starting position
 
-</TabItem>
-  <TabItem label="Geneva Rotation">
+The run must begin in a position you know. The roller stands on the far side, and the wheel is locked.
 
-    **Allow Geneva wheel to rotate about its shaft:**
+<Steps>
 
-    <Steps>
+1. **The driver.** Hide `Driver001`. **Angle**, and type `90` first, so that FreeCAD takes the near solution. From the front (**1**) the front face of the base, then from the left (**6**) the flat of the driver shaft. **OK**. Show `Driver001`.
 
-    1. **Revolute Joint**: the right shaft hole edge on the front face of the frame, then the shaft hole edge on the back face of the wheel
+2. **The wheel.** Hide `Wheel001`. **Angle** again, `90` first. From the left (**6**) the side face of the base, then from the front (**1**) the flat of the wheel shaft. Now replace the number by `=540 / Spreadsheet.NumSlots`. **OK**. Show `Wheel001`.
 
-    2. In the joint panel set **Offset** to `15` mm (WheelThickness): the wheel then sits at the level of the locking disc, above the driver disk. With 0 it sits on the frame beside the driver disk, and the two overlap
+</Steps>
 
-    </Steps>
+540 is one and a half times 360. So the angle is one and a half steps, and a hollow lies exactly against the disc, with four slots as with eight. Only **1** degree of freedom is left: the roller can spin.
 
-    The Geneva wheel can now rotate about its axis.
+### Let it run: a test of the shape
 
-</TabItem>
-  <TabItem label="Initial Position">
+We move the driver by its turn, and the wheel by the formula, each on its own. If the slots, the hollows and the cut in the disc are right, nothing touches where it should not.
 
-    **Position for first index:**
+For the wheel we need the angle between the line of the shafts and the pin. In books it is an arctangent. The simulation of FreeCAD 26.3 stops at `arctan` without a message. So we write it as a fraction. It is right within 0.034°, less than the wheel can move in its lock.
 
-    Manually drag parts so that:
-    - The Geneva wheel sits at the height of the **locking disc**, above the driver disk
-    - **Driver pin** is entering one of the **Geneva wheel slots**
-    - This is the starting position for indexing motion
+<Steps>
 
-    :::tip[Alignment Tip]
-    Rotate the driver so the pin is just beginning to engage a slot. This is the clearest starting position to see the indexing action!
-    :::
+1. In the tree, in **Joints**, set both **Angle** joints to **Suppressed** *Yes*. The panel says **3** again. Look from above (**2**).
 
-</TabItem>
-  <TabItem label="Testing Motion">
+2. **Simulation**, then the green **plus**. **Joint**: the Revolute of the driver. **Formula**: `initialValue - 2*pi*time`, **OK**. One turn in one second.
 
-    **Test the intermittent motion:**
+3. **Plus** again. **Joint**: the Revolute of the wheel. **Formula**, all in one line:
 
-    Try manually rotating the driver in the assembly view:
+   ```text
+   initialValue + piecewise(time, functions(0, pi/6 - sin(2*pi*time)*(2+cos(2*pi*time))/((2+cos(2*pi*time))*(2+cos(2*pi*time))+0.31*sin(2*pi*time)*sin(2*pi*time)), pi/3), transitions(0.3333333, 0.6666667))
+   ```
 
-    1. **Dwell:** the driver turns, the pin is out of the slots, and the Geneva wheel stays **stationary**.
-    2. **Index:** the pin enters a slot and the Geneva wheel turns 60°.
-    3. **Return to dwell:** the pin leaves the slot and the wheel stops in its new position.
+   Three functions for rest, step and rest, and the two moments where the roller enters and leaves. **OK**.
 
-    Repeat for all 6 positions.
+4. **Generate**, 101 frames. Drag the **Frame** slider slowly and look at the roller and at the disc. Then press play.
 
-    :::tip[Troubleshooting Motion]
-    **If mechanism won't move properly:**
-    - Check that only Frame is grounded
-    - Both wheels should be Revolute joints (not Fixed)
-    - Verify center distance is correct
-    - Ensure pin can physically enter slots
-    - Check for collision interference
-    :::
+5. Stop, go to the first frame, **OK**. Set both joints back to **Suppressed** *No*, save.
 
-</TabItem>
-</Tabs>
+</Steps>
 
----
+:::tip[Check it]
+The roller goes into the slot without touching its edge. When it leaves, the disc already lies in the next hollow. Nothing cuts into anything, in any frame.
+:::
+
+:::caution[Keep fingers away from the slots]
+Roller and slot close like scissors. Turn the machine only by its knob. Try the other knob while the wheel waits: it holds.
+:::
 
 ## Part 8: Technical Drawing
 
 <InArticleAd />
 
+The workshop needs to know how high each part sits on its shaft. One cut through both shafts shows it all, and it goes through the roller too, because we left it in that line.
 
-### Creating Geneva Mechanism Drawing
+### A file for the drawing
 
 <Steps>
 
-1. **TechDraw Workbench**
-   Switch to TechDraw workbench from the dropdown
+1. If `Assembly` is bold in the tree, it is still open. Double-click it until the name is thin.
 
-2. **Create Page**
-   **New Page From Template** and select an A3 landscape template
+2. **File → Save As**, `GenevaMechanism-drawing`. `GenevaMechanism` stays as it is, with its threads.
 
-3. **Add Top View**
-   Insert view showing both wheels in plan view with clearly visible pin, slots, and center distance
-
-4. **Add Multiple Position Views**
-   Create 3 additional views showing different phases:
-   - View 1: Driver at 0° (pin entering slot 1)
-   - View 2: Driver at 60° (mid-index, Geneva rotating)
-   - View 3: Driver at 120° (pin exited, dwell begins)
-
-5. **Dimension Key Features**
-   Add dimensions for center distance, slot angle (60°), pin diameter, and number of slots
-
-6. **Add Timing Diagram**
-   Sketch a diagram showing X-axis as driver rotation (0° to 360°), Y-axis as Geneva wheel position (discrete steps at 0°, 60°, 120°, 180°, 240°, 300°), and mark dwell periods (horizontal lines) and index periods (S-shaped rises, each 60° high and 120° of driver rotation wide; they are not vertical jumps)
-
-7. **Export to PDF**
-   **Export Page as PDF** (TechDraw menu)
+3. **Three threads go to sleep,** because the cut goes through them and real turns would become black blocks. In `Screw` and in `SetScrew` click the helix, **Suppressed** *Yes*. In `Driver` click the hole of the set screw, **Model Thread** *No*. On paper a thread is two thin lines (ISO 6410).
 
 </Steps>
 
----
+### The page, the plan and the cut
+
+<Steps>
+
+1. Workbench **TechDraw**. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. If this is your first sheet, set the drawing rules once, as in the [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#the-page-and-the-plan), and the finer lines, **Line width group** `FC 0.35mm`, as in the [four-bar](/education/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism/#the-page-and-the-plan).
+
+2. **The plan, 1 : 2.** Click `Assembly` in the tree, **New View**, the **down** arrow. Scale **Custom** 1 : 2, **OK**. In its properties **X** `100`, **Y** `112`.
+
+3. **Section A-A.** Click the plan, **Section View**, the picture with **both arrows up**, **Identifier** A. Section plane **X** `50`, **Y** `0`, **Z** `25`: the view is centered there, between the shafts. **OK**.
+
+4. **The cut at full size.** In the properties of `Section`: **Scale Type** *Custom*, **Scale** `1`, **X** `145`, **Y** `217`, **Caption** `A - A (1 : 1)`. Tick **Lock Position**, and set **Cut Surface Display** to *Hide*: this view gives the outline.
+
+5. **The threads, two thin lines.** The ends of two screws stand out below the plate. Zoom in, click the left outer line of a screw, then **Ctrl** and the right one. **TechDraw → Centerlines/Threading → Cosmetic Thread Bolt Side View**. The same for the other.
+
+</Steps>
+
+### Hatching: four layers
+
+Parts that touch must not look like one piece. Lay four cuts on the same place, in this order:
+
+| Layer | Parts | Letter | Cut Surface Display |
+|---|---|---|---|
+| 1 | Base, driver | B | *PatHatch*, `Diagonal5` |
+| 2 | Both bushes, roller | C | *PatHatch*, `Diagonal4` |
+| 3 | Wheel | D | *PatHatch*, `Diagonal4`, **Hatch Scale** `0.5`: the same way, but closer |
+| 4 | Both shafts, roller pin, three washers, two clips, the set screw of the driver | E | *Color*, white: solid bars and pins cut along their length are not hatched |
+
+For each layer:
+
+<Steps>
+
+1. Click its parts in the assembly (hold **Ctrl**), **New View**, the **down** arrow, **OK**. Set its **Y** to `-200`: it lies below the sheet and does not print.
+
+2. With that view selected, **Section View**, **both arrows up**, the letter from the table, and the **same cut position**: `50`, `0`, `25`. **OK**.
+
+3. In its properties: **X** `145`, **Y** `217`, **Caption** empty, **Cut Surface Display** and **Name Geom Pattern** from the table. Tick **Lock Position**.
+
+</Steps>
+
+### Sizes, list and frames
+
+<Steps>
+
+1. **80, from shaft to shaft.** Click the plan, so that its small center dots show. The dot of the left knob, **Ctrl** and the dot of the right one, **Dimension**, a free place: `80`. Every other size hangs on this one.
+
+2. **The plate.** Zoom in, so that you hit the outer of the two lines. Left edge, **Ctrl** and right edge: `214.28`. Front and back: `140.56`. If you read a millimeter less, you took the lines of the chamfer.
+
+3. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows below, click cell A1 and press **Ctrl+V**.
+
+   ```text
+   Item	Qty	Name	Material	Note
+   1	1	Base 214.3 x 140.6 x 20	EN AW-6082 T6	seats 18 H7
+   2	1	Driver, disc 98	EN AW-6082 T6	bore 12.1 H8, M4
+   3	1	Geneva wheel, 6 slots	Steel C45	slots 14.2, M4
+   4	2	Shaft with knob 36	Steel 1.4305	12 f7
+   5	2	Bush ISO 4379 12x18x15	Bronze CuSn8	bought
+   6	1	Roller 14 x 7.8	Steel 100Cr6	bore 8.1 H8
+   7	1	Roller pin, head 12	Steel 1.4305	8 p6, ground
+   8	3	Washer DIN 988 8x14x0.5	Steel	bought
+   9	2	Clip DIN 6799, 6	Spring steel	bought
+   10	4	Screw ISO 4762 M4 x 12	Steel A2	bought
+   11	2	Set screw ISO 4026 M4	Steel	in both hubs
+   ```
+
+4. **On the page:** click `ItemList` in the tree, **Spreadsheet View**, range `A1` to `E12`, **OK**. Then **X** `332`, **Y** `137`.
+
+5. **A small picture.** Turn the 3D view to the corner (**0**). Back on the page click `Assembly`, **New View**, the **camera** button, scale Custom 1 : 3. **X** `335`, **Y** `228`.
+
+6. **Balloons.** Click `Section004` in the tree, the top layer: only there you can take hold of a balloon and drag it. **Balloon Annotation**, then the part. The number counts up by itself, so follow the list. For the wheel, 3, click `Section003`, and for the screw, 10, the plan.
+
+7. **Fits.** A fit is a balloon without a circle. On `Section004` point at the outside of the left bush, then double-click the balloon: text `⌀18 H7/s6`, size `3.5`, bubble shape **None**. It is pressed in. The same way `⌀8 H7/p6` where the pin sits in the driver, pressed too, and `⌀8.1 H8` at the roller, which turns. The letters are explained in [Limits and fits](/learn/concepts/limits-and-fits/).
+
+8. **Frames.** Save these two files: <a href="/media/cad/geneva/symbols/perpendicularity-frame.svg" download>at a right angle to A</a> and <a href="/media/cad/geneva/symbols/datum-a.svg" download>datum A</a>. **TechDraw → TechDraw Views → Insert SVG** puts one in the middle of the sheet. Click it in the tree and type its place.
+   - *Datum A*: **X** `225`, **Y** `186`. It touches the base from below.
+   - *At a right angle*: right under the size of the bush, **X** `72`, **Y** `163`. If this seat leans, the driver leans, and the roller rubs on one edge of the slot.
+
+9. **No crosses on round corners.** Select `View`, the five sections and the small picture. On the **View** tab of the properties take the tick from **Arc Center Marks**.
+
+10. **Title block.** **TechDraw → Page → Update Template Fields**: the title, the date, and as **Created by** a link to the model, here `siwit.co/CAD7`. Double-click every sample text that is left, also the scale, `1 : 2`, and the revision `AAA`: the first one is `A`. In the **Owner** box, double-click the second of the four small blue lines and type who owns the drawing: here SiliconWit, on your own sheet your company or school. **Approved by** is the person who answers for the drawing: here Dr. Sam Macharia, on your own sheet you.
+
+11. **Notes, last of all.** Their invisible box is wide and would catch the clicks meant for the title block. Click an **empty** place on the sheet, or the text ties itself to the last frame. **Rich Text Annotation**, size 10, at the bottom left and well inside the frame, and paste:
+
+    ```text
+    One turn of the driver moves the wheel by one step of 60°.
+    Slots 14.2 wide for the roller of 14. Hollows R28.1 for the disc R28.
+    Pressed in: bushes 18 H7/s6, roller pin 8 H7/p6.
+    Turning: shafts 12 H8/f7, roller 8.1 H8 on 8 p6.
+    All edges 0.5 x 45°. Deburr all parts.
+    ```
+
+12. **TechDraw → Page → Export Page as PDF.** Open the PDF before you send it, because the screen and the print can differ.
+
+</Steps>
+
+The drawing does not give every arc of the wheel. A milling machine takes them straight from the model: click `Wheel`, **File → Export**, type **STEP**.
 
 ## Part 9: Testing Parametric Control
 
 <InArticleAd />
 
+One number changes the driver, the wheel, the pattern and the base together.
 
-### Change Number of Slots
+<Tabs>
+<TabItem label="Test 1: Four stops">
 
-1. Open Spreadsheet
-2. Change NumSlots from 6 to 4
-3. Recompute
+<Steps>
 
-All geometry updates:
-- Slots now 90° apart
-- Index angle = 90°
-- Driver radius and driven radius recalculated (both 56.57 mm for 4 slots)
-- 4 slots and 4 hollows appear on the Geneva wheel (the Polar Patterns read NumSlots)
+1. Double-click **Spreadsheet**, type `4` in cell **B2**, **Enter**. Both **Angle** joints stay on: they bring the machine to its new start.
 
-**Test different values:**
-- NumSlots = 8 (45° indexing)
-- NumSlots = 5 (72° indexing)
+2. The wheel gets four slots and becomes smaller, the driver becomes larger: both radii are now 56.57 mm. The cut in the locking disc is small.
 
-### Change Center Distance
+3. Set it back to `6`.
 
-- Increase DriverCenterDistance to 100mm
-- Larger mechanism
-- All ratios maintain
+</Steps>
 
----
+</TabItem>
+<TabItem label="Test 2: Eight stops">
 
-## Learning Outcomes
+<Steps>
 
-<InArticleAd />
+1. Type `8` in **B2**. Look at the driver: the cut for the wheel has reached the bore.
 
+2. The wall between the cut and the bore is `CenterDistance - WheelRadius - 1 - 6.05`. With six slots it is 3.67 mm. With eight slots at 80 mm it is less than zero.
 
-By completing this lesson, you have:
+3. Type `120` in **B3**. Now the wall is 2.08 mm, and the machine turns. Set both back to `6` and `80`.
 
-- ✅ Designed with polar geometry and angular patterns
-- ✅ Created parameter-driven angular features
-- ✅ Applied circular patterns for repeated features
-- ✅ Designed intermittent motion mechanism
-- ✅ Used angular constraints precisely
-- ✅ Generated indexed position documentation
-- ✅ Understood locking geometry principles
+</Steps>
 
----
+</TabItem>
+<TabItem label="Test 3: The limits">
 
-## Design Verification
+We rebuilt the whole machine for each of these and turned the driver a full circle:
 
-<InArticleAd />
+| Slots | Distance (mm) | Base (mm) | Wall at the bore (mm) | Result |
+|---|---|---|---|---|
+| 4 | 80 | 218 x 133 | 16.4 | Works |
+| 6 | 80 | 214 x 141 | 3.7 | Works |
+| 8 | 80 | | less than 0 | The cut opens the bore |
+| 8 | 120 | 302 x 224 | 2.1 | Works |
 
+No two parts touched where they should not.
 
-1. **Do all slots align radially from center?**
-2. **Are slots evenly spaced (60° apart for 6-slot)?**
-3. **Does driving pin fit into slots with clearance?**
-4. **When NumSlots changes, does geometry update correctly?**
-5. **Is the center distance appropriate for smooth pin engagement?**
+</TabItem>
+</Tabs>
 
----
-
-## Mathematical Background
-
-<InArticleAd />
-
-
-### Geneva Wheel Radius Calculation
-
-For an external Geneva mechanism:
-
-$$R_g = \frac{R_d}{\tan\left(\frac{180°}{n}\right)}$$
-
-Where:
-- $R_g$ = Geneva wheel radius (center to slot entry)
-- $R_d$ = Driver radius (center to pin)
-- $n$ = Number of slots
-
-**For n = 6:**
-
-$$R_g = \frac{R_d}{\tan(30°)}$$
-
-$$R_g = \frac{R_d}{0.577} = 1.732 \times R_d$$
-
-If $R_d = 40 \text{ mm}$, then $R_g \approx 69 \text{ mm}$.
-
-### Dwell vs. Index Time
-
-**Dwell angle:**
-
-$$\text{Dwell} = 180° + \frac{360°}{n} = \frac{360° \times (n + 2)}{2n}$$
-
-**Index angle:**
-
-$$\text{Index} = 180° - \frac{360°}{n}$$
-
-**For 6-slot Geneva:**
-- Dwell: $180° + 60° = 240°$ of driver rotation
-- Index: $180° - 60° = 120°$ of driver rotation (the wheel itself turns $360°/6 = 60°$)
-
----
+:::tip[Instrument it]
+A real machine wants to know that the wheel has arrived. Put a small magnet into the mark of the wheel, and one Hall sensor on the base for each stop, or a single one to count turns. The time between two stops should never change. If it grows, the motor is slowing down. If a stop is missing, the set screw has slipped.
+:::
 
 ## Engineering problems
 
 <InArticleAd />
 
-
-Each problem uses the lesson's formulas: $R_d = C\sin(180°/n)$, $R_g = C\cos(180°/n)$, index $180° - 360°/n$ and dwell $180° + 360°/n$ of driver turn. Check the sizes in the spreadsheet after you change NumSlots, and the timing by turning the driver in the assembly.
+Each problem uses the lesson's formulas: $R_d = C\sin(180°/n)$, $R_g = C\cos(180°/n)$. The wheel moves during $180° - 360°/n$ of driver turn and stands still during $180° + 360°/n$.
 
 ### Problem 1: Timing of a capping turret
 
@@ -1204,15 +680,15 @@ A bottle capping machine turns its turret one station at a time with an 8-slot G
 
 4. **Stations per minute.** One station per driver turn: 30. ✅
 
-5. **Answer and check.** <span data-check="45" data-unit="°" data-label="Step angle" /> <span data-check="135" data-unit="°" data-label="Driver angle, index" /> <span data-check="225" data-unit="°" data-label="Driver angle, dwell" /> <span data-check="1.25" data-unit="s" data-label="Time for the capping head" /> <span data-check="30" data-unit="" data-tol="0" data-label="Stations per minute" /> The dwell is 62.5% of the turn, as in the lesson's table for 8 slots. For more time at each station, the driver must turn slower; the slot count changes the split only a little. ✅
+5. **Answer and check.** <span data-check="45" data-unit="°" data-label="Step angle" /> <span data-check="135" data-unit="°" data-label="Driver angle, index" /> <span data-check="225" data-unit="°" data-label="Driver angle, dwell" /> <span data-check="1.25" data-unit="s" data-label="Time for the capping head" /> <span data-check="30" data-unit="" data-tol="0" data-label="Stations per minute" /> The dwell is 62.5% of the turn, as in the [timing table](#how-long-it-moves-how-long-it-waits) for 8 slots. For more time at each station, the driver must turn slower; the slot count changes the split only a little. ✅
 
 </Steps>
 
 </details>
 
-### Problem 2: The spreadsheet after a change to 8 slots
+### Problem 2: Eight slots in the same space
 
-You set NumSlots to 8 in the lesson's model (center distance 80 mm, pin 10 mm) and want to check that every formula cell gives a sensible value before you recompute the parts.
+You want eight stops and keep the 80 mm between the shafts. Before you change the table, check whether the driver survives it.
 
 ```text
           C = 80
@@ -1225,34 +701,36 @@ You set NumSlots to 8 in the lesson's model (center distance 80 mm, pin 10 mm) a
 ```
 
 **Given:**
-- $C = 80$ mm, $n = 8$, pin radius 5 mm
-- `LockRadius = 0.75 × DriverRadius`, `HollowRadius = LockRadius + 0.5`, `ReliefRadius = DrivenRadius + 1.5`
-- Slot inner end from the wheel center: $C - R_d - 5 - 2$
+- $C = 80$ mm, $n = 8$
+- `LockRadius = 0.7 × DriverRadius`, the cut in the disc has the radius $R_g + 1$ mm
+- The bore of the driver has the radius 6.05 mm
 
-**Find:** DriverRadius, DrivenRadius, LockRadius, ReliefRadius, and the distance of the slot's inner end from the wheel center.
+**Find:** DriverRadius, WheelRadius, LockRadius, the wall between the cut and the bore, and the smallest distance between the shafts that leaves a wall of 2 mm.
 
 <details>
 <summary>**Solution**</summary>
 
 <Steps>
 
-1. **Driver radius.**
+1. **Both radii.**
 
-   $$R_d = 80 \sin 22.5° = 30.61 \text{ mm}$$ ✅
+   $$R_d = 80 \sin 22.5° = 30.61 \text{ mm}, \qquad R_g = 80 \cos 22.5° = 73.91 \text{ mm}$$ ✅
 
-2. **Wheel radius.**
+2. **Locking disc.**
 
-   $$R_g = 30.61 / \tan 22.5° = 73.91 \text{ mm}$$ ✅
+   $$0.7 \times 30.61 = 21.43 \text{ mm}$$ ✅
 
-3. **Locking disc and relief.**
+3. **Wall.** The cut comes to $C - (R_g + 1)$ from the driver shaft:
 
-   $$0.75 \times 30.61 = 22.96 \text{ mm}, \qquad 73.91 + 1.5 = 75.41 \text{ mm}$$ ✅
+   $$80 - 74.91 - 6.05 = -0.96 \text{ mm}$$ ✅
 
-4. **Slot inner end.**
+   Less than zero: the cut opens the bore.
 
-   $$80 - 30.61 - 5 - 2 = 42.39 \text{ mm}$$ ✅
+4. **Distance for 2 mm.** $C - C\cos 22.5° = 1 + 6.05 + 2 = 9.05$ mm, so
 
-5. **Answer and check.** <span data-check="30.61" data-unit="mm" data-label="DriverRadius" /> <span data-check="73.91" data-unit="mm" data-label="DrivenRadius" /> <span data-check="22.96" data-unit="mm" data-label="LockRadius" /> <span data-check="75.41" data-unit="mm" data-label="ReliefRadius" /> <span data-check="42.39" data-unit="mm" data-label="Slot inner end" /> Check: $30.61^2 + 73.91^2 = 6400 = 80^2$, so the crank is at 90° to the slot at entry. With more slots the pin circle shrinks and the slots get shorter, so their inner ends move out from 33 mm to 42.39 mm. ✅
+   $$C = \frac{9.05}{1 - \cos 22.5°} = 118.9 \text{ mm}$$ ✅
+
+5. **Answer and check.** <span data-check="30.61" data-unit="mm" data-label="DriverRadius" /> <span data-check="73.91" data-unit="mm" data-label="WheelRadius" /> <span data-check="21.43" data-unit="mm" data-label="LockRadius" /> <span data-check="-0.96" data-unit="mm" data-label="Wall at the bore" /> <span data-check="118.9" data-unit="mm" data-label="Smallest distance between the shafts" /> $30.61^2 + 73.91^2 = 6400 = 80^2$, so the radii are right. Take 120 mm, as in Test 2. A thinner shaft would help too, but then the bush, the clip and the knob change with it. ✅
 
 </Steps>
 
@@ -1295,18 +773,18 @@ A 4-slot and a 6-slot Geneva are both driven at 60 rpm, with the same center dis
 
 ### Problem 4: A 4-slot wheel and its slot depth
 
-A film transport needs a 4-slot Geneva with the shafts 100 mm apart and a 10 mm pin. The slot must be deep enough that the pin never strikes its inner end, with 2 mm to spare.
+A film transport needs four stops with the shafts 100 mm apart. It uses the lesson's roller of 14 mm in a slot of 14.2 mm.
 
 ```text
    wheel center O'
         ●───────────────[ slot ]──────── rim, R_g
         │◄ inner end ►│
-                       ◄── pin comes to C − R_d from O'
+                       ◄── roller comes to C − R_d from O'
 ```
 
 **Given:**
-- $C = 100$ mm, $n = 4$, pin radius 5 mm, 2 mm to spare
-- Inner end of the slot $= C - R_d - 5 - 2$ from the wheel center
+- $C = 100$ mm, $n = 4$, the round end of the slot has the radius 7.1 mm
+- The middle of that round end is $C - R_d - 1$ from the wheel center
 
 **Find:** the driver radius, the wheel radius, the inner end of the slot, and the slot depth from the rim.
 
@@ -1321,79 +799,89 @@ A film transport needs a 4-slot Geneva with the shafts 100 mm apart and a 10 mm 
 
 2. **Inner end of the slot.**
 
-   $$100 - 70.71 - 5 - 2 = 22.29 \text{ mm}$$ ✅
+   $$100 - 70.71 - 1 - 7.1 = 21.19 \text{ mm}$$ ✅
 
 3. **Depth from the rim.**
 
-   $$70.71 - 22.29 = 48.42 \text{ mm}$$ ✅
+   $$70.71 - 21.19 = 49.52 \text{ mm}$$ ✅
 
-4. **Answer and check.** <span data-check="70.71" data-unit="mm" data-label="Driver radius" /> <span data-check="70.71" data-unit="mm" data-label="Wheel radius" /> <span data-check="22.29" data-unit="mm" data-label="Slot inner end" /> <span data-check="48.42" data-unit="mm" data-label="Slot depth" /> The slot reaches more than two thirds of the way to the center, so little material is left between slots near the hub. The lesson's expression for the inner end gives this by itself; a typed depth that suits 6 slots would let the 4-slot pin hit the end. Set NumSlots to 4 and DriverCenterDistance to 100 and measure. ✅
+4. **Answer and check.** <span data-check="70.71" data-unit="mm" data-label="Driver radius" /> <span data-check="70.71" data-unit="mm" data-label="Wheel radius" /> <span data-check="21.19" data-unit="mm" data-label="Slot inner end" /> <span data-check="49.52" data-unit="mm" data-label="Slot depth" /> The slot reaches more than two thirds of the way to the shaft. The hub has a radius of 15 mm, so 6 mm of metal are left. That is why the slot is a formula in the model: a typed depth that suits six slots would be too short for four. ✅
 
 </Steps>
 
 </details>
 
-## Challenges for Further Practice
+### Problem 5: The force on the roller
+
+The lesson's wheel turns a round table, a disc of 3 kg with a radius of 150 mm. The driver makes 60 turns a minute. With six slots the largest angular acceleration of the wheel is $1.35\,\omega_d^2$. At that moment the roller stands 45.9 mm from the wheel shaft.
+
+**Given:**
+- $J = \tfrac{1}{2} m r^2$ for a disc
+- $\omega_d = 2\pi$ rad/s
+- $\alpha_{\max} = 1.35\,\omega_d^2$, lever 45.9 mm
+
+**Find:** the moment of inertia, the torque, the force on the roller, and the force at 120 turns a minute.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Moment of inertia.**
+
+   $$J = 0.5 \times 3 \times 0.15^2 = 0.03375 \text{ kg m}^2$$ ✅
+
+2. **Torque.**
+
+   $$\alpha = 1.35 \times 6.283^2 = 53.3 \text{ rad/s}^2, \qquad T = 0.03375 \times 53.3 = 1.80 \text{ N m}$$ ✅
+
+3. **Force on the roller.**
+
+   $$F = \frac{1.80}{0.0459} = 39.2 \text{ N}$$ ✅
+
+4. **At 120 turns a minute** the acceleration is $2^2 = 4$ times as large: $4 \times 39.2 = 156.8$ N. ✅
+
+5. **Answer and check.** <span data-check="0.03375" data-unit="kg m²" data-label="Moment of inertia" /> <span data-check="1.80" data-unit="N m" data-label="Torque" /> <span data-check="39.2" data-unit="N" data-label="Force on the roller at 60 rpm" /> <span data-check="156.8" data-unit="N" data-label="Force on the roller at 120 rpm" /> The pin of 8 mm carries this easily. The set screw is the weak place: it holds only by friction. A machine that runs all day gets a key in the shaft. ✅
+
+</Steps>
+
+</details>
+
+## Extension Challenges
 
 <InArticleAd />
 
-
-1. **Design an internal Geneva mechanism** (pin inside driven wheel)
-2. **Add a safety guard** covering moving parts
-3. **Create a double-Geneva** (two Geneva wheels on same driver)
-4. **Design a spherical Geneva** (3D version for spatial indexing)
-5. **Add position sensors** (mounting for optical sensors to detect index positions)
-6. **Model wear analysis** (contact stress at pin/slot interface)
-
----
+1. Put two pins on the driver, opposite each other. How long does the wheel then stand still?
+2. Replace the knob of the driver by a small gear motor. Which speed gives a dwell of two seconds?
+3. Draw an internal Geneva, with the driver inside the wheel. Which part of the turn is now longer, the step or the dwell?
 
 ## Common Issues and Solutions
 
 <InArticleAd />
 
-
-### ``Slots not evenly spaced"
-
-- **Cause:** Polar pattern not set to correct angle or count
-- **Solution:** Verify SlotAngle = 360 / NumSlots
-- **Fix:** Check pattern constraints reference spreadsheet parameters
-
-### ``Pin doesn't fit in slot"
-
-- **Cause:** Slot width too narrow
-- **Solution:** SlotWidth should be 1.2-1.5 × PinDiameter
-- **Fix:** Adjust SlotWidth parameter
-
-### ``Geneva wheel radius seems wrong"
-
-- **Cause:** Incorrect tan formula or units
-- **Solution:** Verify formula: `=B8/tan(180/B2)`
-- **Fix:** Check that the angle is in degrees (write `180 deg / B2` to be explicit)
-
-### ``Mechanism binds during motion"
-
-- **Cause:** Center distance incorrect or slot angle wrong
-- **Solution:** Recalculate center distance using correct geometry
-- **Fix:** Verify all geometric relationships
-
----
+| Problem | What to check |
+|---------|---------------|
+| `DriverRadius` is negative or far too large | `deg` is missing behind 180 |
+| The copies bring a second table, `Spreadsheet001` | The tick at **Spreadsheet** was not taken away. Undo and copy again |
+| The pattern repeats only the slot | `SlotCut` and `HollowCut` must both be chosen in the tree before you click **Polar Pattern** |
+| The hollow lies on a slot | The angle of the helper line is half a step: 180 and not 360 degrees, divided by `NumSlots` |
+| The slot is closed at the rim | Its outer center must be at `WheelRadius`, so that the round end lies outside |
+| The **Chamfer** of the wheel makes a step at the hub | The chamfer comes before the hub |
+| A threaded hole has no turns | **Model Thread** is off, or FreeCAD was still busy when you chose the size. Open the Hole and read all values again |
+| In the run the driver cuts into the wheel | The run did not begin at the start position. Close it, set both Angle joints to **Suppressed** *No*, then suppress them again and press **Generate** |
+| **Generate** stops, and there are no frames | The simulation of FreeCAD 26.3 does not know `arctan`. Use the formula of this lesson |
 
 ## Next Steps
 
 <InArticleAd />
 
+- **Measure and compare:** the experiments in [Mechanism Design and Simulation](/education/mechanism-design-simulation/).
+- **More machines:** all our [mechanism simulators](/learn/simulators/#mechanisms), to try before you build.
 
-In the lesson on the **Scotch Yoke Mechanism**, we'll explore:
-
-- Slot-driven motion
-- Sinusoidal motion profiles
-- Sliding contact geometry
-- Clearance considerations
-- Stroke-based parameterization
-
-
+The next mechanism is the [Scotch yoke](/education/parametric-mechanical-cad-freecad/scotch-yoke-mechanism/). It also has a pin in a slot, but the slot moves in a straight line, and the movement is a pure sine.
 
 <InArticleAd />
 <ParametricMechanicalCadFreecadComments />
 <TawkWidget />
 <Copyright />
+
