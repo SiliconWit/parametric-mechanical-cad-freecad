@@ -1,10 +1,10 @@
 ---
-title: "Python Scripting for Advanced CAD Design"
-description: "Introduction to Python scripting in FreeCAD. Learn the basics, generate an involute gear, and discover how code-based design extends into full parametric engineering workflows"
+title: "Gear Pair with a Python Script"
+description: "Replace a broken gear in FreeCAD: find its module, let a short Python script draw the teeth, build gear, pinion and base around them, and prove in a simulation that they run with the right play"
 contributors: "sam-macharia,francis-maina,sila-mulwa"
 pubDate: 2025-12-17
-tags: ["freecad", "python", "scripting", "generative-design", "parametric-design", "optimization"]
-excerpt: "Unlock FreeCAD's Python scripting power with basics and involute gear generation. For lattice structures, optimization loops, data-driven design, and more, continue to our dedicated Code-Based Mechanical Design course."
+tags: ["freecad", "python", "scripting", "gears", "involute", "parametric-design"]
+excerpt: "Count the teeth, measure across the tips, and a script draws every tooth. A gear pair of seventeen parts, turned by hand, with true involute teeth and real play between them."
 heroImage: "https://cdn.siliconwit.com/education/parametric-mechanical-CAD-with-FreeCAD/parametric-mechanical-cad-freecad-course.png"
 ---
 
@@ -13,739 +13,671 @@ import TawkWidget from '../../../../components/TawkWidget.astro';
 import UniversalContentContributors from '../../../../components/UniversalContentContributors.astro';
 import InArticleAd from '../../../../components/InArticleAd.astro';
 import Copyright from '../../../../components/Copyright.astro';
-import BionicText from '../../../../components/BionicText.astro';
-import TailwindWrapper from '../../../../components/TailwindWrapper.jsx';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/starlight/components';
+import LessonAudio from '../../../../components/LessonAudio.astro';
 
 <UniversalContentContributors 
   contributors={frontmatter.contributors}
 />
 
+A gear in an old machine loses a tooth, and nobody sells that gear any more. The machine stands still for one part. You can make the part again: count its teeth, measure across their tips, and you know everything about the shape. But each tooth side is a special curve, and a gear like this has ninety of them. Nobody draws that by hand without a mistake. A short Python script does it in a second, from the same table as every other part. In this lesson you let the script draw the teeth, and you build the rest yourself: a gear pair on a base, turned by hand. #FreeCAD #Python #Gears #Involute
 
+:::tip[Try it before you build it]
+Change the number of teeth in the figure below and look at one single tooth. The gear grows, the tooth hardly changes.
+:::
 
-Master the fundamentals of Python scripting in FreeCAD. Understand when code beats the GUI, navigate FreeCAD's Python API, and generate your first algorithmic design: a mathematically-perfect involute gear. This lesson introduces the concepts; our dedicated [Code-Based Mechanical Design](/education/code-based-mechanical-design/) course takes them to full engineering workflows. #PythonCAD #GenerativeDesign #ParametricOptimization
+<LessonAudio src="/media/lesson-audio/parametric-mechanical-cad-freecad/python-scripting-advanced-cad-61c28423.mp3" minutes={4} />
 
 ## Learning Objectives
 
 By the end of this lesson, you will be able to:
 
-1. Understand when Python scripting is superior to GUI-based CAD modeling
-2. Navigate FreeCAD's Python console, macros, and core modules
-3. Write Python scripts to generate parametric geometry algorithmically
-4. Create a mathematically-perfect involute gear from equations
-5. Debug Python scripts running inside FreeCAD
+1. Find the module of a gear from its teeth and its tip diameter
+2. Say why the side of a tooth is an involute, and what the pitch circle is
+3. Read a FreeCAD script, run it, and let it renew its parts from a table
+4. Build a normal Part Design body on top of a shape that came from a script
+5. Give a gear pair the right distance and the right play
+6. Couple two gears in an assembly, and prove that no tooth cuts into another
+7. Draw a gear for the workshop: with its data, not with every size of the tooth
 
-## Why Python Scripting in CAD?
+## Engineering Context: Why a Script
 
 <InArticleAd />
 
+Everything in the lessons before this one could be drawn with lines and circles. A tooth side cannot. It is a curve that must be calculated point by point, and it must be the same on every tooth.
 
-The GUI is good for drawing one part at a time. A Python script does something different, algorithmic design: you write the mathematical rules, and the script generates the geometry. That makes design exploration, optimization and geometry too complex to draw with a mouse practical.
+That is the border between hand and script:
 
-### When Python Beats GUI
+| The script does | You do |
+|---|---|
+| What must be calculated: the toothed disc | What needs a decision: hub, bore, set screw, edges |
+| The same thing ninety times | The thing that is there once |
+| Again, whenever a number changes | Once. It follows the disc |
+
+### The Engineering Problem
+
+A gear with 45 teeth is broken. Across the tips it measures 94 mm. Its partner has 18 teeth. Make both again, so that they turn smoothly, neither jammed nor loose, and so that a worn gear can be changed later.
+
+## Mechanism Fundamentals
+
+<InArticleAd />
+
+### One number for the size of every tooth
+
+Gears are sized by their **module** $m$: the pitch diameter divided by the number of teeth $z$. Two gears fit together only if they have the same module.
+
+$$
+d = m\,z, \qquad d_a = m\,(z + 2), \qquad a = \frac{m\,(z_1 + z_2)}{2}
+$$
+
+Here $d$ is the pitch diameter, $d_a$ the diameter across the tips, and $a$ the distance between the two shafts.
+
+Turn the second formula round, and the broken gear tells you its module:
+
+$$
+m = \frac{d_a}{z + 2} = \frac{94}{45 + 2} = 2 \text{ mm}
+$$
+
+Modules come in steps: 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10. If you get 1.97, the tips are worn and the module is 2. Check it with the distance between the two shafts, because shafts do not wear down like tips. Some gears are made with shifted teeth, and some come from inch machines. Then the two results do not agree.
+
+### Two rollers that cannot slip
+
+Imagine two smooth rollers that touch, one with a radius of 45 mm and one with 18 mm. Turn one and it takes the other along, until it slips. Those two circles are the **pitch circles**. The teeth only stop the slipping. One turn of the gear gives $45 / 18 = 2.5$ turns of the pinion, the other way round.
+
+### The involute equation
+
+Wind a string around a can, hold its end and unwind it, always tight. The end of the string draws an **involute**. The can is the base circle, with the radius $r_b = \frac{d}{2}\cos\alpha$.
+
+$$
+x = r_b(\cos t + t \sin t), \qquad y = r_b(\sin t - t \cos t)
+$$
 
 <Tabs>
-  <TabItem label="Algorithmic Geometry">
+<TabItem label="Why this curve">
 
-    **Problem:** Design a mathematically-perfect involute gear
+Two involutes that touch always push along the same straight line. So the speed of the second gear is even, from one tooth to the next. And it stays even if the shafts are a little too far apart. No other common tooth shape forgives that.
 
-    **GUI Approach:**
-    - Manually calculate dozens of tooth profile points
-    - Sketch each curve segment individually
-    - Repeat for every tooth
-    - Any parameter change = start over
-    - Time: Hours, error-prone
-
-    **Python Approach:**
-    - Define involute equation
-    - Loop to generate all teeth
-    - Parameters control everything
-    - Regenerate in seconds
-    - Time: Minutes, mathematically exact
-
-    :::note[Real Applications]
-    - Involute gears, cycloidal gears, bevel gears
-    - NACA airfoils (precise aerodynamic profiles)
-    - Spiral springs, compression springs with variable pitch
-    - Bezier and B-spline surfaces from equations
-    :::
+The line leans by the **pressure angle** $\alpha$. Today it is nearly always 20°. Old gears can have 14.5°, and the two do not fit together.
 
 </TabItem>
-  <TabItem label="Generative Design">
+<TabItem label="Play">
 
-    **Problem:** Create a lattice structure for lightweight 3D-printed part
-
-    **GUI Approach:**
-    - Model one lattice cell
-    - Copy and pattern... but how many cells?
-    - Modify for variable density?
-    - Nearly impossible
-    - Time: Impractical
-
-    **Python Approach:**
-    - Define lattice mathematics (cubic, gyroid, Voronoi)
-    - Loop through 3D space creating cells
-    - Variable density = change loop conditions
-    - Generate complex infill patterns
-    - Time: Minutes
-
-    :::note[Real Applications]
-    - Aerospace: Lightweight structural components
-    - Biomedical: Bone implants with controlled porosity
-    - 3D Printing: Custom infill for strength/weight optimization
-    - Architecture: Complex facade patterns
-    :::
+Teeth without any room between them jam: no part is perfect, metal grows when it gets warm, and oil needs a place. So each tooth is a little thinner than half the pitch. A common rule for ordinary drives is 3 to 7 percent of the module. We take **0.1 mm** for the pair, 5 percent of 2 mm.
 
 </TabItem>
-  <TabItem label="Design Exploration">
+<TabItem label="The foot of a tooth">
 
-    **Problem:** Find optimal beam dimensions for minimum weight at target strength
-
-    **GUI Approach:**
-    - Manually model variant 1
-    - Test strength (FEA)
-    - Manually adjust dimensions
-    - Model variant 2, test...
-    - Repeat 50 times?
-    - Time: Days
-
-    **Python Approach:**
-    - Loop: for width in range(10, 50, 2)
-    - Generate geometry automatically
-    - Run FEA in loop
-    - Record results, find optimum
-    - Test 100 variants in minutes
-    - Time: Automated overnight
-
-    :::note[Real Applications]
-    - Structural optimization (topology, size, shape)
-    - Heat sink fin spacing optimization
-    - Airfoil shape optimization for drag
-    - Mechanism kinematics optimization
-    :::
+A tooth is a short beam. It breaks at its foot, and it breaks first where a corner is sharp. So the script puts a round there, with a radius of 0.38 of the module.
 
 </TabItem>
-  <TabItem label="Data-Driven Design">
+<TabItem label="Too few teeth">
 
-    **Problem:** Create housing for electronics from 3D scanned point cloud
-
-    **GUI Approach:**
-    - Import 1000+ points
-    - Manually sketch around them?
-    - Impossible to maintain precision
-    - Time: Impractical
-
-    **Python Approach:**
-    - Import CSV/point cloud
-    - Algorithmically fit surfaces
-    - Generate geometry from measurements
-    - Update when data changes
-    - Time: Automated
-
-    :::note[Real Applications]
-    - Reverse engineering: Creating CAD from scans
-    - Custom fit: Medical devices, prosthetics, orthotics
-    - Sensor integration: Designing around real measurements
-    - Research: Geometry from experimental data
-    :::
-
-</TabItem>
-  <TabItem label="Batch Operations">
-
-    **Problem:** Export technical drawings for 200-part assembly
-
-    **GUI Approach:**
-    - Open each part
-    - Create TechDraw page
-    - Add views, dimensions
-    - Export PDF
-    - Repeat 200 times
-    - Time: Days
-
-    **Python Approach:**
-    - Loop through parts list
-    - Auto-create drawings
-    - Apply standard template
-    - Export all
-    - Time: Minutes (unattended)
-
-    :::note[Real Applications]
-    - Drawing automation for assemblies
-    - Mass export (STL for 3D printing entire library)
-    - BOM generation from assemblies
-    - Quality control: Batch dimension checks
-    :::
+With 20°, a gear below 17 teeth is undercut: the cutter takes away a part of the foot. The script does not show this. Our pinion has 18, so the tooth you draw is the tooth you get.
 
 </TabItem>
 </Tabs>
 
-### The Power Shift
-
-<Card title="💡 Paradigm Change" icon="star">
-
-**GUI CAD:** you create every feature yourself.
-
-**Python CAD:** you write the rules once, and the computer applies them.
-
-**Result:** the computer can build thousands of design variants, do calculations too long to do by hand, and repeat work that would take weeks.
-
-</Card>
-
-## Part 1: FreeCAD Python Basics
+## What You'll Build
 
 <InArticleAd />
 
+Nine different parts, seventeen together. Six of the nine come from the [Geneva mechanism](/education/parametric-mechanical-cad-freecad/geneva-mechanism/).
 
-### Accessing Python in FreeCAD
+| Part | Number | Job |
+|---|---|---|
+| Gear | 1 | 45 teeth. You turn it |
+| Pinion | 1 | 18 teeth. It turns two and a half times as often |
+| Base | 1 | A plate with two bosses. It holds the shafts 63 mm apart |
+| Shaft with knob | 2 | From the Geneva mechanism |
+| Bush 12 x 18 x 15 | 2 | The same. Steel turns in bronze |
+| Washer 8 x 14 x 0.5, clip size 6 | 2 each | The same. They hold the shafts |
+| Set screw M4 x 8 | 2 | The same. It holds a gear on its shaft, and lets it go again |
+| Screw M4 x 12 | 4 | The same. They hold the base on a table |
 
-1. **Open FreeCAD Python Console**
-   - View → Panels → Python console
-   - Bottom panel appears with `>>>` prompt
+| Level | Height above the table (mm) |
+|---|---|
+| Plate, its two bosses | 0 to 8, the bosses to 20 |
+| Bushes | 5.5 to 20.5, so the gears rub on bronze |
+| Both toothed discs | 20.5 to 30.5 |
+| Both hubs | to 44.5 |
 
-2. **Try a simple command:**
+:::note[Before you start]
+You need **FreeCAD 26.3**, from [freecad.org](https://www.freecad.org/downloads.php). If it is no longer offered there, use [our kept copy](https://drive.google.com/drive/folders/1icWUWti9JaqonnNeIJRDKqSI1il188ux). Every step below was followed by hand in this version. You do not need to know Python. The [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/) explains the tools one by one. Here they are only named.
+:::
 
-   ```python
-   >>> print("Hello from FreeCAD Python!")
-   ```
-
-3. **Create a box:**
-
-   ```python
-   >>> import Part
-   >>> box = Part.makeBox(10, 20, 30)
-   >>> Part.show(box)
-   ```
-
-   A 10×20×30mm box appears in 3D view!
-
-### Python Console vs. Macro Files
-
-<Tabs>
-  <TabItem label="Python Console">
-
-    **Use for:**
-    - Quick experiments
-    - Testing commands
-    - One-off operations
-    - Learning the API
-
-    **Limitations:**
-    - Commands lost when FreeCAD closes
-    - Can't easily rerun complex sequences
-    - No loops/functions for complex logic
-
-</TabItem>
-  <TabItem label="Macro Files">
-
-    **Use for:**
-    - Reusable scripts
-    - Complex algorithms
-    - Batch operations
-    - Production workflows
-
-    **Creating macros:**
-
-    <Steps>
-
-    1. **Macro → Macros... → Create**
-    2. Enter name: `MyScript.FCMacro`
-    3. Click **Edit** (opens text editor)
-    4. Write Python code
-    5. Save
-    6. **Execute** to run
-
-    </Steps>
-
-    **Macros are saved permanently** and can be run anytime!
-
-</TabItem>
-  <TabItem label="External Scripts">
-
-    **Use for:**
-    - Complex projects
-    - Integration with other tools
-    - Version control (Git)
-    - Collaborative development
-
-    **Running external scripts:**
-
-    ```python
-    >>> exec(open('/path/to/script.py').read())
-    ```
-
-    Or use FreeCAD as a Python module in external scripts.
-
-</TabItem>
-</Tabs>
-
-### Essential FreeCAD Python Modules
-
-<Card title="📦 Core Modules You'll Use" icon="document">
-
-**Part** - Basic solid geometry (boxes, cylinders, spheres, boolean operations)
-```python
-import Part
-```
-
-**FreeCAD** - Document management, objects, parameters
-```python
-import FreeCAD as App
-```
-
-**Sketcher** - Programmatic sketching (advanced)
-```python
-import Sketcher
-```
-
-**Draft** - 2D/3D drafting operations
-```python
-import Draft
-```
-
-**Mesh** - Mesh generation, STL operations
-```python
-import Mesh
-```
-
-**numpy** - Numerical arrays, mathematics (if installed)
-```python
-import numpy as np
-```
-
-</Card>
-
-## Part 2: Algorithmic Design - Involute Gear Generator
+## Parametric Design Strategy
 
 <InArticleAd />
 
+```text
+ The table:                   The script:              By hand:
+ ┌────────────────────┐   ┌────────────────┐   ┌─────────────────────┐
+ │ Module             ├──►│ GearTeeth      ├──►│ Gear: hub, bore,    │
+ │ TeethGear          │   │ PinionTeeth    │   │       set screw     │
+ │ TeethPinion        │   └────────────────┘   │ Pinion: a copy      │
+ │ Width, Play        │                        ├─────────────────────┤
+ │                    ├───────────────────────►│ Base: the distance  │
+ └────────────────────┘    CenterDistance      └─────────────────────┘
+```
 
-Involute gears are the standard for power transmission, in car transmissions, industrial gearboxes and precision machinery. An exact involute is slow and error-prone to draw by hand; a script computes it from its equations.
+- **One table** feeds the script and the parts.
+- **The script** makes two discs, and renews the same two when you run it again.
+- **The bodies** stand on these discs. New teeth, and hub and screw are still there.
 
-### Why Involute Gears?
+## Part 1: The Table
 
-**Engineering advantages:**
-- Constant velocity ratio (smooth power transmission)
-- Insensitive to center distance variations
-- Easy to manufacture
-- Standard tooth profiles (interchangeability)
+<InArticleAd />
 
-**Manual modeling challenges:**
-- Involute curve is not a simple arc: it must be computed point by point from its parametric equations
-- Each tooth requires dozens of precisely calculated points
-- Changing module or tooth count = complete redesign
+<Steps>
 
-**Python solution:** Define mathematics once, generate any gear instantly.
+1. **File → New**, then **File → Save** as `GearPair`.
 
-### The Involute Equation
+2. Workbench **Spreadsheet**, **Spreadsheet → New Spreadsheet**. Keep its name `Spreadsheet`: the script looks for it. Type the first two columns. Then click each value in column B and type its name in the **Alias** box, **Enter**.
 
-The involute of a circle is the curve traced by a point on a taut string unwinding from that circle.
+   | Row | A: Parameter | B: Value | Meaning |
+   |---|---|---|---|
+   | 2 | `Module` | `2` | The size of every tooth |
+   | 3 | `TeethGear` | `45` | The gear you turn |
+   | 4 | `TeethPinion` | `18` | Its partner |
+   | 5 | `Width` | `10` | Of both discs |
+   | 6 | `Play` | `0.1` | Between two teeth, for the pair |
+   | 7 | `ShaftDiameter` | `12` | Both shafts |
+   | 8 | `PinDiameter` | `8` | The thin end of the shafts |
+   | 9 | `Clearance` | `0.1` | Room in the bore |
 
-**Parametric equations:**
+3. **Three values that follow:**
 
-$$x(\theta) = r_b \left( \cos\theta + \theta \sin\theta \right)$$
+   | Row | A: Parameter | B: Formula | Shows |
+   |---|---|---|---|
+   | 10 | `CenterDistance` | `=Module * (TeethGear + TeethPinion) / 2` | 63 |
+   | 11 | `TipDiameter` | `=Module * (TeethGear + 2)` | 94 |
+   | 12 | `PlateHalf` | `=TipDiameter / 2 + 8` | 55 |
 
-$$y(\theta) = r_b \left( \sin\theta - \theta \cos\theta \right)$$
+4. **Six parts you already have.** **File → Open**, `GenevaMechanism`. If you did not build it, take the file <a href="/media/cad/geneva/GenevaMechanism.FCStd" download>here</a>. Click `Bush`, then with **Ctrl** `Shaft`, `Washer`, `Screw`, `Clip` and `SetScrew`. **Ctrl+C**. Take the tick from **Spreadsheet**, **OK**. Back in `GearPair`: **Ctrl+V**. Close the Geneva file and press **F5**.
 
-Where:
-- $$ r_b $$ is the base circle radius
-- $$ \theta $$ is the unwinding angle parameter
+</Steps>
 
-### Python Gear Generator
+:::tip[Check it]
+Eleven blue cells. `TipDiameter` shows the 94 mm that you measured on the old gear.
+:::
 
-<Tabs>
-  <TabItem label="Full Script">
+## Part 2: The Script
+
+<InArticleAd />
+
+### Run it
+
+<Steps>
+
+1. Save the script from <a href="/media/cad/gear-pair/GearPair.FCMacro" download>here</a>. **File → Open** it in FreeCAD. It opens in a tab of its own. A script can do anything on your computer, so read one before you run it. This one is explained below.
+
+2. Press **Ctrl+F6** (**Macro → Execute Macro**), and click the tab `GearPair : 1`. Two discs: `GearTeeth` and `PinionTeeth`. They lie on top of each other, because both stand on the origin.
+
+3. **Another gear.** In the table type `30` for `TeethGear`. Click the tab of the script, **Ctrl+F6**. The same disc is there again, with thirty teeth.
+
+4. Type `45`, run it once more, and close the script.
+
+</Steps>
+
+:::tip[Check it]
+Two objects in the tree, also after the third run. The script renews them, it does not pile up new ones.
+:::
+
+### Read it
+
+Seven steps, from the numbers to the disc:
+
+| Lines | What happens |
+|---|---|
+| `r`, `rb`, `ra`, `rf` | The four circles: pitch, base, tip, root |
+| `half` | Half the angle of a tooth at the base circle. Here the play is taken off |
+| `side()` | Twelve points on the involute, by the equation above, and one smooth curve through them |
+| `root()` | The round at the foot |
+| `for k in range(z)` | The same tooth $z$ times, each one a step further |
+| `extrude`, `common` | The outline becomes a disc. Both rims get a small chamfer, as on the turned blank |
+| The last eight lines | Read the table, and make or renew the two discs |
+
+One line deserves a second look:
 
 ```python
-import Part
-import FreeCAD as App
+mesh = 180 / pinion if pinion % 2 == 0 else 0
+```
+
+The gear has a tooth on the line between the shafts. So the pinion needs a **gap** there. With an even number of teeth, a tooth would stand there too, and the two would sit inside each other. So an even pinion is turned by half a tooth, $180° / 18 = 10°$. An odd one has its gap there already.
+
+<details>
+<summary>**The whole script**</summary>
+
+```python
+# Gear from the Spreadsheet: every tooth side is a true involute
 import math
+import FreeCAD as App
+import Part
 
-def create_involute_gear(module, num_teeth, pressure_angle=20, thickness=10):
-    """
-    Generate a parametric involute spur gear.
+def gear(m, z, width, play=0.0, turn=0.0, alpha=20.0, points=12):
+    """A toothed disc, as one solid. Sizes in mm, angle in degrees."""
+    a = math.radians(alpha)
+    r = m * z / 2                      # pitch circle
+    rb = r * math.cos(a)               # base circle
+    ra, rf = r + m, r - 1.25 * m       # tip and root
+    round_ = 0.38 * m                  # the round at the root
+    half = math.pi / (2 * z) + math.tan(a) - a - play / (4 * r)
 
-    Parameters:
-    - module: Gear module (pitch diameter / number of teeth) in mm
-    - num_teeth: Number of teeth
-    - pressure_angle: Pressure angle in degrees (typically 20°)
-    - thickness: Gear thickness in mm
-
-    Returns: FreeCAD Part object
-    """
-
-    # Calculate gear geometry
-    pitch_diameter = module * num_teeth
-    pitch_radius = pitch_diameter / 2.0
-
-    pressure_angle_rad = math.radians(pressure_angle)
-    base_radius = pitch_radius * math.cos(pressure_angle_rad)
-    addendum = module  # Height above pitch circle
-    dedendum = 1.25 * module  # Depth below pitch circle
-    outer_radius = pitch_radius + addendum
-    root_radius = pitch_radius - dedendum
-
-    # Angular tooth spacing
-    tooth_angle = 2 * math.pi / num_teeth
-
-    # Half angle of one tooth, measured at the base circle:
-    # half the tooth thickness at the pitch circle, plus the involute function
-    inv_alpha = math.tan(pressure_angle_rad) - pressure_angle_rad
-    half_tooth_angle = math.pi / (2 * num_teeth) + inv_alpha
-
-    # Generate one tooth profile
-    def involute_point(theta):
-        """Generate point on involute curve"""
-        x = base_radius * (math.cos(theta) + theta * math.sin(theta))
-        y = base_radius * (math.sin(theta) - theta * math.cos(theta))
-        return (x, y)
-
-    def rotate(x, y, angle):
-        """Rotate a point about the gear center"""
-        return (x * math.cos(angle) - y * math.sin(angle),
-                x * math.sin(angle) + y * math.cos(angle))
-
-    def polar(radius, angle):
+    def at(radius, angle):
         return App.Vector(radius * math.cos(angle), radius * math.sin(angle), 0)
 
-    # The involute exists only outside the base circle
-    start_radius = max(base_radius, root_radius)
-    theta_start = math.sqrt((start_radius / base_radius)**2 - 1)
-    theta_end = math.sqrt((outer_radius / base_radius)**2 - 1)
+    # where the round ends and the tooth side begins
+    c = rf + round_                    # the center of the round is this far out
+    string = math.sqrt(max(c * c - rb * rb, 0)) - round_
+    if string > 0:                     # the round meets the involute
+        t0 = string / rb
+        foot = half - (t0 - math.atan(t0))
+        center = half + math.atan((string + round_) / rb) - t0
+        first = None
+    else:                              # the round meets a straight line below it
+        t0 = 0
+        foot = half
+        center = half + math.asin(round_ / c)
+        first = math.sqrt(c * c - round_ * round_)
+    t1 = math.sqrt((ra / rb) ** 2 - 1)
 
-    # Build complete gear outline, tooth by tooth
-    edges = []
+    def side(mid, sign):              # one tooth side, from root to tip
+        row = []
+        for i in range(points):
+            t = t0 + (t1 - t0) * i / (points - 1)
+            row.append(at(rb * math.sqrt(1 + t * t), mid - sign * (half - t + math.atan(t))))
+        return row
 
-    for tooth_num in range(num_teeth):
-        angle_offset = tooth_num * tooth_angle
+    def curve(row):
+        b = Part.BSplineCurve()
+        b.interpolate(row)
+        return b.toShape()
 
-        # Generate involute curve points for both flanks of this tooth
-        involute_points = []   # first flank, from root side to tip
-        mirror_points = []     # second flank, mirrored about the tooth center
+    def root(mid, sign, start):       # the round, from the root circle to the side
+        p, q = at(rf, mid - sign * center), start
+        o = at(c, mid - sign * center)
+        n = (p - o).normalize() + (q - o).normalize()
+        return p, o + n.normalize() * round_, q
 
-        for i in range(20):  # 20 points per involute curve
-            theta = theta_start + (theta_end - theta_start) * i / 19.0
-            x, y = involute_point(theta)
+    edges, step = [], 2 * math.pi / z
+    for k in range(z):
+        mid = k * step + math.radians(turn)
+        up, down = side(mid, 1), side(mid, -1)
+        for sign, row in ((1, up), (-1, down)):
+            begin = at(first, mid - sign * foot) if first else row[0]
+            part = [Part.Arc(*root(mid, sign, begin)).toShape()]
+            if first:
+                part.append(Part.makeLine(begin, row[0]))
+            part.append(curve(row))
+            edges += part
+        edges.append(Part.Arc(up[-1], at(ra, mid), down[-1]).toShape())
+        edges.append(Part.Arc(at(rf, mid + center), at(rf, mid + step / 2), at(rf, mid + step - center)).toShape())
+    wire = Part.Wire(Part.__sortEdges__(edges))
+    disc = Part.Face(wire).extrude(App.Vector(0, 0, width))
+    # the blank comes from the lathe with a chamfer on both rims
+    e = 0.25 * m
+    half_blank = [(0, 0), (ra - e, 0), (ra + 1, e + 1), (ra + 1, width - e - 1), (ra - e, width), (0, width), (0, 0)]
+    blank = Part.Face(Part.makePolygon([App.Vector(x, 0, y) for x, y in half_blank]))
+    return disc.common(blank.revolve(App.Vector(), App.Vector(0, 0, 1), 360)).Solids[0]
 
-            # Rotate to tooth position
-            x_rot, y_rot = rotate(x, y, angle_offset - half_tooth_angle)
-            involute_points.append(App.Vector(x_rot, y_rot, 0))
-
-            x_rot, y_rot = rotate(x, -y, angle_offset + half_tooth_angle)
-            mirror_points.append(App.Vector(x_rot, y_rot, 0))
-
-        mirror_points.reverse()  # now from tip to root side
-
-        # Angles where the two flanks start (at start_radius)
-        flank_start = theta_start - math.atan(theta_start)
-        start_angle = angle_offset - half_tooth_angle + flank_start
-        end_angle = angle_offset + half_tooth_angle - flank_start
-        next_start_angle = start_angle + tooth_angle
-
-        # Radial line from root circle up to the start of the involute
-        if root_radius < start_radius:
-            edges.append(Part.LineSegment(polar(root_radius, start_angle),
-                                          involute_points[0]).toShape())
-
-        # First flank
-        flank = Part.BSplineCurve()
-        flank.interpolate(involute_points)
-        edges.append(flank.toShape())
-
-        # Tip arc
-        edges.append(Part.Arc(involute_points[-1],
-                              polar(outer_radius, angle_offset),
-                              mirror_points[0]).toShape())
-
-        # Second flank
-        flank = Part.BSplineCurve()
-        flank.interpolate(mirror_points)
-        edges.append(flank.toShape())
-
-        # Radial line back down to the root circle
-        if root_radius < start_radius:
-            edges.append(Part.LineSegment(mirror_points[-1],
-                                          polar(root_radius, end_angle)).toShape())
-
-        # Root arc to the next tooth
-        edges.append(Part.Arc(polar(root_radius, end_angle),
-                              polar(root_radius, (end_angle + next_start_angle) / 2),
-                              polar(root_radius, next_start_angle)).toShape())
-
-    # Create gear body from the closed tooth outline
-    gear_wire = Part.Wire(edges)
-    gear_face = Part.Face(gear_wire)
-    gear_solid = gear_face.extrude(App.Vector(0, 0, thickness))
-
-    return gear_solid
-
-# Generate gear
-gear = create_involute_gear(module=2.5, num_teeth=24, thickness=10)
-Part.show(gear, "InvoluteGear")
-
-print("✓ Involute gear generated!")
-print(f"  Pitch diameter: {2.5 * 24} mm")
-print(f"  Number of teeth: 24")
+# ---- the numbers come from the Spreadsheet, and the two discs are renewed ----
+doc = App.ActiveDocument
+sheet = doc.getObject("Spreadsheet")
+pinion = int(sheet.TeethPinion)
+mesh = 180 / pinion if pinion % 2 == 0 else 0     # a space of the pinion must meet a tooth of the gear
+for name, teeth, turn in (("GearTeeth", int(sheet.TeethGear), 0), ("PinionTeeth", pinion, mesh)):
+    disc = doc.getObject(name) or doc.addObject("Part::Feature", name)
+    disc.Shape = gear(float(sheet.Module), teeth, float(sheet.Width), float(sheet.Play), turn)
+doc.recompute()
 ```
 
-**Run it:** paste the whole script into the Python console, or save it as a macro and **Execute**. It was run in FreeCAD 1.1.
+</details>
 
-**Check it:** the console prints the three lines, and the tree shows `InvoluteGear`. **Part → Check geometry** on it reports one valid solid. **Tools → Measure** gives a tip radius of 32.5 mm (pitch radius 30 plus one module, 2.5) and a root radius of 26.875 mm (30 less 1.25 modules). On the pitch circle each tooth is 3.93 mm thick, half the circular pitch ($\pi \times 2.5 / 2$). Each flank is a B-spline through 20 computed points; in FreeCAD 1.1 it stays within 0.00002 mm of the true involute, and the usage examples (12 to 48 teeth) each gave one valid solid. If `Part.Face` raises an error, the outline is not closed: an edge was added out of order.
+### Ask FreeCAD yourself
 
-This script draws a straight radial line below the base circle. A gear cut by a rack cutter with 20° teeth and fewer than 17 teeth is **undercut** there: the cutter removes part of the flank. The model then shows a tooth stronger than the real one.
-
-</TabItem>
-  <TabItem label="Understanding the Code">
-
-**Key programming concepts:**
-
-1. **Functions with parameters**
-   ```python
-   def create_involute_gear(module, num_teeth, ...):
-   ```
-   Makes the code reusable: change the parameters to get a new gear.
-
-2. **Mathematical calculations**
-   ```python
-   base_radius = pitch_radius * math.cos(pressure_angle_rad)
-   ```
-   Python handles complex gear mathematics automatically
-
-3. **Loops for generation**
-   ```python
-   for tooth_num in range(num_teeth):
-   ```
-   Generates all teeth: the same code makes 10 teeth or 100.
-
-4. **Point-by-point curve building**
-   ```python
-   involute_points.append(App.Vector(x_rot, y_rot, 0))
-   ```
-   Builds curves from mathematical equations
-
-5. **Return FreeCAD object**
-   ```python
-   return gear_solid
-   ```
-   The result is a normal FreeCAD Part, which you can use in assemblies.
-
-</TabItem>
-  <TabItem label="Usage Examples">
-
-**Generate different gears:**
+**View → Panels → Python console** opens a line where you can talk to FreeCAD. Type these, one after the other:
 
 ```python
-# Small gear - Module 2, 18 teeth
-gear_small = create_involute_gear(module=2.0, num_teeth=18, thickness=8)
-Part.show(gear_small, "SmallGear")
-
-# Large gear - Module 3, 48 teeth
-gear_large = create_involute_gear(module=3.0, num_teeth=48, thickness=12)
-Part.show(gear_large, "LargeGear")
-
-# Fine pitch gear - Module 1.5, 30 teeth
-gear_fine = create_involute_gear(module=1.5, num_teeth=30, thickness=6)
-Part.show(gear_fine, "FinePitchGear")
+doc = App.ActiveDocument
+doc.Spreadsheet.Module
+doc.GearTeeth.Shape.Volume
+doc.GearTeeth.Shape.isValid()
 ```
 
-**Design exploration - batch generate:**
+The first line gives the open file a short name. The others answer: the module, the volume in mm³, and `True` if the solid is without a fault. Everything you can click in FreeCAD, you can also ask like this.
 
-```python
-# Generate family of gears for testing
-for teeth in [12, 18, 24, 30, 36]:
-    gear = create_involute_gear(module=2.5, num_teeth=teeth, thickness=10)
-    Part.show(gear, f"Gear_{teeth}T")
-    print(f"Created gear with {teeth} teeth")
-```
-
-This generates 5 different gears in seconds.
-
-</TabItem>
-  <TabItem label="Real-World Applications">
-
-**Manufacturing:**
-- Generate entire gearbox worth of gears
-- Export to CNC for cutting
-- Precise profiles guarantee mesh quality
-
-**Research:**
-- Study effect of pressure angle on contact stress
-- Generate test gears with deliberate profile modifications
-- Optimize tooth count for specific applications
-
-**Rapid prototyping:**
-- 3D print custom gears for robots, mechanisms
-- Iterate designs quickly
-- Test different ratios
-
-**Custom machinery:**
-- Non-standard modules for special applications
-- Variable tooth spacing (non-uniform)
-- Integrated mounting features
-
-</TabItem>
-</Tabs>
-
-## Continue Your Code-Based Design Journey
+## Part 3: The Gear
 
 <InArticleAd />
 
+The script made only what a hand cannot. The rest is as in every lesson.
 
-You've seen how Python scripting transforms FreeCAD from a manual tool into a computational platform. The involute gear example demonstrates the core idea: **define mathematics once, generate any design instantly**.
+<Steps>
 
-This approach scales to far more complex engineering problems: lattice structures, design optimization, data-driven enclosures, thermal analysis, FEA-driven workflows. We've built a dedicated course that covers all of these in depth:
+1. Workbench **Part Design**. Hide `PinionTeeth`. Click `GearTeeth`, then **New Body**, and name it `Gear`. Because the disc was selected, the body begins with it: in the tree it has a `BaseFeature`.
 
-<Card title="Code-Based Mechanical Design Course" icon="rocket">
+2. **The hub.** Hide `BaseFeature`, so that the sketch is free to click. **New Sketch** on the **XY-plane**. A **Circle** on the origin, `30` across. **OK**, **Pad** `=Spreadsheet.Width + 14`. It goes right through the disc and stands 14 mm above it, at every width.
 
-**7 self-contained lessons** using CadQuery (Python) for full parametric engineering workflows:
+3. **The bore.** **New Sketch** on the **XY-plane**, a **Circle** on the origin, `=Spreadsheet.ShaftDiameter + Spreadsheet.Clearance` across. **Pocket**, *Symmetric*, *Through all*.
 
-1. **Parametric Hardware Library**: ISO-standard fasteners from standards tables
-2. **Involute Gear Systems**: complete gear trains with stress analysis
-3. **Custom Enclosure from PCB Data**: parse KiCad files, auto-generate enclosures
-4. **Heat Sink Optimization**: thermal resistance models + parameter sweeps
-5. **Lattice Structures & TPMS**: gyroid, Schwarz-P for additive manufacturing
-6. **Spring Design**: Wahl correction, Goodman fatigue verification
-7. **FEA-Driven Optimization**: CadQuery to FreeCAD FEM to CalculiX automated loop
+4. **The set screw.** Hide `Pocket`. **New Sketch** on the **YZ-plane**. A **Circle** of any size on the blue axis, its center `18` up. **OK**. **Hole**: *ISO metric regular*, `M4x0.7`, *Threaded*, **Class** `6H`, **Depth** `16`, **Switch direction**, tick **Model Thread**. Wait after each list until FreeCAD has finished.
 
-<LinkButton href="/education/code-based-mechanical-design/" variant="primary">Start the Course</LinkButton>
+</Steps>
 
-</Card>
+No chamfer yet. You will see why in the next part.
 
-## Debugging Python in FreeCAD
+:::tip[Check it]
+**70.15 ml**, one solid, 24 mm high.
+:::
+
+## Part 4: The Pinion is a Copy
 
 <InArticleAd />
 
+The pinion has the same hub, the same bore and the same screw. Only its teeth are different.
+
+<Steps>
+
+1. Click `Gear`, **Ctrl+C**. A list opens. Take the ticks from **Spreadsheet** and from **GearTeeth**, **OK**, then **Ctrl+V**. Name the copy `Pinion`.
+
+2. **Other teeth.** Hide `Gear`, click `Pinion`. In its properties click the value of **Base Feature**, then the small button behind it. Choose `PinionTeeth`, **OK**, and press **F5**.
+
+3. **The edges, on each gear by itself.** Double-click `Pinion`, so that it is the active body. Click the rim of the hub, with **Ctrl** the upper rim of the bore, and from below (**5**) its lower rim. **Chamfer** `0.5` mm. Color `#e0a72e`, amber: it passes the motion on.
+
+4. Hide `Pinion`, show `Gear` and double-click it. The same three rims, **Chamfer** `0.5` mm. Color `#0f9d94`, teal: you turn it.
+
+</Steps>
+
+A chamfer remembers its edges by number. On other teeth the numbers are others, and a copied chamfer loses its edges. So copy first, and chamfer afterwards.
+
+:::tip[Check it]
+Gear **70.12 ml**, pinion **16.91 ml**.
+:::
+
+## Part 5: The Base
+
+<InArticleAd />
+
+Too near, and the teeth jam. Too far, and they rattle. The base decides it.
+
+<Steps>
+
+1. Hide both gears. **New Body**, `Base`, **New Sketch** on the **XY-plane**. **Rectangle** (**G**, **R**) with round corners (**U**), radius `8`.
+
+2. **Four sizes,** each from the origin to one edge. Left, front and back `=Spreadsheet.PlateHalf`. Right `=Spreadsheet.CenterDistance + Spreadsheet.Module * (Spreadsheet.TeethPinion + 2) / 2 + 20`. **Fully constrained**, **OK**, **Pad** `8` mm.
+
+3. **Two bosses.** Click the top face, **New Sketch**. Two **Circles**, one on the origin, one on the red axis, `=Spreadsheet.CenterDistance` away, both `30` across. **OK**, **Pad** `12` mm.
+
+4. **Two seats.** Click the top of a boss, **New Sketch**. Two **Circles** on the same centers, again `=Spreadsheet.CenterDistance` apart, any size. **OK**, **Hole**: *Through all*, *Counterbore*, **Diameter** `16`, **Head diameter** `18`, **Head depth** `14.5`. The bush is 15 long, so half a millimeter stays out.
+
+5. **Four screws for the table.** Click the plate, **New Sketch**. **G**, **N** for construction, **External geometry** on the face, **G**, **N**. A **Circle** on the center of each round corner. **OK**. **Hole**: *Through all*, *Counterbore*, `4.5`, `8`, `4.6`.
+
+6. The upper and the lower rim of the plate and the top of both bosses, with **Ctrl**. **Chamfer** `0.5` mm.
+
+</Steps>
+
+:::tip[Check it]
+**144.68 ml**. The plate is 158 by 110 mm.
+:::
+
+## Part 6: Assembly
+
+<InArticleAd />
+
+### Count before you click
+
+| Step | Joint | Left |
+|---|---|---|
+| Gear on its bush | Revolute | **1**: it turns |
+| Shaft, washer, clip, set screw | Fixed | nothing new |
+| Pinion on its bush | Revolute | **2**: each turns alone |
+| Gear and pinion | Gears | **1**: turn one, and the other must follow |
+
+How to pick edges, turn parts over and pull them clear is explained in the [Geneva mechanism](/education/parametric-mechanical-cad-freecad/geneva-mechanism/#how-to-pick).
+
+<Steps>
+
+1. **Base.** Hide all bodies. Workbench **Assembly**, **Create Assembly** (**A**), **Insert** (**I**), `Base`. Ground it: **Yes**.
+
+2. **Four screws, two bushes.** `Screw`, **Fixed**: the outer round line under its head, then the small rim at the bottom of a stepped hole. `Bush`, **Fixed**: the inner edge at the bottom of the seat, then the lower rim of the bush.
+
+3. **The gear.** Insert `Gear` and pull it to the front. **Revolute**: from above the upper rim of the left bush, from below the lower rim of the bore. The set screw hole looks to the right, toward the pinion. If it does not, press the second small button.
+
+4. **Its shaft.** `Shaft`, **Fixed**: from above the upper rim of the hub, from below the rim under the knob. **Offset** `0.8`. The flat must look to the thread in the hub.
+
+5. **From below.** `Washer`, **Fixed**: the edge of the shoulder, then its rim. `Clip`, **Fixed**: the edge at the end of the shaft, then its outer rim, **Offset** `-1.62`.
+
+6. **The set screw.** Insert `SetScrew` and hide `Gear001`. **Fixed**: in the tree the **Origin** of the screw, then the flat of the shaft. Show `Gear001`.
+
+7. **The pinion** on the right bush, with the same five steps. Its set screw hole looks to the right too. Then each gear stands as the script made it, and the teeth fall into the gaps.
+
+</Steps>
+
+### Teeth that know each other
+
+In FreeCAD two parts do not feel each other. The teeth would pass through each other like air. So tell it that these two are gears.
+
+<Steps>
+
+1. **Gears** joint. Look from the corner (**0**). Click the edge where the hub stands on the gear, then the same edge on the pinion.
+
+2. **Radius 1** `=Spreadsheet.Module * Spreadsheet.TeethGear / 2`, **Radius 2** `=Spreadsheet.Module * Spreadsheet.TeethPinion / 2`. They show 45 and 18, the two pitch circles. Leave the tick at **Reverse rotation**: two gears that touch always turn against each other. **OK**, and save.
+
+</Steps>
+
+:::tip[Check it]
+**1** degree of freedom, seventeen parts.
+:::
+
+### Let it run
+
+<Steps>
+
+1. Look from above (**2**). **Simulation**, then the green **plus**. **Joint**: the Revolute of the gear, the first in the list. **Formula** `initialValue + 2*pi*time`, **OK**. One turn in one second.
+
+2. **Generate**, 101 frames. Drag the **Frame** slider slowly and look between the teeth. One side pushes. On the other side a thin line of light stays open: the play.
+
+3. Press play, and watch the two small screws in the hubs. One turn of the gear, two and a half turns of the pinion.
+
+4. Stop, go to the first frame, **OK**, save.
+
+</Steps>
+
+:::tip[Check it]
+Nothing cuts into anything, in any frame. We also had FreeCAD calculate the common volume of both gears in every frame: it is zero.
+:::
+
+:::caution[Gears pull things in]
+Where the teeth meet, a finger, a sleeve or hair goes in and does not come out. Turn the pair only by its knobs. On a real machine this place gets a cover.
+:::
+
+## Part 7: Technical Drawing
+
+<InArticleAd />
+
+Nobody measures a tooth from a drawing. The workshop reads the module, the number of teeth and the pressure angle, and takes the cutter that fits. So a gear drawing has something that no other drawing has: a table of gear data.
+
+### A file for the drawing
+
+<Steps>
+
+1. If `Assembly` is bold in the tree, double-click it until the name is thin. **File → Save As**, `GearPair-drawing`.
+
+2. **The threads go to sleep,** or they become black blocks on paper. In `Screw` and in `SetScrew` click the helix, **Suppressed** *Yes*. In `Gear` and in `Pinion` click the hole, **Model Thread** *No*.
+
+3. Workbench **TechDraw**. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. If this is your first sheet, set the drawing rules once, as in the [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#the-page-and-the-plan).
+
+</Steps>
+
+### The plan and the cut
+
+<Steps>
+
+1. **The plan, 1 : 2.** Click `Assembly`, **New View**, the **down** arrow. Scale **Custom** 1 : 2, **OK**. **X** `88`, **Y** `112`.
+
+2. **Section A-A.** Click the plan, **Section View**, **both arrows up**, **Identifier** A, **X** `24`, **Y** `0`, **Z** `25`. **OK**. Then **Scale Type** *Custom*, **Scale** `1`, **X** `145`, **Y** `217`, **Caption** `A - A (1 : 1)`, **Lock Position**, **Cut Surface Display** *Hide*.
+
+3. **The threads, two thin lines.** Zoom in on a screw end below the plate. Both outer lines, with **Ctrl**. **TechDraw → Centerlines/Threading → Cosmetic Thread Bolt Side View**. The same for the other.
+
+4. **Hatching: four layers,** as in the [Geneva mechanism](/education/parametric-mechanical-cad-freecad/geneva-mechanism/#hatching-four-layers). For each one a view of its parts with **Y** `-200`, its section at the **same cut position**, then **X** `145`, **Y** `217`, no caption, **Lock Position**.
+
+   | Layer | Parts | Letter | Cut Surface Display |
+   |---|---|---|---|
+   | 1 | Base, gear | B | *PatHatch*, `Diagonal5` |
+   | 2 | Both bushes | C | *PatHatch*, `Diagonal4` |
+   | 3 | Pinion | D | *PatHatch*, `Diagonal4`, **Hatch Scale** `0.5` |
+   | 4 | Shafts, washers, clips, set screws | E | *Color*, white |
+
+</Steps>
+
+For layer 3 only, give the cut **Y** `0.02` instead of `0`. Exactly in the middle the plane runs along an edge of the pinion, and FreeCAD then leaves the right half without lines. Two hundredths of a millimeter to the side, both halves are hatched.
+
+On the far left the cut runs through a gap between two teeth. So the hatching ends at the foot of the teeth, and the tooth behind it stays white. That is how a standard drawing shows a gear: its teeth are not hatched. Only in the middle, where the two meet, one tooth of the gear is cut through.
+
+### The teeth on paper
+
+<Steps>
+
+1. **A view of the two gears alone.** The knobs hide what matters here. In `Assembly` click `Gear`, with **Ctrl** also `Pinion`. **New View**, **down** arrow, **Custom** 1 : 2, **OK**. **X** `197`, **Y** `120`, **Caption** `Teeth (1 : 2)`.
+
+2. **The kind of line.** **TechDraw → Attributes/Modifications → Select Line Attributes**: **Center**, **Thin**, **OK**. Long and short dashes: on every gear drawing that is the pitch circle (ISO 2203).
+
+3. **Two pitch circles.** Click the center of the gear. **TechDraw → Centerlines/Threading → Cosmetic 1 Point Circle**, **Radius** `45`, **OK**. At the pinion the same with `18`. The two circles touch.
+
+4. **63, from shaft to shaft.** Click an empty place, then both centers, the second with **Ctrl**. **Dimension**, and a free place above.
+
+</Steps>
+
+ISO 2203 lets you leave the teeth out and draw only the tip circle. We keep them, because the model has them already.
+
+### Sizes, lists and frames
+
+<Steps>
+
+1. **The plate.** Left edge, **Ctrl** and right edge: `158`. Front and back: `110`. If you read half a millimeter less, you took a line of the chamfer.
+
+2. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows, click cell A1, **Ctrl+V**.
+
+   ```text
+   Item	Qty	Name	Material	Note
+   1	1	Base 158 x 110 x 20	EN AW-6082 T6	seats 18 H7
+   2	1	Gear, 45 teeth	Steel C45	bore 12.1 H8, M4
+   3	1	Pinion, 18 teeth	Steel C45	bore 12.1 H8, M4
+   4	2	Shaft with knob 36	Steel 1.4305	12 f7
+   5	2	Bush ISO 4379 12x18x15	Bronze CuSn8	bought
+   6	2	Washer DIN 988 8x14x0.5	Steel	bought
+   7	2	Clip DIN 6799, 6	Spring steel	bought
+   8	4	Screw ISO 4762 M4 x 12	Steel A2	bought
+   9	2	Set screw ISO 4026 M4	Steel	in both hubs
+   ```
+
+   On the page: **Spreadsheet View**, range `A1` to `E10`, **X** `332`, **Y** `137`.
+
+3. **Gear data.** One more table, Label `GearData`. The mark before 20° tells FreeCAD that this is text.
+
+   ```text
+   Gear data	Gear	Pinion
+   Module	2	2
+   Number of teeth	45	18
+   Pressure angle	'20°	'20°
+   Pitch diameter	90	36
+   Tip diameter	94	40
+   Root diameter	85	31
+   Tooth thinner by	0.05	0.05
+   ```
+
+   **Spreadsheet View**, range `A1` to `C8`, **X** `365`, **Y** `232`.
+
+4. **A small picture.** Turn the 3D view to the corner (**0**). On the page click `Assembly`, **New View**, the **camera** button, **Custom** 1 : 3. **X** `288`, **Y** `232`.
+
+5. **Balloons.** Click `Section004` in the tree, the top layer. **Balloon Annotation**, then the part, in the order of the list. For the pinion, 3, click `Section003`, and for the screw, 8, the plan.
+
+6. **Fits.** Two balloons on `Section004` without a circle: double-click, bubble shape **None**, size `3.5`. `⌀18 H7/s6` where a bush sits in the plate: pressed in. `⌀12 H8/f7` where a shaft turns in its bush. The letters are explained in [Limits and fits](/learn/concepts/limits-and-fits/).
+
+7. **Frames.** Save <a href="/media/cad/gear-pair/symbols/perpendicularity-frame.svg" download>at a right angle to A</a> and <a href="/media/cad/gear-pair/symbols/datum-a.svg" download>datum A</a>. **TechDraw → TechDraw Views → Insert SVG**. *Datum A*: **X** `205`, **Y** `186`. *At a right angle*, under the size of the bush: **X** `186`, **Y** `163`. If the seat leans, the gear leans, and only one end of each tooth carries.
+
+8. **No crosses on round corners.** Select all views and sections. On the **View** tab take the tick from **Arc Center Marks**.
+
+9. **Title block.** **TechDraw → Page → Update Template Fields**: the title, the date, and as **Created by** a link to the model, here `siwit.co/CAD9`. Double-click every sample text that is left. **Approved by** is the person who answers for the drawing: here Dr. Sam Macharia, on your own sheet your teacher or your engineer.
+
+10. **Notes, last of all.** Click an empty place. **Rich Text Annotation**, size 10, at the bottom left:
+
+    ```text
+    One turn of the gear moves the pinion 2.5 turns, the other way round.
+    Tooth sides are involutes. Round at the foot of each tooth R0.76.
+    Pressed in: bushes 18 H7/s6. Turning: shafts 12 H8/f7.
+    Discs: both rims 0.5 x 45° before the teeth are cut.
+    All other edges 0.5 x 45°. Deburr all parts.
+    ```
+
+11. **TechDraw → Page → Export Page as PDF.**
+
+</Steps>
+
+## Part 8: Testing Parametric Control
+
+<InArticleAd />
+
+New numbers need two steps here: type them, **then run the script**. Until then the base has the new distance and the discs still have the old teeth.
 
 <Tabs>
-  <TabItem label="Print Debugging">
+<TabItem label="Test 1: Another ratio">
 
-```python
-# Use print() liberally to track execution
-print("Starting gear generation...")
+<Steps>
 
-for tooth_num in range(num_teeth):
-    print(f"  Generating tooth {tooth_num+1}/{num_teeth}")
-    # ... code ...
+1. Type `36` for `TeethGear`. Open the script, **Ctrl+F6**.
 
-print("✓ Gear complete!")
-```
+2. Now the ratio is 2. The distance is 54 mm, and the base is 140 by 92 mm. Hub, bore and screw are still there.
 
-</TabItem>
-  <TabItem label="Error Handling">
+3. Back to `45`, and run it again.
 
-```python
-import traceback
-
-try:
-    # Your code here
-    gear = create_involute_gear(module=2.5, num_teeth=24)
-    Part.show(gear)
-
-except Exception as e:
-    print(f"Error occurred: {e}")
-    traceback.print_exc()  # Print full error trace
-```
+</Steps>
 
 </TabItem>
-  <TabItem label="Validation">
+<TabItem label="Test 2: Smaller teeth, same place">
 
-```python
-def create_gear(module, num_teeth):
-    # Validate inputs
-    if module <= 0:
-        raise ValueError("Module must be positive")
-    if num_teeth < 4:
-        # A guard against nonsense input; with 20 deg teeth, under 17 teeth the real gear is undercut
-        raise ValueError("Need at least 4 teeth")
+<Steps>
 
-    # ... rest of code ...
-```
+1. Type `1.5` for `Module`, `60` and `24` for the teeth. Run the script.
+
+2. The distance is 63 mm again, and the ratio is 2.5 again. The teeth are smaller and there are more of them: it runs more quietly and carries less.
+
+3. Back to `2`, `45` and `18`, and run it.
+
+</Steps>
+
+</TabItem>
+<TabItem label="Test 3: The limits">
+
+We rebuilt the whole machine for each of these:
+
+| Module | Teeth | Distance (mm) | Base (mm) | Result |
+|---|---|---|---|---|
+| 2 | 45 and 18 | 63 | 158 x 110 | Works, gap 0.047 mm |
+| 2 | 36 and 18 | 54 | 140 x 92 | Works |
+| 1.5 | 60 and 24 | 63 | 157 x 109 | Works |
+| 3 | 45 and 18 | 94.5 | 223 x 157 | Works |
+| 2 | 45 and 12 | 57 | 146 x 110 | Fails: the hub is wider than the pinion at its root |
+
+The hub needs a root radius of at least 15 mm: $m(z - 2.5)/2 \geq 15$. With module 2 that means 18 teeth or more. For a smaller pinion, make the hub smaller.
 
 </TabItem>
 </Tabs>
 
-## Case Study: Research Publication
-
-<InArticleAd />
-
-
-<Card title="How scripted CAD is used in implant research" icon="star">
-
-This is an illustration of a workflow that research groups use. It is not a report of one study, and it gives no results, because the numbers depend on the patient, the material and the printer.
-
-**Problem:** A solid titanium hip implant is far stiffer than bone. It carries the load that the bone should carry, and the unloaded bone weakens over time. This is called stress shielding. A lattice inside the implant can lower its stiffness toward that of bone.
-
-**Why it needs a script:** The right lattice density is different at every point, and finding it means building and testing many variants. Nobody can draw those by hand.
-
-**The scripted steps:**
-
-1. **Import the geometry.** The bone shape comes from a medical scan as a mesh.
-2. **Simulate.** A finite element model gives the stress at each point under walking loads.
-3. **Set the density.** A loop assigns a lattice density to each region from the stress there.
-4. **Generate the lattice.** The script builds cells whose size follows the density map.
-5. **Check and repeat.** The new design is simulated again, and the loop runs until the stiffness target is met.
-
-**What the script buys:** hundreds of design variants built and checked overnight, with every one of them reproducible from the same file.
-
-</Card>
-
-## Common Issues
-
-<InArticleAd />
-
-
-<Tabs>
-  <TabItem label="Import Errors">
-
-**"Module not found: numpy"**
-
-:::caution[Solution]
-Install Python packages in FreeCAD's Python environment:
-
-```bash
-# Use the Python that ships with FreeCAD (on Windows: python.exe in FreeCAD's bin folder)
-/path/to/freecad/python -m pip install numpy
-```
+:::tip[Instrument it]
+A tooth rarely breaks without a sign. Count the teeth that pass with a Hall sensor and a small magnet behind it: every tooth gives one pulse. If one pulse in each turn comes late or is missing, one tooth is worn or gone. An acceleration sensor on the base hears it even earlier, because a damaged tooth knocks once in every turn of its gear. Our part, [siliconwit.io](https://siliconwit.io/), keeps these values over months, so you see the change before the machine stands still.
 :::
-
-</TabItem>
-  <TabItem label="Performance Issues">
-
-**"Script takes too long to run"**
-
-:::caution[Optimization Strategies]
-1. **Reduce resolution** in loops (fewer points)
-2. **Use NumPy** for array operations (100× faster)
-3. **Fuse geometry less frequently** (fuse at end, not each iteration)
-4. **Profile code** to find bottlenecks
-5. **Consider external tools** (OpenSCAD, Gmsh) for heavy computations
-:::
-
-</TabItem>
-  <TabItem label="Memory Issues">
-
-**"Out of memory" with large lattices**
-
-:::caution[Memory Management]
-1. **Generate and export sections** (don't keep all in memory)
-2. **Use mesh instead of solid** for visualization
-3. **Simplify geometry** (reduce curve resolution)
-4. **Process in batches** (generate 100 cells, export, clear, repeat)
-:::
-
-</TabItem>
-</Tabs>
 
 ## Engineering problems
 
 <InArticleAd />
 
-
-Each problem uses `create_involute_gear()` from this lesson. Run your answer in the FreeCAD Python console and compare what it prints with your numbers.
+Each problem uses the formulas and the script of this lesson. To try your answers, put the code at the end of a copy of the script.
 
 ### Problem 1: What the script computes for a small pinion
 
-A conveyor drive needs the 18-tooth gear of the usage examples, module 2. Before you run the script, you work out the radii it will use and the half angle of one tooth at the base circle.
+You want to trust the script, so you work out by hand what it calculates for the pinion of this lesson: its four radii, and the half angle of one tooth at the base circle, without play.
 
 ```text
               tooth
@@ -759,8 +691,8 @@ A conveyor drive needs the 18-tooth gear of the usage examples, module 2. Before
 
 **Given:**
 - $m = 2$ mm, $z = 18$, $\alpha = 20°$
-- From the script: `pitch_radius = m z / 2`, `base_radius = pitch_radius × cos α`, `outer_radius = pitch_radius + m`, `root_radius = pitch_radius − 1.25 m`
-- `half_tooth_angle = π / (2 z) + (tan α − α)`
+- From the script: `r = m z / 2`, `rb = r cos α`, `ra = r + m`, `rf = r − 1.25 m`
+- `half = π / (2 z) + (tan α − α)`
 
 **Find:** the pitch, base, tip and root radii, and the half tooth angle in degrees.
 
@@ -781,15 +713,15 @@ A conveyor drive needs the 18-tooth gear of the usage examples, module 2. Before
 
    $$\frac{\pi}{36} + 0.01490 = 0.1022 \text{ rad} = 5.854°$$ ✅
 
-4. **Answer and check.** <span data-check="18.00" data-unit="mm" data-label="Pitch radius" /> <span data-check="16.91" data-unit="mm" data-label="Base radius" /> <span data-check="20.00" data-unit="mm" data-label="Tip radius" /> <span data-check="15.50" data-unit="mm" data-label="Root radius" /> <span data-check="5.854" data-unit="°" data-label="Half tooth angle" /> The root circle (15.50) is inside the base circle (16.91), so the script draws the radial line below the base circle on this gear. Add `print(base_radius, root_radius)` in the function to see both values. ✅
+4. **Answer and check.** <span data-check="18.00" data-unit="mm" data-label="Pitch radius" /> <span data-check="16.91" data-unit="mm" data-label="Base radius" /> <span data-check="20.00" data-unit="mm" data-label="Tip radius" /> <span data-check="15.50" data-unit="mm" data-label="Root radius" /> <span data-check="5.854" data-unit="°" data-label="Half tooth angle" /> The root circle (15.50) is inside the base circle (16.91), so on this gear the script continues the tooth side with a short straight line down to the round. Add `print(rb, rf)` below the line of `half` to see both values. ✅
 
 </Steps>
 
 </details>
 
-### Problem 2: Which gears of the batch are undercut
+### Problem 2: Which spare gears are undercut
 
-The batch loop makes gears of 12, 18, 24, 30 and 36 teeth. A gear cut by a rack has no undercut when $z \geq 2/\sin^2\alpha$. Some old machines use 14.5° gears in place of 20°.
+A workshop wants spare gears of 12, 18, 24, 30 and 36 teeth. A gear cut by a rack has no undercut when $z \geq 2/\sin^2\alpha$. Some old machines use 14.5° gears in place of 20°.
 
 ```text
    rack cutter tooth
@@ -803,7 +735,7 @@ The batch loop makes gears of 12, 18, 24, 30 and 36 teeth. A gear cut by a rack 
 - $\alpha = 20°$, or $\alpha = 14.5°$
 - $z_{\min} = 2/\sin^2\alpha$
 
-**Find:** the smallest tooth count without undercut at 20° and at 14.5°, and how many gears of the batch are undercut at 20°.
+**Find:** the smallest tooth count without undercut at 20° and at 14.5°, and how many of the five are undercut at 20°.
 
 <details>
 <summary>**Solution**</summary>
@@ -820,13 +752,13 @@ The batch loop makes gears of 12, 18, 24, 30 and 36 teeth. A gear cut by a rack 
 
    $$\frac{2}{\sin^2 14.5°} = \frac{2}{0.0627} = 31.90, \quad \text{so } z_{\min} = 32$$ ✅
 
-3. **The batch at 20°.** Only the 12-tooth gear is below 17. ✅
+3. **The five at 20°.** Only the 12-tooth gear is below 17. ✅
 
-4. **Answer and check.** <span data-check="18" data-unit="" data-tol="0" data-label="Smallest count at 20°" /> <span data-check="32" data-unit="" data-tol="0" data-label="Smallest count at 14.5°" /> <span data-check="1" data-unit="" data-tol="0" data-label="Gears of the batch undercut at 20°" /> The script does not cut the undercut, so its 12-tooth gear is stronger in the model than a real cut gear would be. A guard at the top of the function warns the user:
+4. **Answer and check.** <span data-check="18" data-unit="" data-tol="0" data-label="Smallest count at 20°" /> <span data-check="32" data-unit="" data-tol="0" data-label="Smallest count at 14.5°" /> <span data-check="1" data-unit="" data-tol="0" data-label="Spare gears undercut at 20°" /> The script does not cut the undercut, so its 12-tooth gear is stronger in the model than a real cut gear would be. A guard at the top of the function warns the user:
 
    ```python
-   if num_teeth < 17:
-       print(f"Warning: {num_teeth} teeth at {pressure_angle} deg will be undercut")
+   if z < 17:
+       print(f"Warning: {z} teeth at {alpha} deg will be undercut")
    ```
 
    ✅
@@ -837,7 +769,7 @@ The batch loop makes gears of 12, 18, 24, 30 and 36 teeth. A gear cut by a rack 
 
 ### Problem 3: Place a meshing pair with code
 
-A feeder needs an 18-tooth pinion and a 45-tooth gear, module 2, side by side and meshing in the model. The script puts tooth 0 of every gear on the +x axis. Write the lines that make both gears and place the second so that the teeth do not overlap.
+A feeder needs an 18-tooth pinion and a 45-tooth gear, module 2, side by side and meshing in the model. Without a turn the script puts a tooth of every gear on the +x axis. Write the lines that make both gears and place the second so that the teeth do not overlap.
 
 ```text
       pinion, 18 T              gear, z2 teeth
@@ -869,10 +801,9 @@ A feeder needs an 18-tooth pinion and a 45-tooth gear, module 2, side by side an
    ```python
    m, z1, z2 = 2.0, 18, 45
    a = m * (z1 + z2) / 2
-   g1 = create_involute_gear(m, z1, thickness=8)
-   g2 = create_involute_gear(m, z2, thickness=8)
-   turn = 180.0 / z2 if z2 % 2 == 0 else 0.0
-   g2.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), turn)
+   turn = 180 / z2 if z2 % 2 == 0 else 0
+   g1 = gear(m, z1, 8)
+   g2 = gear(m, z2, 8, turn=turn)
    g2.translate(App.Vector(a, 0, 0))
    Part.show(g1, "Pinion")
    Part.show(g2, "Gear")
@@ -881,7 +812,7 @@ A feeder needs an 18-tooth pinion and a 45-tooth gear, module 2, side by side an
 
    ✅
 
-4. **Answer and check.** <span data-check="63.0" data-unit="mm" data-label="Center distance" /> <span data-check="0" data-unit="°" data-tol="0.01" data-label="Turn for 45 teeth" /> <span data-check="4.091" data-unit="°" data-label="Turn for 44 teeth" /> In FreeCAD 1.1 the overlap prints 0.0 for both tooth counts. With the wrong turn the teeth sit inside each other, and the overlap is about 155 mm³. Rotate before you translate: a turn after the move swings the gear about the pinion's axis. ✅
+4. **Answer and check.** <span data-check="63.0" data-unit="mm" data-label="Center distance" /> <span data-check="0" data-unit="°" data-tol="0.01" data-label="Turn for 45 teeth" /> <span data-check="4.091" data-unit="°" data-label="Turn for 44 teeth" /> In FreeCAD 26.3 the overlap is practically zero for both tooth counts, without any play. With the wrong turn the teeth sit inside each other, and the overlap is 152 mm³. ✅
 
 </Steps>
 
@@ -889,10 +820,10 @@ A feeder needs an 18-tooth pinion and a 45-tooth gear, module 2, side by side an
 
 ### Problem 4: Mass of a printed gear from its volume
 
-The 24-tooth gear of the full script (module 2.5, 10 mm thick) is to be printed solid in nylon for a robot joint. You read the volume from the shape and work out the mass before you print.
+A gear with 24 teeth, module 2.5 and 10 mm thick is to be printed solid in nylon for a robot joint. You read the volume from the shape and work out the mass before you print.
 
 **Given:**
-- `gear.Volume` gives 27 740 mm³ in FreeCAD 1.1
+- `gear(2.5, 24, 10).Volume` gives 27 810 mm³ in FreeCAD 26.3
 - Nylon (PA6) 1.14 g/cm³
 - A plain disc of the pitch diameter, 60 mm, and 10 mm thick, as a rough check
 
@@ -905,7 +836,7 @@ The 24-tooth gear of the full script (module 2.5, 10 mm thick) is to be printed 
 
 1. **Mass.**
 
-   $$m = 27\,740 \times 0.00114 = 31.62 \text{ g}$$ ✅
+   $$m = 27\,810 \times 0.00114 = 31.70 \text{ g}$$ ✅
 
 2. **The rough check.**
 
@@ -914,32 +845,92 @@ The 24-tooth gear of the full script (module 2.5, 10 mm thick) is to be printed 
 3. **The code,** to print both from the console:
 
    ```python
-   gear = create_involute_gear(module=2.5, num_teeth=24, thickness=10)
-   print(round(gear.Volume), "mm3,", round(gear.Volume * 1.14e-3, 2), "g")
+   v = gear(2.5, 24, 10).Volume
+   print(round(v), "mm3,", round(v * 1.14e-3, 2), "g")
    ```
 
    ✅
 
-4. **Answer and check.** <span data-check="31.62" data-unit="g" data-label="Mass of the gear" /> <span data-check="28274" data-unit="mm³" data-label="Volume of the pitch-diameter disc" /> The gear's volume is within 2% of the disc: the teeth above the pitch circle make up for the spaces below it. The gear has no shaft hole yet; subtract `Part.makeCylinder(4, 10)` with `gear.cut(...)` for an 8 mm shaft, and read the volume again. ✅
+4. **Answer and check.** <span data-check="31.70" data-unit="g" data-label="Mass of the gear" /> <span data-check="28274" data-unit="mm³" data-label="Volume of the pitch-diameter disc" /> The gear's volume is within 2% of the disc: the teeth above the pitch circle make up for the spaces below it. The gear has no hole for its shaft yet. An 8 mm bore takes away another 503 mm³. ✅
 
 </Steps>
 
 </details>
 
-## What You've Learned
+### Problem 5: The module of a broken gear
+
+A mixer has lost three teeth of a 25-tooth gear. Across the tips that are left you measure 67.4 mm. Its partner has 50 teeth, and the two shafts are 93.7 mm apart. Nothing is written on either gear.
+
+```text
+      25 teeth, broken            50 teeth
+         ( + )──── 93.7 mm ─────────( + )
+       │◄─────►│
+       67.4 mm across the tips
+```
+
+**Given:**
+- $d_a = m(z + 2)$ and $a = m(z_1 + z_2)/2$
+- Standard modules: 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10
+
+**Find:** the module from the tips, the module from the shafts, the standard module, and the tip diameter of the new gear.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **From the tips.**
+
+   $$m = \frac{67.4}{25 + 2} = 2.496 \text{ mm}$$ ✅
+
+2. **From the shafts.**
+
+   $$m = \frac{2 \times 93.7}{25 + 50} = 2.499 \text{ mm}$$ ✅
+
+3. **The standard module.** Both are close to 2.5, and they agree with each other. ✅
+
+4. **The new gear.**
+
+   $$d_a = 2.5 \times 27 = 67.5 \text{ mm}$$ ✅
+
+5. **Answer and check.** <span data-check="2.496" data-unit="mm" data-label="Module from the tips" /> <span data-check="2.499" data-unit="mm" data-label="Module from the shafts" /> <span data-check="2.5" data-unit="mm" data-tol="0" data-label="Standard module" /> <span data-check="67.5" data-unit="mm" data-label="Tip diameter of the new gear" /> An odd gear has a gap opposite each tooth, so a caliper reads a little less than the true tip diameter: here 67.4 for 67.5. That is why you look for the nearest standard module. Hold the new gear against the old one before you cut metal: a pressure angle of 14.5° shows at once. ✅
+
+</Steps>
+
+</details>
+
+## Extension Challenges
 
 <InArticleAd />
 
+1. Put a third gear between the two. In which direction does the last one turn, and does the ratio change?
+2. Add `print(name, round(disc.Shape.Volume / 1000, 2), "ml")` as the last line inside the loop of the script. What does the report view show after each run?
+3. Print both gears with a 3D printer, with a play of 0.1 and of 0.3. Which pair turns?
 
-**In this lesson, you:**
-- Understood when Python scripting is superior to GUI-based CAD
-- Navigated FreeCAD's Python console, macros, and core modules
-- Generated a mathematically-perfect involute gear from parametric equations
-- Learned to debug and validate Python scripts in FreeCAD
+## Common Issues and Solutions
 
-**Ready for more?** Our [Code-Based Mechanical Design](/education/code-based-mechanical-design/) course covers lattice structures, thermal optimization, data-driven enclosures, spring design, and FEA-driven workflows, all through Python code with CadQuery.
+<InArticleAd />
 
+| Problem | What to check |
+|---------|---------------|
+| `'NoneType' object has no attribute 'TeethPinion'` | The table is not called `Spreadsheet`, or another file was in front when you ran the script |
+| `AttributeError` with a name from the table | This alias is missing or spelled in another way |
+| The hub stands beside the teeth, or there is a gap | A number was changed, but the script was not run |
+| The teeth sit inside each other | The pinion was turned in the assembly. Its set screw hole must look the same way as that of the gear |
+| The chamfer of the pinion is red | It was copied with the gear. Delete it and make a new one |
+| FreeCAD asks for an active body | Double-click the body in the tree first |
+| The sketch for the hub cannot be clicked | Hide `BaseFeature` |
+| The pinion turns in the same direction as the gear | **Reverse rotation** is off in the Gears joint |
+| The motion is too fast | You chose the Revolute of the pinion. The gear is the first in the list |
 
+## Next Steps
+
+<InArticleAd />
+
+- **Only with code:** [Code-Based Mechanical Design](/education/code-based-mechanical-design/) builds whole parts from Python, also gear trains with their strength.
+- **See what turns what:** our [mechanism simulators](/learn/simulators/#mechanisms).
+
+The next lesson takes a finished model out of FreeCAD and makes a picture of it that a customer understands: [FreeCAD to Blender](/learn/parametric-mechanical-cad-freecad/freecad-to-blender-render-animation).
 
 <InArticleAd />
 <ParametricMechanicalCadFreecadComments />
