@@ -1,10 +1,10 @@
 ---
 title: "Scotch Yoke Mechanism"
-description: "Design a Scotch yoke mechanism for sinusoidal motion conversion with parametric stroke control in FreeCAD"
+description: "Design a Scotch yoke in FreeCAD: the slot of one part makes a pure sine motion, the pin really drives it, and one number sets the stroke"
 contributors: "sam-macharia,francis-maina,sila-mulwa"
 pubDate: 2025-12-17
-tags: ["freecad", "scotch-yoke", "sinusoidal-motion", "parametric-design", "mechanism-design"]
-excerpt: "Create a fully parametric Scotch yoke mechanism with adjustable stroke and robust sliding contact geometry for pure sinusoidal motion."
+tags: ["freecad", "scotch-yoke", "sine-motion", "harmonic-motion", "parametric-design"]
+excerpt: "A crank that turns evenly, and a table that moves forward and back exactly alike at both ends. Twenty-six parts, and one number sets the stroke."
 heroImage: "https://cdn.siliconwit.com/education/parametric-mechanical-CAD-with-FreeCAD/parametric-mechanical-cad-freecad-course.png"
 ---
 
@@ -13,1623 +13,644 @@ import TawkWidget from '../../../../components/TawkWidget.astro';
 import UniversalContentContributors from '../../../../components/UniversalContentContributors.astro';
 import InArticleAd from '../../../../components/InArticleAd.astro';
 import Copyright from '../../../../components/Copyright.astro';
-import BionicText from '../../../../components/BionicText.astro';
-import TailwindWrapper from '../../../../components/TailwindWrapper.jsx';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/starlight/components';
+import LessonAudio from '../../../../components/LessonAudio.astro';
 
 <UniversalContentContributors 
   contributors={frontmatter.contributors}
 />
 
+A sensor has to prove that it survives a shaking machine. So you build a small table that moves it forward and back. With a slider crank the table turns round at one end almost twice as hard as at the other, and the test says something about your crank, not about the sensor. The Scotch yoke moves the same way at both ends. Its motion is a pure sine wave, and the slot of one part makes it. In this lesson you build one with the same crank as the slider crank, so you can compare the two machines. #FreeCAD #ScotchYoke #SineMotion #HarmonicMotion
 
+:::tip[Try it before you build it]
+Turn the crank in the moving figure below. Look at the two ends of the stroke: the yoke slows down and comes back in exactly the same way.
+:::
 
-A slider-crank mechanism converts rotation to reciprocating motion, but the output is only approximately sinusoidal, and the approximation worsens at higher crank-to-rod ratios. When you need pure harmonic motion for vibration testing, shaker tables, or precision pumps, even small deviations introduce unwanted harmonics that corrupt measurements or reduce efficiency. The Scotch yoke produces mathematically perfect sinusoidal output because the slider tracks a pin moving in a circular path through a straight slot. In this lesson you will design a Scotch yoke in FreeCAD with slot-driven kinematics and clearance management. #FreeCAD #ScotchYoke #SinusoidalMotion #HarmonicMotion
+<LessonAudio src="/media/lesson-audio/parametric-mechanical-cad-freecad/scotch-yoke-mechanism-fd16523c.mp3" minutes={5} />
 
 ## Learning Objectives
 
 By the end of this lesson, you will be able to:
 
-1. Design slot-driven mechanisms with sliding contacts
-2. Implement clearance-aware parametric geometry
-3. Create pure sinusoidal motion systems
-4. Model both rotational and linear sliding motion
-5. Analyze simple harmonic motion through CAD verification
+1. Say why a slot gives a pure sine, and why a connecting rod does not
+2. Work out stroke, slot and guides from one number, the radius of the crank
+3. Draw a slot inside a slot, so that the wall is the same all round
+4. Cut a real thread into the side of a part, and the same thread on the other side, without a mirror
+5. Let one part drive another through a slot in FreeCAD, so that one motion runs the whole machine
+6. Choose the position for a drawing in which one cut shows everything
 
 ## Engineering Context: Why This Mechanism Matters
 
 <InArticleAd />
 
-
-The Scotch yoke turns rotation into straight-line motion whose displacement, velocity and acceleration are pure sine waves; a slider crank gives only an approximate sine. Think of the shadow of a pin on a turning wheel, lit from the side: the shadow only goes up and down, and the slot of the yoke does the same as the light.
-
-<div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-  <TailwindWrapper>
-    ![Scotch Yoke Mechanism](https://cdn.siliconwit.com/education/parametric-mechanical-CAD-with-FreeCAD/scotch-yoke-mechanism.gif)
-  </TailwindWrapper>
-</div>
-
-### Real-World Applications
-
-The Scotch yoke delivers pure sinusoidal motion where precision matters:
-
-:::note[Common Applications]
-- **Control valve actuators** - Precise modulation with predictable motion profiles
-- **Testing machines** - Sinusoidal loading for fatigue and vibration testing
-- **Reciprocating pumps** - Oil-free compressor designs
-- **Wave motion simulators** - Accurate harmonic motion reproduction
-- **Educational demonstrations** - Visual representation of simple harmonic motion
-- **Solenoid replacement** - Mechanical alternative in low-speed applications
-:::
+Shaking tables use it, because a pure sine is the cleanest test there is. Large valves in pipelines are turned by it the other way round: a piston pushes the yoke, and the slot turns the shaft. It is short, because it has no connecting rod. The price is the slot: every turn the roller changes its side, and dirt in the slot wears it.
 
 ### The Engineering Problem
 
-> **Design Challenge:** Given constant rotational input, create linear reciprocating output with mathematically perfect sinusoidal characteristics in a compact package.
-
-**Mechanism Components:**
-
-<Tabs>
-<TabItem label="Key Parts">
-
-1. **Rotating crank:** a disk with an eccentric pin. The pin offset sets the stroke.
-2. **Yoke (slider):** a block with a horizontal slot, constrained to straight-line motion.
-3. **Pin-in-slot connection:** the pin slides along the slot as the crank turns, in continuous sliding contact.
-4. **Guide rails:** they keep the yoke on its line and stop it from rotating.
-
-</TabItem>
-<TabItem label="Motion Analysis">
-
-**Perfect Sinusoidal Relationship:**
-
-$$x(t) = r \times \sin(\omega t)$$
-
-$$v(t) = r \times \omega \times \cos(\omega t)$$
-
-$$a(t) = -r \times \omega^2 \times \sin(\omega t)$$
-
-Where:
-- $r$ = crank radius (eccentricity)
-- $\omega$ = angular velocity
-- $t$ = time
-
-**Key Characteristic:** Yoke displacement is exactly proportional to $\sin(\theta)$, where $\theta$ is crank angle.
-
-:::tip[Engineering Insight]
-Acceleration proportional and opposite to displacement is the mark of simple harmonic motion, as in a mass on a spring or a pendulum.
-:::
-
-</TabItem>
-<TabItem label="vs Slider-Crank">
-
-<Card title="⚖️ Mechanism Comparison" icon="star">
-
-| Feature | Scotch Yoke | Slider-Crank |
-|---------|-------------|--------------|
-| **Motion profile** | Pure sinusoidal | Approximate sinusoidal |
-| **Complexity** | Simpler (no rod) | More complex |
-| **Stroke** | Stroke = 2r (compact) | Stroke = 2r (requires longer rod) |
-| **Side forces** | Minimal (guides handle) | Significant (on cylinder walls) |
-| **Wear** | Sliding contact (higher) | Pivoting contacts (lower) |
-| **Speed capability** | Lower (friction) | Higher |
-
-</Card>
-
-**When to Choose Scotch Yoke:**
-- Pure sinusoidal motion required
-- Compact design needed
-- Lower speeds acceptable
-- Simple construction preferred
-
-**When to Choose Slider-Crank:**
-- High-speed operation
-- Minimize wear
-- Standard parts available
-
-</TabItem>
-</Tabs>
+A shaft turns at an even speed. Move a table 30 mm to each side of its middle, so that both ends feel exactly the same. No steel part may scrape along another.
 
 ## Mechanism Fundamentals
 
 <InArticleAd />
 
+### What the slot takes, and what it passes on
 
-### Design Parameters
+The crank pin goes round in a circle. A circle has two motions in it: sideways, and forward and back. The slot lets the pin run free sideways. Forward and back, the pin takes the yoke along. So of the two motions the yoke gets only one:
 
-<CardGrid>
-  <Card title="Crank Radius (r)" icon="setting">
-    Determines stroke length
+$$
+y = r \sin\theta
+$$
 
-    **Stroke = 2r**
+Here $r$ is the radius of the crank and $\theta$ its angle from the middle position. The whole stroke is $2r$.
 
-    Primary parametric control
-  </Card>
+### Why the slider crank is not the same
 
-  <Card title="Slot Dimensions" icon="pencil">
-    Must accommodate full pin travel
+<Tabs>
+<TabItem label="Place">
 
-    **Length:** Stroke + margin
-    **Width:** Pin diameter + clearance
-  </Card>
+In a slider crank the connecting rod leans to the side, and while it leans it is shorter along the line of motion. With a crank of 30 mm and a rod of 100 mm, a quarter turn from the far end moves the slider 34.6 mm. The other quarter moves it 25.4 mm. In the yoke each quarter is 30 mm.
 
-  <Card title="Guide Length" icon="puzzle">
-    Ensures alignment throughout stroke
+</TabItem>
+<TabItem label="Push at the ends">
 
-    Must exceed total travel distance
-  </Card>
+What a part feels is acceleration. At one turn a second:
 
-  <Card title="Clearances" icon="warning">
-    Critical for smooth operation
+| | Scotch yoke | Slider crank, rod 100 mm |
+|---|---|---|
+| At one end | 1.18 m/s² | 1.54 m/s² |
+| At the other end | 1.18 m/s² | 0.83 m/s² |
 
-    Typical: 1-2mm for small mechanisms
-  </Card>
-</CardGrid>
+At twice the speed all these numbers are four times as large, and the difference stays.
 
-:::caution[Design Consideration]
-Sliding contact in the slot creates higher friction than pivoting joints. Consider lubrication provisions, low-friction materials (bronze bushings), or roller bearings for high-cycle applications.
-:::
+</TabItem>
+<TabItem label="Price">
+
+The slider crank turns on round pins that are easy to grease and close. The yoke has a slot that stands open, and a roller that changes sides twice in a turn. So engines use the slider crank, and the yoke is for clean motion, short space and large valves.
+
+</TabItem>
+</Tabs>
 
 ## What You'll Build
 
 <InArticleAd />
 
+Thirteen different parts, twenty-six together. Five of the thirteen come from the [cam and follower](/education/parametric-mechanical-cad-freecad/cam-and-follower-mechanism/).
 
-By completing this lesson, you'll create:
+| Part | Number | Job |
+|---|---|---|
+| Base | 1 | A plate with one boss. It holds the crank and both guides |
+| Crank | 1 | A plain disc, 90 across, with a seat for the shaft and one for the pin |
+| Shaft | 1 | Short, and pressed into the crank from below |
+| Crank pin | 1 | Pressed into the crank. It carries the roller and the grip |
+| Roller | 1 | From the cam. It rolls in the slot, so the slot lasts |
+| Grip | 1 | Stays still in your hand while the pin turns inside it |
+| Yoke | 1 | A slot with a wall of 10 mm all round |
+| Rod | 2 | Screwed into the yoke, M8. They slide in the guides |
+| Guide | 2 | Blocks that stand on the base |
+| Bush 12 x 18 x 15 | 3 | From the cam. One for the crank, one in each guide |
+| Washer 8 x 14 x 0.5 | 3 | From the cam. One under the shaft, two at the roller |
+| Clip, size 6 | 1 | From the cam. It holds the shaft |
+| Screw M4 x 12 | 8 | From the cam. Four for the table, four for the guides |
 
-<CardGrid>
-  <Card title="Parametric Crank" icon="pencil">
-    Rotating disk with eccentric pin controlled by spreadsheet
-  </Card>
+**Why is there no knob in the middle?** Twice in every turn the slot passes right over the middle of the crank. Nothing may stand there. So you turn the machine at the crank pin itself.
 
-  <Card title="Slotted Yoke" icon="puzzle">
-    Sliding block with clearance-aware slot geometry
-  </Card>
+The parts lie in levels:
 
-  <Card title="Guide System" icon="document">
-    Rails constraining linear motion while allowing smooth travel
-  </Card>
+| Level | Height above the table (mm) |
+|---|---|
+| Plate, its boss | 0 to 8, the boss to 20 |
+| Crank | 20.5 to 32.5, on the bronze bush |
+| Yoke | 33 to 45, half a millimeter above the crank |
+| Roller | 33 to 44, between two washers |
+| Middle of the rods | 39, the middle of the yoke |
+| Grip | 44.5 to 70.5 |
 
-  <Card title="Working Assembly" icon="star">
-    Complete mechanism demonstrating pure sinusoidal motion
-  </Card>
-</CardGrid>
-
-## Part 1: Getting Started
-
-<InArticleAd />
-
-
-### Project Setup
-
-<Steps>
-
-1. **Launch FreeCAD**
-
-   FreeCAD 1.0 or later. These steps were checked in 1.1
-
-2. **Create new document**
-
-   File → New (or Ctrl+N)
-
-3. **Save immediately**
-
-   Save as `ScotchYoke.FCStd`
-
-   Save Often!
-
-4. **Switch to Part Design workbench**
-
-   Use the workbench dropdown at top
-
-</Steps>
-
-### Workbenches Overview
-
-<Tabs>
-<TabItem label="Primary Workbenches">
-
-**Part Design**
-- Creating individual parametric parts
-- Primary workbench for crank, yoke, guides
-
-**Sketcher**
-- 2D profiles for slots, circles, rectangles
-- Constraint-based geometry
-
-**Spreadsheet**
-- Parameter control center
-- Formulas for calculated values
-
-</TabItem>
-<TabItem label="Assembly & Documentation">
-
-**Assembly**
-- Combining parts with motion constraints
-- Testing mechanism movement
-
-**TechDraw**
-- Engineering drawings
-- Documentation with dimensions
-
-:::tip[Workbench Workflow]
-You'll switch between workbenches frequently. Use the dropdown or keyboard shortcuts to navigate efficiently!
+:::note[Before you start]
+You need **FreeCAD 26.3**, from [freecad.org](https://www.freecad.org/downloads.php). If it is no longer offered there, use [our kept copy](https://drive.google.com/drive/folders/1icWUWti9JaqonnNeIJRDKqSI1il188ux). Every step below was followed by hand in this version. The [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/) explains the tools one by one. Here they are only named.
 :::
 
-</TabItem>
-</Tabs>
-
-## Part 2: Parametric Design Strategy
+## Parametric Design Strategy
 
 <InArticleAd />
 
+One number, the radius of the crank, makes the machine. The pin moves that far to each side, so the slot must be longer than twice the radius. The yoke moves that far forward and back, so the guides must stand further out than it can reach. And the rods must still be in their guides at both ends.
 
-A slot-driven mechanism depends on its clearances, so the spreadsheet calculates the slot from the crank radius and the clearance, for any stroke.
+- **The slot** follows from the crank and the roller.
+- **The guides** stand 5 mm outside the furthest place of the yoke.
+- **The rods** are as long as the stroke and 25 mm more: the gap, the guide, and 5 mm that always stay out.
+- **The base** grows with both.
 
-### Our Design Approach
+## Part 1: Five Numbers and Six Formulas
 
-<Card title="🎯 Intelligent Parameter Control" icon="rocket">
-
-We'll control the Scotch yoke with:
-
-**Primary Parameters:**
-- **CrankRadius** = 40 mm (determines stroke)
-- **PinDiameter** = 12 mm
-
-**Calculated Parameters:**
-- **Stroke** = CrankRadius × 2 (automatic)
-- **SlotWidth** = PinDiameter + 2 mm clearance (automatic)
-- **SlotLength** = Stroke + 30 mm margin (automatic)
-
-Change the crank radius and the whole mechanism updates with its clearances.
-
-</Card>
-
-### Design Workflow
+<InArticleAd />
 
 <Steps>
 
-1. **Create parameter spreadsheet** (with formulas!)
+1. **File → New**, then **File → Save** as `ScotchYoke`.
 
-2. **Create rotating crank** with eccentric pin
+2. Workbench **Spreadsheet**, **Spreadsheet → New Spreadsheet**. Type the first two columns. Then click each value in column B and type its name in the **Alias** box, **Enter**.
 
-3. **Create yoke** with horizontal slot
+   | Row | A: Parameter | B: Value | Meaning |
+   |---|---|---|---|
+   | 2 | `CrankRadius` | `30` | From the shaft to the pin. Half of the stroke |
+   | 3 | `RollerRadius` | `10` | The roller that runs in the slot |
+   | 4 | `ShaftDiameter` | `12` | The shaft and both rods |
+   | 5 | `PinDiameter` | `8` | The pin, the thin end of the shaft, and the M8 of the rods |
+   | 6 | `Clearance` | `0.1` | Room at each side |
 
-4. **Create guide rails** for linear constraint
+3. **Six values that follow.** Type them in the next rows, with their aliases:
 
-5. **Create base frame**
-
-6. **Assemble** with motion constraints
-
-7. **Create technical drawing**
-
-8. **Test parametric updates** and verify stroke
+   | Row | A: Parameter | B: Formula | Shows |
+   |---|---|---|---|
+   | 7 | `YokeHalf` | `=RollerRadius + Clearance + 10` | 20.1 |
+   | 8 | `YokeLength` | `=2 * CrankRadius + 2 * RollerRadius + 2 * Clearance + 22` | 102.2 |
+   | 9 | `GuidePlace` | `=CrankRadius + YokeHalf + 5` | 55.1 |
+   | 10 | `RodLength` | `=2 * CrankRadius + 25` | 85 |
+   | 11 | `PlateX` | `=YokeLength / 2 + 9` | 60.1 |
+   | 12 | `PlateY` | `=GuidePlace + 20` | 75.1 |
 
 </Steps>
 
-:::note[Why Formulas Matter]
-Formulas for the dependent dimensions (Stroke = 2r, SlotWidth = PinDia + clearance) keep the geometry correct when parameters change.
+:::tip[Check it]
+Eleven blue cells. `PlateX` and `PlateY` are half of the plate, measured from the shaft of the crank.
 :::
 
-## Part 3: Creating the Parameter Spreadsheet
+## Part 2: Parts You Already Have
 
 <InArticleAd />
 
-
-### Building Your Parameter Table
-
 <Steps>
 
-1. **Ensure Part Design workbench is active**
+1. Click the tab `ScotchYoke : 1`. **File → Open**, `CamFollower`. If you did not build it, take the file <a href="/media/cad/cam-follower/CamFollower.FCStd" download>here</a>. If FreeCAD asks **Recompute now?**, press **Yes**.
 
-2. **Insert a spreadsheet**
+2. In the tree of `CamFollower` click `Bush`, then with **Ctrl** `Roller`, `Washer`, `Screw` and `Clip`. **Ctrl+C**.
 
-   Switch to the Spreadsheet workbench, then Spreadsheet → Create Spreadsheet
+3. A list opens. Take the tick from **Spreadsheet**, **OK**. The old table stays behind.
 
-   A "Spreadsheet" object appears in the tree
-
-3. **Double-click to open the spreadsheet**
-
-4. **Create comprehensive parameter table**
-
-   We'll build this in the next section
+4. Click the tab `ScotchYoke : 1`, **Ctrl+V**. Close `CamFollower` and press **F5**.
 
 </Steps>
 
-### Entering Parameters with Formulas
+The copies look for the same names, and they find them in the new table.
 
-<Tabs>
-<TabItem label="Basic Parameters">
-
-**Enter header row:**
-
-| Cell | Value | Meaning |
-|------|-------|---------|
-| **A1** | Parameter | Column header |
-| **B1** | Value | Column header |
-| **C1** | Unit | Column header |
-| **D1** | Notes | Column header |
-
-**Enter primary parameters:**
-
-| Cell | Value | Unit | Notes |
-|------|-------|------|-------|
-| **A2** | CrankRadius | | |
-| **B2** | 40 | | |
-| **C2** | mm | | |
-| **D2** | Eccentricity - controls stroke | | |
-| **A3** | PinDiameter | | |
-| **B3** | 12 | | |
-| **C3** | mm | | |
-| **D3** | Crank pin diameter | | |
-
-</TabItem>
-<TabItem label="Calculated Values">
-
-**Add calculated parameters using formulas:**
-
-In cell B4, enter formula: `=B2*2`
-
-| Cell | Formula/Value | Result | Notes |
-|------|---------------|--------|-------|
-| **A4** | Stroke | | |
-| **B4** | =B2*2 | 80 | Auto-calculates! |
-| **C4** | mm | | |
-| **D4** | Total travel (2r) | | |
-| **A5** | PinRadius | | |
-| **B5** | =B3/2 | 6 | |
-| **C5** | mm | | |
-| **A6** | SlotWidth | | |
-| **B6** | =B3+2 | 14 | Pin + 2mm clearance |
-| **C6** | mm | | |
-| **D6** | Pin dia + clearance | | |
-| **A7** | SlotLength | | |
-| **B7** | =B2*2+30 | 110 | Stroke + extra |
-| **C7** | mm | | |
-| **D7** | Stroke + margin | | |
-
-:::tip[Formula Power]
-Notice how SlotWidth and SlotLength automatically update based on other parameters. Change CrankRadius, and everything dependent on it recalculates instantly!
+:::tip[Check it]
+Five parts in the tree, all grey because they are hidden. Show `Roller`: **2.87 ml**. Hide it again.
 :::
 
-</TabItem>
-<TabItem label="Geometry Parameters">
-
-**Add yoke and crank geometry:**
-
-| Cell | Value/Formula | Notes |
-|------|---------------|-------|
-| **A8** | YokeWidth | |
-| **B8** | =B7+30 | 140, auto-sized: must be wider than the slot |
-| **C8** | mm | |
-| **A9** | YokeHeight | |
-| **B9** | 80 | |
-| **C9** | mm | |
-| **A10** | YokeThickness | |
-| **B10** | 20 | |
-| **C10** | mm | |
-| **A11** | CrankDiskRadius | |
-| **B11** | =B2+20 | Auto-sized to crank radius |
-| **C11** | mm | |
-| **A12** | CrankThickness | |
-| **B12** | 15 | |
-| **C12** | mm | |
-| **A13** | ShaftDiameter | |
-| **B13** | 20 | |
-| **C13** | mm | |
-| **A14** | ShaftRadius | |
-| **B14** | =B13/2 | |
-| **C14** | mm | |
-| **A15** | GuideLength | |
-| **B15** | 200 | |
-| **C15** | mm | |
-
-</TabItem>
-<TabItem label="Creating Aliases">
-
-**Critical Step: Create aliases for all parameter values!**
-
-For each parameter in column B:
-
-<Steps>
-
-1. Click cell **B2** (CrankRadius value)
-2. Right-click → **Properties**
-3. In "Alias" field, type: `CrankRadius`
-4. Click **OK**
-
-5. Repeat for **all** B column parameter cells:
-   - B3 → `PinDiameter`
-   - B4 → `Stroke`
-   - B5 → `PinRadius`
-   - B6 → `SlotWidth`
-   - B7 → `SlotLength`
-   - B8 → `YokeWidth`
-   - B9 → `YokeHeight`
-   - B10 → `YokeThickness`
-   - B11 → `CrankDiskRadius`
-   - B12 → `CrankThickness`
-   - B13 → `ShaftDiameter`
-   - B14 → `ShaftRadius`
-   - B15 → `GuideLength`
-
-</Steps>
-
-Now you can reference `Spreadsheet.CrankRadius` throughout your model!
-
-</TabItem>
-</Tabs>
-
-**Close the spreadsheet** when done (click the Close button).
-
-## Part 4: Creating the Crank
+## Part 3: The Base
 
 <InArticleAd />
 
-
-### Design Intent
-
-<Card title="⚙️ Crank Requirements" icon="document">
-
-The crank is a rotating disk with:
-
-- **Central shaft hole** for fixed pivot mounting
-- **Eccentric pin** at radius r from center
-- **Pin protrusion** to engage yoke slot
-- **Parametric control** - all dimensions driven by spreadsheet
-
-</Card>
-
-### Step-by-Step: Crank Part
-
 <Steps>
 
-1. **Create a Body**
+1. Workbench **Part Design**. **New Body**, `Base`, **New Sketch** on the **XY-plane**. **Rectangle** (**G**, **R**) with round corners (**U**), radius `8`. **Four sizes,** each from the origin to one edge: left and right `=Spreadsheet.PlateX`, front and back `=Spreadsheet.PlateY`. **Fully constrained**, **OK**, **Pad** `8` mm.
 
-   - In the **Part Design workbench**, click **New Body**
-   - Right-click → Rename → type `Crank`
+2. **One boss.** The top face, **New Sketch**, a **Circle** on the origin, `30` across. **Pad** `12` mm.
 
-2. **Create a Sketch**
+3. **The seat of the bush.** The top of the boss, **New Sketch**, a **Circle** on the origin, any size. **OK**, **Hole**: *Through all*, *Counterbore*, **Diameter** `16`, **Head diameter** `18`, **Head depth** `14.5`. The bush is 15 long, so half a millimeter of bronze stays out, and the crank turns on it.
 
-   - Select the "Crank" body, click **New Sketch**, select **XY_Plane**, **OK**
+4. **Four screws for the table.** The plate, **New Sketch**. **G**, **N** for construction, **External geometry** on the face, **G**, **N**. A **Circle** on the center of each round corner. **OK**. **Hole**: *Through all*, *Counterbore*, `4.5`, `8`, `4.6`.
 
-   You're now in **Sketcher workbench**
+5. **Four screws from below,** two for each guide. From below (**5**) click the face, **New Sketch**, four **Circles**. Each pair across the middle: both centers, then the origin, **Symmetric** (**S**). The front two **Horizontal** (**H**), the right two **Vertical** (**V**). Then `24` from side to side, and `=2 * Spreadsheet.GuidePlace + 15` from front to back. **Hole** with the same three sizes.
+
+6. The upper and the lower rim of the plate and the top of the boss, with **Ctrl**. **Chamfer** `0.5` mm.
 
 </Steps>
 
-### Drawing the Crank Profile
+The 15 in the last size is the thickness of a guide: its screws stand in its middle.
 
-<Tabs>
-<TabItem label="Main Disk">
-
-<Steps>
-
-1. **Draw the outer circle**
-
-   - Click **Circle tool** (or press G, C)
-   - Click at the **origin** (white/yellow dot at center)
-   - Move mouse outward and click to complete
-   - Press **Escape**
-
-2. **Add parametric radius constraint**
-
-   - Click **Radius constraint** tool
-   - Click the circle
-   - In the dimension dialog, click **ƒx** button
-   - Type: `Spreadsheet.CrankDiskRadius`
-   - Press **Enter**
-
-   The circle now shows 60mm.
-
-</Steps>
-
-</TabItem>
-<TabItem label="Shaft Hole">
-
-<Steps>
-
-1. **Draw shaft hole circle**
-
-   - **Circle tool** (G, C)
-   - Click at **origin**
-   - Draw smaller circle inside
-   - Press **Escape**
-
-2. **Make concentric with origin**
-
-   - Click **Coincident constraint** tool
-   - Click the **center** of this circle
-   - Click the **origin point**
-   - Press **Escape**
-
-   Circle is now locked to center
-
-3. **Add parametric radius**
-
-   - **Radius constraint** tool
-   - Click the shaft hole circle
-   - Click **ƒx** button
-   - Type: `Spreadsheet.ShaftRadius`
-   - Press **Enter**
-
-   10mm radius shaft hole created (half of 20mm diameter)
-
-</Steps>
-
-</TabItem>
-<TabItem label="Eccentric Pin">
-
-<Steps>
-
-1. **Draw pin circle**
-
-   - **Circle tool** (G, C)
-   - Click to the **right** of center (approximate)
-   - Draw a small circle
-   - Press **Escape**
-
-2. **Make horizontally aligned with origin**
-
-   - Click **Horizontal constraint** tool
-   - Click the **center** of the pin circle
-   - Click the **origin**
-   - Press **Escape**
-
-   Pin is now on horizontal centerline
-
-3. **Set distance from origin (CRITICAL!)**
-
-   - Click **Distance constraint** tool
-   - Click the **origin point**
-   - Click the **center** of the pin circle
-   - Click **ƒx** button
-   - Type: `Spreadsheet.CrankRadius`
-   - Press **Enter**
-
-   The pin is now 40mm from the center: this distance is the crank radius.
-
-4. **Set pin radius**
-
-   - **Radius constraint** tool
-   - Click the pin circle
-   - Click **ƒx** button
-   - Type: `Spreadsheet.PinRadius`
-   - Press **Enter**
-
-   6mm radius pin (half of 12mm diameter)
-
-   Now select this pin circle and press **G, N** to make it construction geometry. It marks the pin position, but it must not cut a hole in the disk: the pin is added as solid material in the next section.
-
-</Steps>
-
-:::tip[This Distance Controls Everything]
-The distance from origin to pin center is THE crank radius. When you change CrankRadius in the spreadsheet, this distance updates, changing the stroke of the entire mechanism!
+:::tip[Check it]
+**145.25 ml**. The plate is 120.2 by 150.2 mm.
 :::
 
-</TabItem>
-<TabItem label="Verify & Pad">
-
-<Steps>
-
-1. **Check solver**
-
-   Look at "Solver Messages" panel:
-   - Should say **"Fully constrained"**
-
-2. **Close the sketch**
-
-   Click **Close** button
-
-3. **Pad the crank disk**
-
-   - Select the sketch in tree
-   - Click **Pad** tool
-   - Length: Click **ƒx** → `Spreadsheet.CrankThickness`
-   - Click **OK**
-
-</Steps>
-
-</TabItem>
-</Tabs>
-
-### Adding the Pin Protrusion
-
-<Tabs>
-<TabItem label="Why a Protruding Pin?">
-
-<Card title="📍 Pin Design Choice" icon="star">
-
-The pin needs to:
-- Protrude from the crank face
-- Engage the yoke slot
-- Be long enough to span yoke thickness
-
-We'll create it as a separate pad feature on the crank face.
-
-</Card>
-
-</TabItem>
-<TabItem label="Create Pin Feature">
-
-<Steps>
-
-1. **Create new sketch**
-
-   - Select **Crank** body in tree
-   - Select the **flat face** of the crank disk (the top surface), then click **New Sketch**
-   - Click **OK**
-
-2. **Draw pin circle**
-
-   - **Circle tool** (G, C)
-   - Click at the position of the eccentric pin (on the horizontal axis, to the right of center)
-   - Constrain it as before: horizontal with the origin, distance from origin `Spreadsheet.CrankRadius`
-   - Press **Escape**
-
-3. **Constrain to existing geometry**
-
-   - The circle center must be at the same position as the pin circle of the first sketch
-   - You can also import that circle with the External Geometry tool (**G, X**) and add a **Coincident constraint** to its center
-
-4. **Set radius**
-
-   - **Radius constraint**
-   - Click the circle
-   - Click **ƒx** → `Spreadsheet.PinRadius`
-   - Enter
-
-5. **Close sketch**
-
-6. **Pad the pin**
-
-   - Select the new sketch
-   - Click **Pad**
-   - Length: `25` mm (enough to engage yoke slot)
-   - Click **OK**
-
-</Steps>
-
-</TabItem>
-</Tabs>
-
-## Part 5: Creating the Yoke
+## Part 4: The Crank and its Shaft
 
 <InArticleAd />
 
-
-### Design Intent
-
-<Card title="🔧 Yoke Requirements" icon="puzzle">
-
-The yoke is a sliding block with:
-
-- **Rectangular body** sized from spreadsheet
-- **Horizontal slot** for crank pin to slide through
-- **Clearance-aware slot** automatically sized from pin diameter
-- **Provisions for guide engagement**
-
-</Card>
-
-### Step-by-Step: Yoke
-
 <Steps>
 
-1. **Create Body**
+1. **Crank.** Hide the base. **New Body**. On the **XY-plane** a **Circle** on the origin, `=2 * Spreadsheet.CrankRadius + 30` across. **Pad** `12` mm.
 
-   - **New Body** → Rename to `Yoke`
+2. **Two seats in one sketch.** **New Sketch** on the **XY-plane**. On the origin a **Circle**, `=Spreadsheet.ShaftDiameter` across. On the red axis, `=Spreadsheet.CrankRadius` away, a **Circle**, `=Spreadsheet.PinDiameter` across. **Pocket**, *Symmetric*, *Through all*. Both holes have exactly the size of what goes in, because both are pressed.
 
-2. **Create Sketch on XY_Plane**
+3. From above the rims of the disc and of both holes, from below (**5**) the rims of the disc and of the middle hole. **Chamfer** `0.5` mm. Color `#0f9d94`, teal: it drives.
 
-3. **Build the yoke profile**
+4. **Shaft.** **New Body**, **New Sketch** on the **XZ-plane**. **Polyline** with six corners, closed on the origin: a thin end, then the bar. Radii `=Spreadsheet.PinDiameter / 2` and `=Spreadsheet.ShaftDiameter / 2`, the thin end `3` long, all together `30`. **OK**, **Revolution**.
 
-   We'll create this in steps below
+5. **The groove for the clip.** **New Sketch** on the **XZ-plane**, **View Section**. A **Rectangle** at the thin end: `3` from the axis, `1.6` up, `0.74` high, `2` wide. **OK**, **Groove**.
+
+6. The three rims of the shaft, **Chamfer** `0.5` mm. Color `#dde1e5`.
 
 </Steps>
 
-### Drawing the Yoke Profile
+Why no set screw this time? The crank is 90 mm across. A screw from its edge to the shaft would need a hole 39 mm deep. Pressing is simpler, and it holds better.
 
-<Tabs>
-<TabItem label="Outer Body">
-
-<Steps>
-
-1. **Draw outer rectangle**
-
-   - Click **Rectangle tool**
-   - Draw rectangle centered approximately at origin
-   - Press **Escape**
-
-2. **Center about origin**
-
-   You need the rectangle symmetric about both axes.
-
-   - Click the **bottom left corner**, the **top right corner**, then the **origin**, and press **S** (Symmetric)
-   - Not two edges symmetric about an axis: the Rectangle tool already holds its edges horizontal and vertical, so that repeats a rule and the solver reports a redundant constraint. A plain rectangle has no center point to make coincident
-
-3. **Dimension width (horizontal)**
-
-   - Click the bottom left corner, then the bottom right corner, press **L**
-   - Click **ƒx** → `Spreadsheet.YokeWidth`
-   - Enter (140mm = SlotLength + 30mm, so that the 110mm slot stays inside the yoke)
-
-4. **Dimension height (vertical)**
-
-   - Click the bottom right corner, then the top right corner, press **I**
-   - Click **ƒx** → `Spreadsheet.YokeHeight`
-   - Enter (80mm)
-
-</Steps>
-
-</TabItem>
-<TabItem label="Horizontal Slot">
-
-<Steps>
-
-1. **Draw slot rectangle**
-
-   - **Rectangle tool**
-   - Draw horizontal rectangle in center of yoke
-   - Press **Escape**
-
-2. **Center slot on yoke**
-
-   - **Symmetric**: the slot's bottom left corner, its top right corner, then the origin
-
-   Slot is now centered both horizontally and vertically
-
-3. **Dimension slot length (horizontal direction)**
-
-   - Slot bottom left corner, then bottom right corner, **L**
-   - Click **ƒx** → `Spreadsheet.SlotLength`
-   - Enter (110mm = Stroke + 30mm margin)
-
-4. **Dimension slot width (vertical direction)**
-
-   - Slot bottom right corner, then top right corner, **I**
-   - Click **ƒx** → `Spreadsheet.SlotWidth`
-   - Enter (14mm = PinDiameter + 2mm clearance)
-
-</Steps>
-
-:::tip[Clearance Automatically Calculated]
-Because SlotWidth is linked to the formula `=B3+2` in the spreadsheet (PinDiameter + 2mm), the clearance is automatically maintained when you change pin size!
+:::tip[Check it]
+Crank **74.30 ml**, shaft **3.18 ml**.
 :::
 
-</TabItem>
-<TabItem label="Optional: Round Slot Ends">
-
-For smoother pin travel, you can round the slot ends:
-
-<Steps>
-
-1. **Add circles at slot ends**
-
-   - **Circle tool**
-   - Draw circle at left end of slot
-   - Radius = SlotWidth / 2 = 7mm
-   - **Coincident** with slot left edge midpoint
-   - **Tangent** to slot top and bottom edges
-
-2. **Repeat for right end**
-
-   - Circle at right end
-   - Same constraints
-
-</Steps>
-
-This creates rounded "racetrack" slot shape for reduced wear.
-
-**For simplicity in this lesson, you can skip this step** and use rectangular slot.
-
-</TabItem>
-<TabItem label="Finalize Sketch">
-
-<Steps>
-
-1. **Verify fully constrained**
-
-   Solver should show: **"Fully constrained"**
-
-2. **Close the sketch**
-
-   Click **Close** button
-
-3. **Pad the yoke**
-
-   - Select the sketch
-   - Click **Pad**
-   - Length: Click **ƒx** → `Spreadsheet.YokeThickness`
-   - Click **OK**
-
-</Steps>
-
-View the yoke in 3D (rotate view): a block 140 × 80 × 20 mm with a horizontal slot 110 × 14 mm through it.
-
-**Check it:** **Tools → Measure** on the slot's long edge reads 110 mm. The pin travels 80 mm along the slot plus its own 12 mm, 92 mm, so 9 mm is left at each end. A slot rectangle that touches or crosses the outline does not make a clean hole: keep it inside.
-
-</TabItem>
-</Tabs>
-
-## Part 6: Creating the Guide Rails
+## Part 5: The Yoke
 
 <InArticleAd />
 
-
-### Design Intent
-
-<Card title="🛤️ Guide Rail Requirements" icon="star">
-
-Two parallel rails that:
-
-- **Constrain yoke to linear motion**
-- **Prevent rotation or lateral drift**
-- **Span the full yoke travel distance**
-- **Provide smooth sliding surfaces**
-
-</Card>
-
-### Step-by-Step: Guide Rails
-
-<Tabs>
-<TabItem label="Left Rail">
+The wall must carry a thread, and it must be the same everywhere. So we draw the slot twice on the same two centers, a wide one and a narrow one.
 
 <Steps>
 
-1. **Create Body**
+1. **Two slots, one sketch.** **New Body**, `Yoke`, **New Sketch** on the **XY-plane**. **Slot**: two points on the red axis, left and right of the origin, then the width. A second, narrower **Slot** on the same two centers.
 
-   - **New Body** → Rename to `GuideRail_Left`
+2. **Four sizes.** From the origin to each center `=Spreadsheet.CrankRadius + 1`. The radius of the outer end `=Spreadsheet.YokeHalf`, of the inner end `=Spreadsheet.RollerRadius + Spreadsheet.Clearance`. **Fully constrained**, **OK**, **Pad** `12` mm.
 
-2. **Create Sketch on XZ_Plane** (vertical plane)
+3. **The edges.** One click on the top face, and from below one on the other face with **Ctrl**. **Chamfer** `0.5` mm.
 
-   This plane is perpendicular to the yoke's direction of travel
+4. **The first thread.** From the front (**1**) click the long side, **New Sketch**. A **Circle** on the green axis, its center `6` above the origin. **OK**. **Hole**: *ISO metric regular*, `M8x1.25`, *Threaded*, **Depth** `11`, **Class** `6H`, tick **Model Thread**. **Head type** *Countersink*, **Head diameter** `=9 mm`: the screw starts easily, and the rod sits flat. Type the `=` too. As a formula the size stays. A plain number here jumps back to `17.9` when the file is opened again. Wait after each list until FreeCAD has finished. The wall is 10 thick, so the tap comes out in the slot, and the thread is clean to its end.
 
-3. **Draw rail profile**
-
-   - **Rectangle tool**
-   - Width: 15mm (rail width)
-   - Height: 25mm (rail height)
-   - Position to left side, appropriate to yoke edge
-
-4. **Position the rail**
-
-   You want it positioned so the yoke will slide against it.
-
-   Typical approach:
-   - Distance from center: About YokeWidth/2 + small gap
-   - Or position against yoke side surface
-
-5. **Close sketch**
-
-6. **Pad along Y-axis**
-
-   - Click **Pad**
-   - Type: **Dimension**
-   - Length: Click **ƒx** → `Spreadsheet.GuideLength`
-   - Direction: Ensure it extrudes along Y (yoke travel direction)
-   - Click **OK**
-
-   The left guide rail spans 200mm.
+5. **The second thread.** Click the hole in the tree, **Polar Pattern**. **Axis**: *Base Z axis*, **Occurrences** `2`. Color `#e0a72e`, amber: it passes the motion on.
 
 </Steps>
 
-</TabItem>
-<TabItem label="Right Rail">
-
-You can either:
-
-**Option A: Mirror the left rail** (if FreeCAD supports it in your workflow)
-
-**Option B: Create manually** (recommended for learning):
-
-<Steps>
-
-1. **Create Body**
-
-   - **New Body** → Rename to `GuideRail_Right`
-
-2. **Create Sketch on XZ_Plane**
-
-3. **Draw rail profile**
-
-   - Rectangle: 15mm × 25mm
-   - Position to **right** side (mirror position of left rail)
-
-4. **Close sketch**
-
-5. **Pad**
-
-   - Length: Click **ƒx** → `Spreadsheet.GuideLength`
-   - Click **OK**
-
-</Steps>
-
-</TabItem>
-<TabItem label="Positioning Tips">
-
-:::note[Rail Placement]
-The rails should be positioned so that:
-
-- **Gap between rails** > YokeWidth (yoke fits between them)
-- **Rail height** allows yoke to slide along them
-- **Rails parallel** to yoke travel direction (Y-axis)
-
-You may need to iterate positioning based on your assembly.
+:::caution[Never mirror a thread]
+A mirror turns a right-hand thread into a left-hand thread, and no normal screw goes in. Turn it half a turn instead, as here.
 :::
 
-**Alternative approach, used in the assembly below (FreeCAD 1.1):** sketch both rails in the **Frame** body, after the base plate: on **XZ_Plane**, two rectangles 15 × 25 mm standing on the plate (bottom edge 20 mm above the origin, the top of the plate), their inner edges `Spreadsheet.YokeWidth / 2 + 1` (71 mm) each side of the origin. **Pad** with **Symmetric to plane**, Length `Spreadsheet.GuideLength`, so they run from -100 to +100 mm along Y. The rails then join the plate, are exactly parallel, and need no joints. The yoke travels -80 to +80 mm (its 40 mm half height plus the 40 mm crank radius), inside them.
+:::tip[Check it]
+**25.30 ml**. 102.2 long and 40.2 wide.
+:::
 
-</TabItem>
-</Tabs>
-
-## Part 7: Creating the Base Frame
+## Part 6: The Rod
 
 <InArticleAd />
 
-
-### Design Intent
-
-<Card title="📐 Frame Requirements" icon="document">
-
-Fixed mounting base with:
-
-- **Crank shaft bearing mount** at center
-- **Guide rail mounting surfaces**
-- **Stable platform** for entire mechanism
-
-</Card>
-
-### Step-by-Step: Frame
-
 <Steps>
 
-1. **Create Body**
+1. **Half an outline.** **New Body**, `Rod`, **New Sketch** on the **XZ-plane**. **Polyline** with eight corners, closed on the origin: the thread, a narrow neck, the long bar. The bar is `=Spreadsheet.RodLength` long, the neck `3.1` from the axis. From the origin `7` up to the neck and `9` up to the bar. The thread has the radius `=Spreadsheet.PinDiameter / 2`, the bar `=Spreadsheet.ShaftDiameter / 2`. **OK**, **Revolution**.
 
-   - **New Body** → Rename to `Frame`
+2. The rim at the far end and the rim of the thread, **Chamfer** `0.8` mm.
 
-2. **Create Sketch on XY_Plane**
+3. **A socket for the key.** The far end, **New Sketch**, a **Hexagon** on the origin with one corner on the red axis. Two opposite sides `5` apart. **Pocket** `5` mm. Flats on the outside would scratch the bush.
 
-3. **Draw base plate**
-
-   - **Rectangle tool**
-   - Width: 250mm
-   - Height: 150mm
-   - Centered at origin (Symmetric: bottom left corner, top right corner, origin)
-
-4. **Add crank shaft hole**
-
-   - **Circle tool**
-   - Center at origin (or appropriate position for crank shaft)
-   - Radius: Click **ƒx** → `Spreadsheet.ShaftRadius + 1` (add 1mm clearance)
-
-   Or manually: 11mm radius for 20mm shaft + clearance
-
-5. **Position consideration**
-
-   The shaft hole should align with where the crank will be mounted. Typically at origin or offset appropriately based on your mechanism layout.
-
-6. **Optional: Add guide mounting features**
-
-   - Flat surfaces for guide bolts
-   - Raised platforms for rail mounting
-   - Keep it simple for this lesson
-
-7. **Close sketch**
-
-8. **Pad the frame**
-
-   - Click **Pad**
-   - Length: `20` mm (frame thickness)
-   - Click **OK**
+4. **The thread,** as on every screw in this course. **New Sketch** on the **XZ-plane**, **View Section**. A **Polyline** with four corners just below the end, narrow inside, both slopes **Equal**. Angle `60`, the narrow side `0.3`, from the axis `3.23` and `4.1`, and `0.65` below the red axis. **OK**, **Subtractive Helix**: **Pitch** `1.25`, **Height** `8.7`. Color `#dde1e5`.
 
 </Steps>
 
-All four parts are now ready for assembly!
+Thread and neck are 9 long together, and the wall of the yoke is 10. So the rod never looks into the slot, where the roller runs. The neck has a job too: the tool leaves the thread there, and the rod sits flat on the yoke.
+
+:::tip[Check it]
+**9.83 ml**, 94 mm long.
+:::
+
+## Part 7: Guide, Grip and Crank Pin
+
+<InArticleAd />
+
+<Steps>
+
+1. **Guide.** **New Body**, **New Sketch** on the **XZ-plane**. A **Rectangle** that stands on the red axis, `20` from the green axis to each side, `46` high. **Pad** `15` mm. The front face, **New Sketch**, a **Circle** on the green axis, `31` up and `18` across. **Pocket**, *Symmetric*, *Through all*.
+
+2. The two upper edges, **Fillet** `10` mm. The front face, and from behind (**4**) the back, **Chamfer** `0.5` mm.
+
+3. **Two threads below.** From below (**5**) click the face, **New Sketch**, two **Circles**. Both centers and the green axis, **S**. Then `24` between them, and `7.5` from the red axis. **OK**, **Hole**: `M4x0.7`, *Threaded*, **Depth** `14`, **Class** `6H`, **Model Thread**, **Head type** *Countersink*, **Head diameter** `=5 mm`. Color `#8d99a6`, grey: it stands still.
+
+4. **Grip.** **New Body**, **New Sketch** on the **XZ-plane**. **Polyline** with six corners **beside** the green axis. From the axis: body `9`, neck `7`, bore `=Spreadsheet.PinDiameter / 2 + Spreadsheet.Clearance / 2`. Heights `2` and `26`. **Revolution**. The upper rim and the one over the neck, **Fillet** `1.5` mm. The rims of the bore and of the neck, **Chamfer** `0.4` mm. Color `#3c4650`, dark: here is your hand.
+
+5. **CrankPin.** **New Body**, **New Sketch** on the **XZ-plane**. **Polyline** with seven corners. The last one lies on the green axis, a little lower than the top: this is the center hole that holds the pin in the lathe. Close it on the origin. Length up to the head `50.5`, the tip of the center hole `51.5` up, the head `3` high. From the axis: center hole `2`, head `6`, pin `=Spreadsheet.PinDiameter / 2`. **Revolution**, then head and foot **Chamfer** `0.5` mm. Color `#dde1e5`.
+
+</Steps>
+
+50.5 is a sum: 12 in the crank, 0.5 and 0.5 for two washers, 11 for the roller, 26 for the grip, and half a millimeter of air.
+
+The tip of the center hole lies exactly on the axis of the pin. Keep it in mind: in the assembly that one point drives the yoke.
+
+:::tip[Check it]
+Guide **22.79 ml**, grip **5.02 ml**, pin **2.86 ml**. Thirteen bodies in the tree.
+:::
 
 ## Part 8: Assembly
 
 <InArticleAd />
 
+### Count before you click
 
-In the assembly the frame is fixed, the crank may turn, and the yoke may only slide along the guides.
+A free part has 6 degrees of freedom. The panel shows how many are left.
 
-### Assembly Strategy
+| Step | Joint | Takes away | Left |
+|---|---|---|---|
+| Base, guides, screws, bushes | Fixed | 6 of 6 | nothing |
+| Crank on its bush | Revolute | 5 of 6 | it turns |
+| Yoke in its guide | Slider | 5 of 6 | it slides |
+| Roller and grip on the pin | Revolute | 5 of 6 each | both spin |
+| Tip of the pin to the wall of the slot | Distance | 1 | the yoke has nothing of its own left. Together **3** |
 
-<Card title="🎯 Assembly Constraints Plan" icon="rocket">
+The last line is new in this course. In the cam and in the Geneva the two parts did not know each other, and each needed its own formula. Here the slot drives the yoke, in FreeCAD as in the real machine.
 
-1. **Frame:** grounded (ground reference), with the rails padded on it
-2. **Crank:** Rotates about shaft axis on frame
-3. **Yoke:** Constrained to linear motion along the Y-axis (at a right angle to its slot) by guide rails
-4. **Pin-in-slot:** Conceptual connection (pin travels within slot)
+### How to pick
 
-</Card>
+- Keep the thirteen bodies **hidden**. The assembly makes its own copies.
+- Bring in **one part at a time**, pull it clear by its arrows, then join it.
+- A chamfer leaves **two** edges. Take the one that borders the **flat face**, because that is where the parts touch.
+- **2** looks from above, **5** from below, **1** from the front, **4** from behind, **0** from the corner. The panel stays open while you turn the view.
+- A part points the wrong way? The first small button in the panel turns it over. The second turns it by 90°.
+- If neither part is fixed yet, the one you click **first** moves to the other.
+- **A real thread meets its partner only at the right turn.** On the bench you turn the screw until it grips. Here you type the turn in the field **Rotation**.
 
-### Creating the Assembly
-
-<Tabs>
-<TabItem label="Setup">
-
-<Steps>
-
-1. **Switch to Assembly workbench**
-
-   Use workbench dropdown. These steps use the Assembly workbench built into FreeCAD 1.0 and later, run in 1.1 (in a 0.21 add-on a Revolute joint is Axial Alignment or axisCoincident)
-
-2. **Create new assembly**
-
-   Assembly → **New Assembly**
-
-3. **Add parts**
-
-   **Insert Component** (**I**):
-   - Frame (with the rails in it)
-   - Crank
-   - Yoke
-   - If you made the rails as separate bodies, insert them too and ground each one beside the yoke
-
-</Steps>
-
-</TabItem>
-<TabItem label="Frame & Crank">
+### Base and guides
 
 <Steps>
 
-1. **Fix the frame**
+1. **Base.** Workbench **Assembly**, **Create Assembly** (**A**), **Insert** (**I**), `Base`. FreeCAD asks whether to ground it: **Yes**.
 
-   - Select **Frame** in the assembly
-   - Click **Toggle Grounded** (**G**)
-   - Frame is now locked in place
+2. **Four screws for the table.** Insert `Screw` and pull it to the front. **Fixed**, from above: the outer round line under its head, then the small rim at the bottom of a stepped hole. The same for the other three.
 
-2. **Allow crank rotation**
+3. **Two guides.** **Fixed**: from above the upper rim of a hole in the plate, from below the rim of the threaded hole under the block. Turn the second one with the second small button until its flat back looks at the first guide.
 
-   - **Revolute Joint** (**R**): the shaft hole edge on the top face of the plate, then the shaft hole edge on the back face of the crank
+4. **Four screws from below.** **Fixed**: the round line under the head, then from below the rim at the bottom of the step. **Rotation** `45` at the front guide, `225` at the back one.
 
-   The crank now lies on the plate and turns about the shaft
-
-3. **Test crank rotation**
-
-   Try dragging the crank in the assembly view - it should rotate about the shaft axis
+5. **Three bushes.** **Fixed**: the edge of the seat, then the lower rim of the bush. For the base look from above, for the guides from the front (**1**) and from behind (**4**).
 
 </Steps>
 
-:::note[Why a Revolute joint?]
-A Revolute joint makes two hole axes coincident and holds the two faces together, allowing rotation about that shared axis while preventing translation.
+### The crank
+
+<Steps>
+
+1. **While it is loose.** Insert `Crank` and `Shaft` and pull both clear. **Fixed**, both from above: the end of the shaft, then the rim of the middle hole. **Offset** `-0.2`: the shaft ends a little below the face, so it can never touch the yoke.
+
+2. **Onto the base.** **Revolute**: from above the upper rim of the bush, from below the lower rim of the disc. Press the second small button until the small hole is on the right.
+
+3. **Washer and clip, from below.** `Washer`, **Fixed**: the edge of the shoulder, then its rim. `Clip`, **Fixed**: the edge at the end of the shaft, then its outer rim, **Offset** `-1.62`.
+
+</Steps>
+
+### The yoke
+
+<Steps>
+
+1. **A rod in each side.** Insert `Yoke` and pull it up, above the guides. Insert `Rod` twice. **Fixed**: from below the shoulder behind its thread, then the rim of the threaded hole. **Rotation** `45`. On the bench the order is different: first each rod through its guide, then screw it into the yoke.
+
+2. **Into the guide.** **Slider**, from the front (**1**): the rim of the bush, then the end of the front rod. **Rotation** `45`, because the rod itself is turned by 45. Press the second small button until the yoke lies flat. The second rod needs no joint. It finds its guide by itself, and that is a check: if a guide stood wrong, you would see it now.
+
+3. **In the middle, for now.** **Distance**: from above a corner of the yoke, where the straight side begins, then from the front the outer face of the front guide. `=Spreadsheet.GuidePlace - Spreadsheet.YokeHalf + 15`. So the slot stands over the crank.
+
+</Steps>
+
+Two round rods in one line cannot stop the yoke from tipping. In the real machine the crank does that: its face lies half a millimeter below the yoke. In the assembly the Slider stands for both.
+
+### The pin comes last
+
+<Steps>
+
+1. **Washer.** **Fixed**: from below its rim, then from above, through the slot, the rim of the small hole in the crank.
+
+2. **Roller and a second washer.** `Roller`, **Revolute**: from below its rim, from above the rim of the washer. Another `Washer` on top of the roller, **Fixed**.
+
+3. **Grip.** **Revolute**: from below the rim of its neck, from above the rim of the upper washer.
+
+4. **The pin** goes through all of it. Insert `CrankPin` and hide `Base001`. **Fixed**, both from below: the end of the pin, then the small hole of the crank. Show `Base001`.
+
+</Steps>
+
+Save now.
+
+### The pin drives the yoke
+
+<Steps>
+
+1. In the tree, in **Joints**, click the **Distance** that holds the yoke in the middle and press **Delete**. The panel says **4**: crank and yoke move without each other.
+
+2. **Distance** again. From above (**2**) zoom in on the head of the pin and click the **point in the middle** of the center hole. Then from the corner (**0**) the back wall of the slot. Type `=-Spreadsheet.RollerRadius - Spreadsheet.Clearance`, **OK**.
+
+</Steps>
+
+It is the radius of the roller and the tenth of a millimeter of play. The minus says that the pin is on the other side of the wall.
+
+Take the point, and not the roller. A point and a wall is one condition. The roller and the wall would be two, and FreeCAD would say **Over-constrained**.
+
+:::tip[Check it]
+**3** degrees of freedom, twenty-six parts. Pull the crank at its edge: the yoke goes forward and back. Then **Ctrl+Z**, so the crank stands at the start again.
 :::
 
-</TabItem>
-<TabItem label="Yoke Linear Motion">
+### Let it run
 
 <Steps>
 
-1. **Position yoke initially**
+1. Look from above (**2**). **Simulation**, then the green **plus**. **Joint**: the Revolute of the crank. **Formula**: `initialValue - 2*pi*time`, **OK**. One turn in one second. You need no second motion.
 
-   Move yoke so it's between the guide rails and the crank pin is within the slot
+2. **Generate**, 101 frames. Drag the **Frame** slider slowly. In the middle the yoke is fast, at the ends it slows down and comes back. Then press play.
 
-2. **Constrain yoke to guides**
-
-   - **Distance Joint** (**D**): the top face of the plate, then the bottom face of the yoke, Distance `15` mm (CrankThickness). The yoke lies just above the crank disk, and the pin reaches into its slot
-
-3. **Add the guide constraint**
-
-   - **Distance Joint**: the left side face of the frame plate, then the left side face of the yoke, Distance `55` mm (125 less 70). The yoke sits 1 mm from each rail
-   - Two flat faces at a fixed distance stay parallel, so the yoke cannot turn or move along X
+3. Stop, **OK**, save. The machine goes back to the place where it stood before.
 
 </Steps>
 
-The yoke should now only be able to move in one direction (along the Y-axis)!
-
-</TabItem>
-<TabItem label="Pin-in-Slot Connection">
-
-:::caution[Assembly Limitation]
-FreeCAD has no pin-in-slot joint, and it does not detect contact. In FreeCAD 1.1 a **Distance Joint** between a cylinder and a flat face keeps the cylinder tangent to the face at a set distance, and that is enough here:
-
-1. **Distance Joint**: the lower long face of the slot, then the **cylindrical face** of the pin
-2. Distance `1` mm: half the 2 mm clearance, so the pin runs in the middle of the slot
-
-Now a drag on the crank moves the yoke. In a real mechanism the pin is captured by both walls of the slot.
+:::tip[Check it]
+We measured the yoke in 24 positions of a full turn and compared each with $r\sin\theta$. The largest difference was 0.000 mm.
 :::
 
-**For verification:**
-
-Position the crank at different angles (0°, 90°, 180°, 270°) and read the yoke position. The pin should always be within the slot bounds.
-
-</TabItem>
-</Tabs>
-
-### Motion Verification
-
-<Tabs>
-<TabItem label="Test Positions">
-
-**Manually verify these positions:**
-
-| Crank Angle | Pin Position | Yoke Position |
-|-------------|--------------|---------------|
-| **0°** | Right (+X) | x = 0mm (center) |
-| **90°** | Top (+Y) | x = +40mm (maximum) |
-| **180°** | Left (-X) | x = 0mm (center) |
-| **270°** | Bottom (-Y) | x = -40mm (minimum) |
-| **360°** | Right (+X) | x = 0mm (returns to start) |
-
-Here x is the yoke displacement $x = r \sin\theta$, measured along its direction of travel (the Y-axis of the model). The pin moves the yoke only through the part of its motion that is at a right angle to the slot.
-
-<Steps>
-
-1. Rotate crank to 0° (pin pointing right)
-2. Position yoke at its center position
-3. Verify pin is in slot
-4. Repeat for other angles
-
-</Steps>
-
-</TabItem>
-<TabItem label="Stroke Measurement">
-
-**Verify stroke = 2 × CrankRadius:**
-
-<Steps>
-
-1. Measure yoke position at its maximum (crank at 90°)
-
-   Should be: x = +CrankRadius = +40mm
-
-2. Measure yoke position at its minimum (crank at 270°)
-
-   Should be: x = -CrankRadius = -40mm
-
-3. Calculate stroke
-
-   Stroke = 40 - (-40) = 80mm = 2 × 40mm ✓
-
-</Steps>
-
-:::tip[Success Criteria]
-If the stroke equals exactly 2 × CrankRadius, your parametric design is working.
+:::caution[Keep fingers out of the slot]
+The roller closes the slot twice in every turn. Hold the machine only by its grip.
 :::
-
-**Check it:** in FreeCAD 1.1, with the joints above, this model gave a yoke position of exactly $40 \sin\theta$ at every 10° of a full crank turn: 34.64 mm at 60°, 40.00 mm at 90°, a stroke of 80.0 mm, and no part touching another. Measure the yoke with **Tools → Measure** from a frame edge to a yoke edge. A yoke that does not move when you drag the crank has no pin-in-slot joint; one that moves along X has lost its side Distance joint.
-
-</TabItem>
-</Tabs>
 
 ## Part 9: Technical Drawing
 
 <InArticleAd />
 
+The workshop needs to know how the pin sits in the crank and how the rods are held. One cut along the rods shows all of it, if the machine stands at the end of its stroke.
 
-### Creating Professional Documentation
+### A file for the drawing
 
 <Steps>
 
-1. **Switch to TechDraw workbench**
+1. If `Assembly` is bold in the tree, it is still open. Double-click it until the name is thin.
 
-2. **Create a page**
+2. **File → Save As**, `ScotchYoke-drawing`. `ScotchYoke` stays as it is, with its threads and its simulation.
 
-   - **New Page From Template** (Insert Page in 0.21)
-   - Choose an A3 landscape template (mechanism needs space)
+3. **The crank stands still at the end of its stroke.** Double-click `Assembly`, open **Joints** and double-click the Revolute of the crank. In the list at the top choose *Fixed*, **Rotation** `90`, **OK**. The pin takes the yoke along, to the front. Press **Esc**. The solver shows **2** degrees of freedom: the roller and the grip still turn.
 
-3. **Add assembly view**
-
-   - Select the assembly, then **New View**
-   - Position: Front view showing slot and pin engagement
-
-4. **Add side view**
-
-   - **New View** again, set to the side direction
-   - Shows thickness of components
-
-5. **Add section view (critical!)**
-
-   - Insert Section View → Section through yoke slot
-   - Shows pin clearance within slot
-   - This demonstrates the 2mm clearance design
+4. **The threads go to sleep.** Real turns would become black blocks on paper, and every view would take a minute longer. In `Screw` and in `Rod` click the helix, **Suppressed** *Yes*. In `Yoke` and in `Guide` click the hole, **Model Thread** *No*. On paper a thread is two thin lines (ISO 6410).
 
 </Steps>
 
-### Adding Dimensions and Annotations
-
-<Tabs>
-<TabItem label="Critical Dimensions">
-
-**Add these key dimensions:**
-
-- **Stroke:** 80mm (yoke travel distance)
-- **Crank radius:** 40mm (pin offset from shaft center)
-- **Slot width:** 14mm (pin diameter + clearance)
-- **Slot length:** 110mm (stroke + margin)
-- **Clearance:** 2mm (slot width - pin diameter)
-
-Use TechDraw dimension tools: Horizontal, Vertical, Radius
-
-</TabItem>
-<TabItem label="Motion Diagram">
-
-**Create a diagram showing sinusoidal displacement:**
-
-In a separate area of the drawing:
-
-1. Draw crank at 4 positions: 0°, 90°, 180°, 270°
-2. Show corresponding yoke positions
-3. Plot curve: $x = r \times \sin(\theta)$
-
-**Table of values:**
-
-| θ (degrees) | x (mm) |
-|-------------|---------|
-| 0 | 0 |
-| 90 | 40 |
-| 180 | 0 |
-| 270 | -40 |
-| 360 | 0 |
-
-</TabItem>
-<TabItem label="Functional Notes">
-
-Add text annotations:
-
-:::note[Drawing Annotations]
-- "Motion: Pure sinusoidal"
-- "Stroke = 2 × Crank Radius"
-- "Slot clearance: 2mm for smooth operation"
-- "Pin-in-slot sliding contact"
-- "Yoke constrained to linear motion by guide rails"
+:::tip[Check it]
+Still **2** degrees of freedom, and no red mark at a joint. If a rod lost its joint, the **Head diameter** in the yoke is a plain number. Type it as a formula, `=9 mm`.
 :::
 
-**Title block:**
-- Part: Scotch Yoke Assembly
-- Scale: 1:2 (or appropriate)
-- Material: Steel (or as designed)
-- Designer: Your name
-- Date: 2025-12-17
-
-</TabItem>
-<TabItem label="Export">
+### The page, the plan and the cut
 
 <Steps>
 
-1. **Review drawing**
+1. Workbench **TechDraw**. **New Page From Template**, folder **ISO**, `A3_Landscape_ISO5457_advanced.svg`. If this is your first sheet, set the drawing rules once, as in the [slider crank](/education/parametric-mechanical-cad-freecad/slider-crank-mechanism/#the-page-and-the-plan), and the finer lines, **Line width group** `FC 0.35mm`, as in the [four-bar](/education/parametric-mechanical-cad-freecad/four-bar-linkage-mechanism/#the-page-and-the-plan).
 
-   Verify all dimensions and views are clear
+2. **The plan, 1 : 2.** Click `Assembly` in the tree, **New View**, the **down** arrow, then the **turn** button at the top left: the rods now lie along the sheet. Scale **Custom** 1 : 2, **OK**. In its properties **X** `88`, **Y** `108`.
 
-2. **Export as PDF**
+3. **Section A-A.** Click the plan, **Section View**, the picture with **both arrows up**, **Identifier** A. Section plane **X** `0`, **Y** `-30`, **Z** `25`: the line through shaft, pin, slot and rods. **OK**.
 
-   - **Export Page as PDF** (TechDraw menu)
-   - Save as `ScotchYoke_Assembly.pdf`
+4. **The cut at full size.** In the properties of `Section`: **Scale Type** *Custom*, **Scale** `1`, **X** `150`, **Y** `222`, **Caption** `A - A (1 : 1)`. Tick **Lock Position**, and set **Cut Surface Display** to *Hide*: this view gives the outline.
 
-3. **Optional: Export as DXF**
-
-   For CAM or further processing
+5. **The threads, two thin lines.** The ends of two screws stand out below the plate. Zoom in, click the left outer line of a screw, then **Ctrl** and the right one. **TechDraw → Centerlines/Threading → Cosmetic Thread Bolt Side View**. The same for the other.
 
 </Steps>
 
-Professional engineering documentation complete!
+### Hatching: five layers
 
-</TabItem>
-</Tabs>
+Parts that touch must not look like one piece. Lay five cuts on the same place, in this order:
+
+| Layer | Parts | Letter | Cut Surface Display |
+|---|---|---|---|
+| 1 | Base, crank | B | *PatHatch*, `Diagonal5` |
+| 2 | Both guides, the bush in the base, yoke | C | *PatHatch*, `Diagonal4` |
+| 3 | The bushes in the guides, roller, grip | D | *PatHatch*, `Diagonal5`, **Hatch Scale** `0.5`: closer lines |
+| 4 | Shaft, both rods, crank pin, three washers, clip | E | *Color*, white: solid bars and pins cut along their length are not hatched |
+| 5 | Both rods once more | F | *Hide*: only their lines, for the threads |
+
+For each layer:
+
+<Steps>
+
+1. Click its parts in the assembly (hold **Ctrl**), **New View**, the **down** arrow, the **turn** button, **OK**. Set its **Y** to `-200`: it lies below the sheet and does not print.
+
+2. With that view selected, **Section View**, **both arrows up**, the letter from the table, and the **same cut position**: `0`, `-30`, `25`. **OK**.
+
+3. In its properties: **X** `150`, **Y** `222`, **Caption** empty, **Cut Surface Display** and **Name Geom Pattern** from the table. Tick **Lock Position**.
+
+</Steps>
+
+Then the threads of the rods, which tell the reader that they are screwed in. Select the end of a rod in `Section005`: zoom in, click both outer lines of its thread, with **Ctrl**, then **Cosmetic Thread Bolt Side View**. The same for the other rod. They get a layer of their own, because a filled layer with such lines in it loses its filling.
+
+### Sizes, list and frames
+
+<Steps>
+
+1. **30, from the shaft to the pin.** Click the plan and zoom in until you see small crosses. The cross at the lower end of the slot lies on the line of the pin. Click it, then **Ctrl** and the cross in the middle of the crank. **Dimension**, and a free place below: `30`. The stroke is twice this number.
+
+2. **The plate.** Zoom in, so that you hit the outer of the two lines. Left edge, **Ctrl** and right edge: `150.2`. Front and back: `120.2`. If you read a millimeter less, you took the lines of the chamfer.
+
+3. **Item list.** **Spreadsheet → New Spreadsheet**, Label `ItemList`. Copy the rows below, click cell A1 and press **Ctrl+V**.
+
+   ```text
+   Item	Qty	Name	Material	Note
+   1	1	Base 120.2 x 150.2 x 20	EN AW-6082 T6	seat 18 H7
+   2	3	Bush ISO 4379 12x18x15	Bronze CuSn8	bought, ream 12 F7
+   3	1	Crank, disc 90	EN AW-6082 T6	12 P7, 8 H7
+   4	1	Shaft 12 x 30	Steel bar 12 h6	groove for the clip
+   5	1	Yoke, slot 20.2	EN AW-6082 T6	2 x M8
+   6	2	Rod 12 x 94	Steel bar 12 h6	M8 x 7
+   7	2	Guide 40 x 46 x 15	EN AW-6082 T6	seat 18 H7, M4
+   8	1	Roller 20 x 11	Steel 100Cr6	bore 8.1 H8
+   9	1	Grip 18 x 26	POM	turns on the pin
+   10	1	Crank pin, head 12	Steel 1.4305	8 p6, ground
+   11	8	Screw ISO 4762 M4 x 12	Steel A2	bought
+   12	3	Washer DIN 988 8x14x0.5	Steel	bought
+   13	1	Clip DIN 6799, 6	Spring steel	bought
+   ```
+
+4. **On the page:** click `ItemList` in the tree, **Spreadsheet View**, range `A1` to `E14`, **OK**. Then **X** `332`, **Y** `143`.
+
+5. **A small picture.** Turn the 3D view to the corner (**0**). Back on the page click `Assembly`, **New View**, the **camera** button, scale Custom 1 : 3. **X** `340`, **Y** `244`.
+
+6. **Balloons.** Click `Section005` in the tree, the top layer: only there you can take hold of a balloon and drag it. **Balloon Annotation**, then the part. The number counts up by itself, so follow the list. For the screw, 11, click the plan.
+
+7. **Fits: one bar, two kinds of hole.** Shaft and rods are cut from the same ground bar, 12 h6. The hole decides what happens. In the bushes it is F7, a little larger, and the rod slides. In the crank it is P7, a little smaller, and the shaft is held. A fit is a balloon without a circle: point at the place on `Section005`, double-click the balloon, type the text, size `3.5`, bubble shape **None**.
+   - `⌀18 H7/s6` at the bush in the base: pressed in
+   - `⌀12 F7/h6` at the left bush: the rod slides
+   - `⌀12 P7/h6` where the shaft sits in the crank: pressed in
+   - `⌀8 H7/p6` where the pin sits in the crank: pressed in
+
+   Pressing makes a bush a little smaller inside. So it is reamed to F7 when it already sits in its place. The letters are explained in [Limits and fits](/learn/concepts/limits-and-fits/).
+
+8. **Frames.** Save these two files: <a href="/media/cad/geneva/symbols/perpendicularity-frame.svg" download>at a right angle to A</a> and <a href="/media/cad/geneva/symbols/datum-a.svg" download>datum A</a>. **TechDraw → TechDraw Views → Insert SVG** puts one in the middle of the sheet. Click it in the tree and type its place.
+   - *Datum A*: **X** `125`, **Y** `189.1`. It touches the base from below.
+   - *At a right angle*: right under the size of the bush, **X** `238`, **Y** `167`. If this seat leans, the crank leans, and the roller climbs up and down in the slot.
+
+9. **No crosses on round corners.** Select `View`, the six sections and the small picture. On the **View** tab of the properties take the tick from **Arc Center Marks**.
+
+10. **Title block.** **TechDraw → Page → Update Template Fields**: the title, the date, and as **Created by** a link to the model, here `siwit.co/CAD8`. Double-click every sample text that is left, also the scale, `1 : 2`, and the revision `AAA`: the first one is `A`. In the **Owner** box, double-click the second of the four small blue lines and type who owns the drawing: here SiliconWit, on your own sheet your company or school. **Approved by** is the person who answers for the drawing: here Dr. Sam Macharia, on your own sheet you.
+
+11. **Notes, last of all.** Their invisible box is wide and would catch the clicks meant for the title block. Click an **empty** place on the sheet, or the text ties itself to the last frame. **Rich Text Annotation**, size 10, at the bottom left and well inside the frame, and paste:
+
+    ```text
+    Stroke 60: twice the crank radius of 30. Slot 20.2, roller 20.
+    Pressed in: bushes 18 H7/s6, shaft 12 P7/h6, crank pin 8 H7/p6.
+    Shaft and rods are one bar, 12 h6.
+    Ream the bushes 12 F7 after pressing.
+    All edges 0.5 x 45°. Deburr all parts.
+    ```
+
+12. **TechDraw → Page → Export Page as PDF.** Open the PDF before you send it, because the screen and the print can differ.
+
+</Steps>
+
+The drawing does not give every size of every part. The milling machine takes them straight from the model: click `Yoke`, **File → Export**, type **STEP**.
 
 ## Part 10: Testing Parametric Control
 
 <InArticleAd />
 
-
-Change one parameter and check that the whole mechanism updates and keeps its clearances.
-
-### Verification Tests
+One number changes the crank, the yoke, the rods, the guides and the base together.
 
 <Tabs>
-<TabItem label="Test 1: Crank Radius">
+<TabItem label="Test 1: A short stroke">
 
 <Steps>
 
-1. **Open Spreadsheet**
+1. Double-click **Spreadsheet**, type `20` in cell **B2**, **Enter**.
 
-   Double-click Spreadsheet in tree
+2. The yoke gets shorter, the guides come closer, and the rods get shorter with them. The stroke is now 40 mm.
 
-2. **Change CrankRadius**
-
-   - Click cell B2
-   - Type: `50`
-   - Press Enter
-
-3. **Observe automatic updates**
-
-   Check these cells update automatically:
-   - **B4 (Stroke):** Should now be 100mm (2 × 50)
-   - **B7 (SlotLength):** Should now be 130mm (100 + 30)
-   - **B11 (CrankDiskRadius):** Should now be 70mm (50 + 20)
-
-4. **Recompute**
-
-   Press **Ctrl+R** or click Recompute button
-
-5. **Verify geometric changes**
-
-   - Crank pin moves outward to 50mm from center
-   - Yoke slot lengthens to 130mm
-   - Crank disk grows to 70mm radius
-   - Assembly updates!
+3. Set it back to `30`.
 
 </Steps>
-
-✅ **Success!** Stroke increased from 80mm to 100mm automatically!
 
 </TabItem>
-<TabItem label="Test 2: Pin Diameter">
+<TabItem label="Test 2: A long stroke">
 
 <Steps>
 
-1. **Change PinDiameter**
+1. Type `40` in **B2**. The crank is 110 mm across now, and the base grows in both directions.
 
-   - Cell B3: Type `16` (was 12mm)
-   - Enter
+2. Look from above: the yoke is 122 mm long and still inside the plate. That is the work of `PlateX`. With a fixed plate it would stand out over the edge.
 
-2. **Check automatic updates**
-
-   - **B5 (PinRadius):** Now 8mm (16/2)
-   - **B6 (SlotWidth):** Now 18mm (16 + 2)
-
-3. **Recompute** (Ctrl+R)
-
-4. **Verify:**
-
-   - Crank pin grows to 8mm radius
-   - Yoke slot width increases to 18mm
-   - **2mm clearance maintained!**
+3. Set it back to `30`.
 
 </Steps>
-
-✅ **Clearance automatically preserved!**
 
 </TabItem>
-<TabItem label="Test 3: Extreme Values">
+<TabItem label="Test 3: The limits">
 
-**Test robustness with extreme parameters:**
+We turned the machine a full circle with each of these:
 
-<Steps>
+| Crank radius (mm) | Stroke (mm) | Yoke (mm) | Rod, without thread (mm) | Base (mm) | Result |
+|---|---|---|---|---|---|
+| 20 | 40 | 82.2 | 65 | 100 x 130 | Works |
+| 30 | 60 | 102.2 | 85 | 120 x 150 | Works |
+| 40 | 80 | 122.2 | 105 | 140 x 170 | Works |
 
-1. **Small mechanism**
-
-   - CrankRadius = 20mm
-   - PinDiameter = 8mm
-   - Recompute
-
-   Everything scales down correctly!
-
-2. **Large mechanism**
-
-   - CrankRadius = 80mm
-   - PinDiameter = 20mm
-   - Recompute
-
-   Everything scales up!
-
-3. **Return to design values**
-
-   - CrankRadius = 40mm
-   - PinDiameter = 12mm
-   - Recompute
-
-</Steps>
-
-:::tip[Design Exploration]
-Try different crank radii to see how the stroke sets the size of the mechanism.
-:::
-
-</TabItem>
-<TabItem label="Clearance Verification">
-
-**Verify clearances are maintained:**
-
-<Steps>
-
-1. **Check slot width formula**
-
-   Cell B6 should show: `=B3+2`
-
-2. **Test clearance change**
-
-   - Edit formula to: `=B3+3` (3mm clearance)
-   - SlotWidth updates to 15mm
-   - Recompute
-   - Slot is now looser!
-
-3. **Restore original**
-
-   - Back to `=B3+2`
-
-</Steps>
-
-With a formula for the clearance, you can try tighter or looser fits without calculating by hand.
+No two parts touched where they should not, and each rod stayed in its guide with 5 mm to spare.
 
 </TabItem>
 </Tabs>
 
-## Learning Outcomes
-
-<InArticleAd />
-
-
-By completing this lesson, you have:
-
-<CardGrid>
-  <Card title="✅ Designed Slot Mechanisms" icon="puzzle">
-    Created sliding contact geometry with clearances
-  </Card>
-
-  <Card title="✅ Implemented Formula-Based Parameters" icon="setting">
-    Used spreadsheet formulas for intelligent relationships
-  </Card>
-
-  <Card title="✅ Modeled Pure Sinusoidal Motion" icon="star">
-    Created mechanism generating perfect harmonic motion
-  </Card>
-
-  <Card title="✅ Managed Clearances Parametrically" icon="pencil">
-    Automated clearance calculation and updates
-  </Card>
-
-  <Card title="✅ Verified Kinematic Relationships" icon="approve-check">
-    Confirmed stroke = 2r mathematically and geometrically
-  </Card>
-
-  <Card title="✅ Documented Sliding Systems" icon="document">
-    Created technical drawings showing clearances and motion
-  </Card>
-</CardGrid>
-
-## Design Verification Checklist
-
-<InArticleAd />
-
-
-Use this checklist to verify your design:
-
-:::note[Verification Questions]
-
-**Geometric Relationships:**
-- [ ] Does SlotLength ≥ Stroke + margin?
-- [ ] Does SlotWidth = PinDiameter + clearance (typically 2mm)?
-- [ ] Is crank pin exactly CrankRadius from shaft center?
-
-**Parametric Behavior:**
-- [ ] When CrankRadius changes, does Stroke = 2 × CrankRadius?
-- [ ] When PinDiameter changes, does SlotWidth update with clearance maintained?
-- [ ] Do formulas in spreadsheet calculate correctly?
-
-**Motion Verification:**
-- [ ] At crank 90°, is yoke at x = +CrankRadius?
-- [ ] At crank 270°, is yoke at x = -CrankRadius?
-- [ ] Is total yoke travel = Stroke = 2 × CrankRadius?
-- [ ] Can crank rotate full 360° without binding?
-
-**Clearances:**
-- [ ] Is pin diameter + clearance ≤ slot width?
-- [ ] Is slot length sufficient for full pin travel?
-- [ ] Are guide rails long enough for full yoke travel?
-
+:::tip[Instrument it]
+Fix a small acceleration sensor on the yoke. At an even speed it must show a clean sine, and both peaks must be the same, $r\omega^2$. If a second, small knock appears each time the roller changes its side, the play in the slot has grown, and the roller wants to be changed.
 :::
-
-## Mathematical Analysis
-
-<InArticleAd />
-
-
-### Motion Equations
-
-<Tabs>
-<TabItem label="Displacement">
-
-**Position of yoke as function of crank angle:**
-
-$$x(\theta) = r \times \sin(\theta)$$
-
-Where:
-- $x$ = yoke position from center (mm)
-- $r$ = crank radius (40mm)
-- $\theta$ = crank angle (radians or degrees)
-
-**Example calculations:**
-
-| $\theta$ (degrees) | $\theta$ (radians) | $x = 40 \times \sin(\theta)$ |
-|-------------|-------------|-----------------|
-| 0° | 0 | 0 mm |
-| 30° | $\pi/6$ | 20 mm |
-| 90° | $\pi/2$ | 40 mm |
-| 180° | $\pi$ | 0 mm |
-| 270° | $3\pi/2$ | -40 mm |
-
-</TabItem>
-<TabItem label="Velocity">
-
-**Velocity of yoke (derivative of displacement):**
-
-$$v(\theta) = \frac{dx}{dt} = r \times \omega \times \cos(\theta)$$
-
-Where:
-- $\omega$ = angular velocity of crank (rad/s)
-
-**At constant crank speed $\omega = 2$ rad/s (about 19 RPM):**
-
-| $\theta$ | $v = 40 \times 2 \times \cos(\theta)$ |
-|---|---------------------|
-| 0° | 80 mm/s (max velocity) |
-| 90° | 0 mm/s (zero at extreme) |
-| 180° | -80 mm/s (max, opposite direction) |
-
-**Key insight:** Velocity is maximum at center position ($\theta = 0°, 180°$) and zero at extremes ($\theta = 90°, 270°$)!
-
-</TabItem>
-<TabItem label="Acceleration">
-
-**Acceleration of yoke (derivative of velocity):**
-
-$$a(\theta) = \frac{dv}{dt} = -r \times \omega^2 \times \sin(\theta)$$
-
-Where:
-- $\omega$ = angular velocity (rad/s)
-
-**At $\omega = 2$ rad/s:**
-
-$$a(\theta) = -40 \times 4 \times \sin(\theta) = -160 \times \sin(\theta) \text{ mm/s}^2$$
-
-**Critical observation:**
-
-$$a(\theta) = -\omega^2 \times x(\theta)$$
-
-Acceleration is proportional and opposite to displacement. This is the defining characteristic of **simple harmonic motion**!
-
-This is the same physics as:
-- Mass on a spring
-- Pendulum (small angles)
-- Wave motion
-
-</TabItem>
-<TabItem label="Force Analysis">
-
-**Sliding friction in slot:**
-
-$$F_{\text{friction}} = \mu \times N$$
-
-Where:
-- $\mu$ = coefficient of friction (slot/pin interface)
-- $N$ = normal force from pin on slot sides
-
-**Normal force depends on:**
-- Crank torque
-- Acceleration forces
-- External load on yoke
-
-**To reduce friction:**
-- Use low-friction materials (bronze bushing in slot)
-- Lubrication (oil grooves in slot)
-- Roller bearings at slot contact points (advanced)
-
-**Why Scotch yoke has higher friction than slider-crank:**
-- Continuous sliding contact vs. pivoting joints
-- Sliding velocity of the pin along the slot = $r \times \omega \times \sin(\theta)$ in size (zero only twice per turn)
-
-</TabItem>
-</Tabs>
 
 ## Engineering problems
 
 <InArticleAd />
 
+Each problem uses the lesson's motion, $y = r\sin\theta$, $v = r\omega\cos\theta$, $a = -r\omega^2\sin\theta$, and its spreadsheet rules.
 
-Each problem uses the lesson's motion, $x = r\sin\theta$, $v = r\omega\cos\theta$, $a = -r\omega^2\sin\theta$, and its spreadsheet rules. Check sizes in the spreadsheet and the stroke by turning the crank in the assembly.
-
-### Problem 1: A vibration table for sensor tests
+### Problem 1: A shaking table for sensor tests
 
 A test bench shakes accelerometers back and forth with a Scotch yoke. The table must move 60 mm from end to end, at 120 rpm. The yoke and the table together have a mass of 1.2 kg.
 
 ```text
-   ┌──────────────────┐   ▲
-   │ table + sensors  │   │
-   ├──────────────────┤   │  x = r sin θ,
-   │ ════════●═══════ │   │  up and down
-   └──────────────────┘   ▼
-      yoke, slot across       1.2 kg in all
-      the motion
-             ╱ r
-            O  crank, 120 rpm
+        ┌──────────────────┐
+        │ table + sensors  │    1.2 kg in all
+        ├──────────────────┤
+   ◄──► │ yoke, slot across│    y = r sin θ
+        └────────●─────────┘
+                ╱ r
+               O  crank, 120 rpm
 ```
 
 **Given:**
@@ -1656,55 +677,51 @@ A test bench shakes accelerometers back and forth with a Scotch yoke. The table 
 
    $$F = m\,a_{\max} = 1.2 \times 4.737 = 5.68 \text{ N}$$ ✅
 
-4. **Answer and check.** <span data-check="377.0" data-unit="mm/s" data-label="Peak velocity" /> <span data-check="4.737" data-unit="m/s²" data-label="Peak acceleration" /> <span data-check="5.68" data-unit="N" data-label="Peak force" /> The table shakes at about half of $g$, a pure sine at 2 Hz, which is why a Scotch yoke is used for this test: the sensor sees one frequency only. Set CrankRadius to 30 in the spreadsheet and measure the yoke at both ends: 60 mm apart. ✅
+4. **Answer and check.** <span data-check="377.0" data-unit="mm/s" data-label="Peak velocity" /> <span data-check="4.737" data-unit="m/s²" data-label="Peak acceleration" /> <span data-check="5.68" data-unit="N" data-label="Peak force" /> The table shakes at about half of $g$, a pure sine at 2 Hz. The sensor feels one frequency only, and that is why a Scotch yoke is used for this test. ✅
 
 </Steps>
 
 </details>
 
-### Problem 2: Slot and yoke for a larger crank
+### Problem 2: The table for a longer stroke
 
-A pump drive uses the lesson's model with a 50 mm crank and a 16 mm pin. You check what the spreadsheet formulas give, and how much room the pin has at each end of the slot.
+A customer wants a stroke of 80 mm. Before you change the spreadsheet, work out what it will show.
 
 ```text
-   ┌──────────────────────────────────────────┐
-   │      ┌────────────────────────────┐      │
-   │      │ ●  pin travel 2r + d    ●  │      │  SlotWidth
-   │      └────────────────────────────┘      │
-   │      │◄─────── SlotLength ───────►│      │
-   └──────────────────────────────────────────┘
-   │◄─────────────── YokeWidth ──────────────►│
+   │◄──────────── YokeLength ───────────►│
+   ╭─────────────────────────────────────╮  ─┬─
+   │   ╭─────────────────────────────╮   │   │ 10 mm of wall
+   │   │ ●      pin travels 2r     ● │   │   │ all round
+   │   ╰─────────────────────────────╯   │   │
+   ╰─────────────────────────────────────╯  ─┴─ 2 × YokeHalf
 ```
 
 **Given:**
-- `SlotWidth = PinDiameter + 2`, `SlotLength = 2 × CrankRadius + 30`, `YokeWidth = SlotLength + 30`, `CrankDiskRadius = CrankRadius + 20`
-- $r = 50$ mm, pin diameter $d = 16$ mm
-- Along the slot the pin needs $2r + d$
+- Stroke 80 mm, `RollerRadius` 10 mm, `Clearance` 0.1 mm
+- The formulas of [Part 1](#part-1-five-numbers-and-six-formulas)
 
-**Find:** SlotWidth, SlotLength, YokeWidth, the length the pin needs, and the room left at each end of the slot.
+**Find:** CrankRadius, YokeLength, GuidePlace, RodLength, and the room between the roller and the end of the slot when the pin is furthest to the side.
 
 <details>
 <summary>**Solution**</summary>
 
 <Steps>
 
-1. **Slot.**
-
-   $$\text{SlotWidth} = 16 + 2 = 18 \text{ mm}, \qquad \text{SlotLength} = 2 \times 50 + 30 = 130 \text{ mm}$$ ✅
+1. **Crank.** Half of the stroke: 40 mm. ✅
 
 2. **Yoke.**
 
-   $$\text{YokeWidth} = 130 + 30 = 160 \text{ mm}$$ ✅
+   $$2 \times 40 + 2 \times 10 + 2 \times 0.1 + 22 = 122.2 \text{ mm}$$ ✅
 
-3. **Length the pin needs.**
+3. **Guides and rods.**
 
-   $$2 \times 50 + 16 = 116 \text{ mm}$$ ✅
+   $$40 + 20.1 + 5 = 65.1 \text{ mm}, \qquad 2 \times 40 + 25 = 105 \text{ mm}$$ ✅
 
-4. **Room at each end.**
+4. **Room at the end.** The center of the round end is at $r + 1$ and its radius is 10.1, so the slot ends at 51.1 mm. The roller reaches $40 + 10 = 50$ mm:
 
-   $$\frac{130 - 116}{2} = 7 \text{ mm}$$ ✅
+   $$51.1 - 50 = 1.1 \text{ mm}$$ ✅
 
-5. **Answer and check.** <span data-check="18" data-unit="mm" data-label="SlotWidth" /> <span data-check="130" data-unit="mm" data-label="SlotLength" /> <span data-check="160" data-unit="mm" data-label="YokeWidth" /> <span data-check="116" data-unit="mm" data-label="Length the pin needs" /> <span data-check="7" data-unit="mm" data-label="Room at each end" /> The room is $(30 - d)/2$, so it does not depend on the crank, only on the pin. A pin of 30 mm or more would strike the slot ends; write the rule as `2 × CrankRadius + PinDiameter + 14` if large pins are likely. ✅
+5. **Answer and check.** <span data-check="40" data-unit="mm" data-label="CrankRadius" /> <span data-check="122.2" data-unit="mm" data-label="YokeLength" /> <span data-check="65.1" data-unit="mm" data-label="GuidePlace" /> <span data-check="105" data-unit="mm" data-label="RodLength" /> <span data-check="1.1" data-unit="mm" data-label="Room at the end of the slot" /> The room does not depend on the crank, because it was written into the formula once. ✅
 
 </Steps>
 
@@ -1712,11 +729,11 @@ A pump drive uses the lesson's model with a 50 mm crank and a 16 mm pin. You che
 
 ### Problem 3: Scotch yoke or slider crank for a fast press
 
-A small press runs at 300 rpm with an 80 mm stroke. The designer compares the Scotch yoke with a slider crank of the same stroke and a 120 mm rod. The slider crank's peak acceleration, at the end of the stroke nearest the crank, is close to $r\omega^2(1 + r/l)$.
+A small press runs at 300 rpm with an 80 mm stroke. The designer compares the Scotch yoke with a slider crank of the same stroke and a 120 mm rod. The largest acceleration of the slider, at the end far from the crank, is $r\omega^2(1 + r/l)$.
 
 ```text
    Scotch yoke:   a_max = r ω²
-   slider crank:  a_max ≈ r ω² (1 + r/l)
+   slider crank:  a_max = r ω² (1 + r/l)
 
    O ●── r ──●═══ yoke            O ●── r ──●───── l ─────■ slider
 ```
@@ -1738,54 +755,86 @@ A small press runs at 300 rpm with an 80 mm stroke. The designer compares the Sc
 
 2. **Slider crank.**
 
-   $$a \approx 39.48 \times \left(1 + \frac{40}{120}\right) = 52.64 \text{ m/s}^2$$ ✅
+   $$a = 39.48 \times \left(1 + \frac{40}{120}\right) = 52.64 \text{ m/s}^2$$ ✅
 
 3. **Ratio.** $52.64 / 39.48 = 1.333$. ✅
 
-4. **Answer and check.** <span data-check="39.48" data-unit="m/s²" data-label="Peak acceleration, yoke" /> <span data-check="52.64" data-unit="m/s²" data-label="Peak acceleration, slider crank" /> <span data-check="1.333" data-unit="" data-label="Ratio" /> The yoke's peak is a third lower, so its inertia forces are lower too; but the pin slides in the slot under load, which wears. The slider crank uses only pins, which last longer. A longer rod brings the slider crank closer to the yoke. ✅
+4. **Answer and check.** <span data-check="39.48" data-unit="m/s²" data-label="Peak acceleration, yoke" /> <span data-check="52.64" data-unit="m/s²" data-label="Peak acceleration, slider crank" /> <span data-check="1.333" data-unit="" data-label="Ratio" /> The peak of the yoke is a quarter lower, so the forces that come from its mass are a quarter lower too. But the load goes through a roller in an open slot, and that wears. A longer rod brings the slider crank closer to the yoke. ✅
 
 </Steps>
 
 </details>
 
-### Problem 4: Mass of the yoke and the force on the pin
+### Problem 4: The force that the yoke itself needs
 
-The yoke of the lesson is milled from aluminium. At 300 rpm the pin must accelerate it at each end of the stroke.
+The yoke of this lesson is aluminium, both rods are steel. At 300 rpm the pin must turn them round at each end of the stroke.
 
 ```text
-   ┌──────────────────────────────────────┐
-   │     ┌──────────────────────────┐     │  80
-   │     │      slot 110 × 14       │     │
-   │     └──────────────────────────┘     │
-   └──────────────────────────────────────┘
-                   140, 20 thick
+   outer shape: 62 straight + two half circles of R 20.1
+   slot:        62 straight + two half circles of R 10.1
+   12 thick, and two rods of 9.83 cm³ each
 ```
 
 **Given:**
-- Block $140 \times 80 \times 20$ mm with a through slot $110 \times 14$ mm
-- Aluminium 2.70 g/cm³
-- Peak acceleration 39.48 m/s² (the yoke of the previous problem)
+- Straight part 62 mm, outer radius 20.1 mm, slot radius 10.1 mm, 12 mm thick. Leave out chamfers and threads
+- Aluminium 2.70 g/cm³, steel 7.90 g/cm³
+- $r = 30$ mm, $\omega = 31.42$ rad/s
 
-**Find:** the volume, the mass, and the peak inertia force of the yoke.
+**Find:** the area of the yoke seen from above, its mass, the mass that moves, and the peak force.
 
 <details>
 <summary>**Solution**</summary>
 
 <Steps>
 
-1. **Volume.**
+1. **Area.** Outer shape less slot:
 
-   $$V = 140 \times 80 \times 20 - 110 \times 14 \times 20 = 224\,000 - 30\,800 = 193\,200 \text{ mm}^3$$ ✅
+   $$62 \times (40.2 - 20.2) + \pi (20.1^2 - 10.1^2) = 1240 + 948.8 = 2188.8 \text{ mm}^2$$ ✅
 
-2. **Mass.**
+2. **Mass of the yoke.**
 
-   $$m = 193\,200 \times 0.00270 = 521.6 \text{ g}$$ ✅
+   $$2188.8 \times 12 \times 0.00270 = 70.9 \text{ g}$$ ✅
 
-3. **Inertia force.**
+3. **Everything that moves.** Two rods: $2 \times 9.83 \times 7.90 = 155.3$ g. Together 226.2 g. ✅
 
-   $$F = 0.5216 \times 39.48 = 20.59 \text{ N}$$ ✅
+4. **Peak force.**
 
-4. **Answer and check.** <span data-check="193200" data-unit="mm³" data-label="Volume" /> <span data-check="521.6" data-unit="g" data-label="Mass" /> <span data-check="20.59" data-unit="N" data-label="Peak inertia force" /> FreeCAD gives the same volume from `Yoke.Shape.Volume` for the slot with square ends of the main steps. The pin carries this force across the slot faces, so it is the load to check for wear of the slot. The guide rods and any tool on the yoke add to the mass. ✅
+   $$a = 0.030 \times 31.42^2 = 29.61 \text{ m/s}^2, \qquad F = 0.2262 \times 29.61 = 6.70 \text{ N}$$ ✅
+
+5. **Answer and check.** <span data-check="2188.8" data-unit="mm²" data-label="Area from above" /> <span data-check="70.9" data-unit="g" data-label="Mass of the yoke" /> <span data-check="226.2" data-unit="g" data-label="Mass that moves" /> <span data-check="6.70" data-unit="N" data-label="Peak force" /> The rods weigh more than twice as much as the yoke. If you want a faster machine, bore the rods hollow first. ✅
+
+</Steps>
+
+</details>
+
+### Problem 5: How long is it near the end?
+
+A cutter on the yoke works only while the yoke is further than 15 mm from its middle, on one side. The crank of 30 mm makes 60 turns a minute.
+
+**Given:**
+- $r = 30$ mm, one turn takes 1 s
+- $y = r\sin\theta$
+
+**Find:** the angle at which the yoke reaches 15 mm, the angle during which it stays beyond 15 mm, and the time for that.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Angle at 15 mm.**
+
+   $$\sin\theta = \frac{15}{30} = 0.5, \qquad \theta = 30°$$ ✅
+
+2. **Until it comes back to 15 mm.** The sine is 0.5 again at 150°:
+
+   $$150° - 30° = 120°$$ ✅
+
+3. **Time.**
+
+   $$\frac{120}{360} \times 1 \text{ s} = 0.333 \text{ s}$$ ✅
+
+4. **Answer and check.** <span data-check="30" data-unit="°" data-label="Angle at 15 mm" /> <span data-check="120" data-unit="°" data-label="Angle beyond 15 mm" /> <span data-check="0.333" data-unit="s" data-label="Time beyond 15 mm" /> The outer quarter of the stroke takes a third of the time. Near its ends the yoke is slow, and the force of the crank is large there. ✅
 
 </Steps>
 
@@ -1795,305 +844,37 @@ The yoke of the lesson is milled from aluminium. At 300 rpm the pin must acceler
 
 <InArticleAd />
 
-
-Ready for more? Try these enhancements:
-
-<Tabs>
-<TabItem label="Beginner">
-
-<Steps>
-
-1. **Add fillets to yoke**
-
-   Round sharp corners for reduced stress concentration (3mm radius)
-
-2. **Create lubrication grooves**
-
-   Add channels in slot for oil distribution
-
-3. **Add more parameters**
-
-   Control guide rail dimensions, frame size via spreadsheet
-
-4. **Design bearing mounts**
-
-   Add detailed shaft bearing geometry in frame
-
-</Steps>
-
-</TabItem>
-<TabItem label="Intermediate">
-
-<Steps>
-
-1. **Create adjustable crank radius mechanism**
-
-   Design sliding pin mount on crank for variable stroke
-
-2. **Add counterweights**
-
-   Balance the rotating crank for smoother operation
-
-3. **Design double Scotch yoke**
-
-   Two opposing yokes on same crank for balanced forces
-
-4. **Create exploded view**
-
-   Show assembly sequence in TechDraw
-
-</Steps>
-
-</TabItem>
-<TabItem label="Advanced">
-
-<Steps>
-
-1. **Add roller bearings in slot**
-
-   Replace sliding contact with rolling elements
-
-2. **FEM stress analysis**
-
-   Use FreeCAD FEM workbench to analyze yoke stresses at extreme positions
-
-3. **Motion simulation**
-
-   Use animation tools to visualize sinusoidal motion
-
-4. **Calculate required motor torque**
-
-   Based on load, friction, acceleration
-
-5. **Design complete actuator**
-
-   Add motor, gearbox, limit switches, housing
-
-</Steps>
-
-</TabItem>
-</Tabs>
+1. Make the stroke adjustable: a slot in the crank, and a pin you can clamp at any radius.
+2. Put a second yoke on the same crank, a quarter turn further. What shape does a pen draw that both yokes move?
+3. Balance the crank with a hole on the side of the pin, or with a weight on the other side. What stays out of balance?
 
 ## Common Issues and Solutions
 
 <InArticleAd />
 
+| Problem | What to check |
+|---------|---------------|
+| The size of a side takes the wrong line | A line that lies on an axis hides the axis. Click the axis where no line of the sketch lies on it |
+| The second hole of the yoke lies above the first one | **Axis** in the Polar Pattern is still *Normal sketch axis*. Choose *Base Z axis* |
+| A threaded hole has no turns | **Model Thread** is off, or FreeCAD was still busy when you chose the size. Open the Hole and read all values again |
+| After opening the file again, the yoke has two large cones at the threads | **Head diameter** was typed as a plain number. Open the Hole and type `=9 mm`, as a formula |
+| Rod and yoke cut into each other at the thread | The **Rotation** of the Fixed joint. It is `45` for both rods |
+| The yoke stands at a slant | The Slider needs the same `45`. Then the second small button until it lies flat |
+| The yoke jumps to the far side of the pin | The minus in the last **Distance** is missing |
+| **Over-constrained** after the last Distance | You clicked an edge or the roller. Zoom in and take the point in the middle of the pin |
+| The yoke does not move in the simulation | The first **Distance** still holds it in the middle. Delete it |
 
-<Tabs>
-<TabItem label="Slot Issues">
-
-**"Pin binds in slot"**
-
-:::caution[Solution]
-- Check SlotWidth ≥ PinDiameter + clearance (minimum 1mm)
-- Verify slot formula: `=B3+2` in spreadsheet
-- Increase clearance to 3mm if binding persists
-- Ensure slot length accommodates full stroke
-:::
-
-**"Slot not centered on yoke"**
-
-:::caution[Solution]
-- Apply Symmetric constraints: slot edges about X and Y axes
-- Or use Coincident: slot center point to origin
-- Verify constraint icons show symmetric relationships
-:::
-
-</TabItem>
-<TabItem label="Parametric Issues">
-
-**"Stroke doesn't update when CrankRadius changes"**
-
-:::caution[Solution]
-- Check cell B4 contains formula: `=B2*2` (not hardcoded value)
-- Verify alias "Stroke" is assigned to cell B4
-- Press Ctrl+R to force recompute
-- Check formula bar shows formula, not just result
-:::
-
-**"Clearance not maintained when pin size changes"**
-
-:::caution[Solution]
-- Cell B6 must contain: `=B3+2` (formula, not number)
-- If you see "14" instead of formula, re-enter: `=B3+2`
-- Verify PinDiameter alias exists on B3
-- Recompute after fixing formula
-:::
-
-</TabItem>
-<TabItem label="Assembly Issues">
-
-**"Yoke rotates instead of sliding linearly"**
-
-:::caution[Solution]
-- Add guide rail constraints to prevent rotation
-- Use Plane constraints: yoke faces to guide faces
-- Ensure guide rails are parallel to yoke travel direction
-- Check that yoke has only 1 degree of freedom (translation along one axis)
-:::
-
-**"Pin doesn't stay in slot during rotation"**
-
-:::caution[Solution]
-- This is expected in static CAD assembly
-- FreeCAD doesn't automatically maintain continuous contact
-- Manually position yoke at different crank angles to verify geometry
-- Consider using animation plugin for continuous motion simulation
-:::
-
-</TabItem>
-<TabItem label="Motion Verification">
-
-**"Measured stroke doesn't equal 2 × CrankRadius"**
-
-:::caution[Solution]
-- Check crank pin distance from origin: should equal CrankRadius exactly
-- Verify distance constraint on pin uses formula: `Spreadsheet.CrankRadius`
-- Measure yoke position at crank 90° and 270°
-- Difference should equal 2r (80mm for r=40mm)
-:::
-
-**"Yoke travel exceeds slot length"**
-
-:::caution[Solution]
-- SlotLength must be > Stroke
-- Formula should be: `=B2*2+30` (Stroke + 30mm margin)
-- Increase margin if needed: `=B2*2+40`
-:::
-
-</TabItem>
-</Tabs>
-
-## Comparison: Scotch Yoke vs Slider-Crank
+## Next Steps
 
 <InArticleAd />
 
+- **Measure and compare:** the experiments in [Mechanism Design and Simulation](/education/mechanism-design-simulation/).
+- **More machines:** all our [mechanism simulators](/learn/simulators/#mechanisms), to try before you build.
 
-<Tabs>
-<TabItem label="When to Use Scotch Yoke">
-
-<Card title="✅ Scotch Yoke Advantages" icon="star">
-
-**Choose Scotch yoke when:**
-
-- **Pure sinusoidal motion required** - Testing machines, wave simulators
-- **Compact design needed** - No connecting rod, shorter overall length
-- **Simple construction preferred** - Fewer parts than slider-crank
-- **Lower side forces acceptable** - Guides handle forces, not cylinder walls
-- **Low to moderate speeds** - Friction manageable with lubrication
-
-</Card>
-
-**Typical applications:**
-- Control valve actuators
-- Material testing (sinusoidal loading)
-- Educational demonstrations
-- Reciprocating pumps (oil-free)
-
-</TabItem>
-<TabItem label="When to Use Slider-Crank">
-
-<Card title="✅ Slider-Crank Advantages" icon="puzzle">
-
-**Choose slider-crank when:**
-
-- **High-speed operation required** - Pivoting joints have lower friction
-- **Minimize wear** - Rolling/pivoting contacts outlast sliding
-- **Standard parts available** - Bearings, pins widely available
-- **Approximate sinusoidal motion acceptable** - Most applications don't need perfect sine wave
-- **Proven design needed** - Centuries of engineering refinement
-
-</Card>
-
-**Typical applications:**
-- Internal combustion engines
-- Compressors (high-speed)
-- Industrial machinery
-- Automotive systems
-
-</TabItem>
-<TabItem label="Side-by-Side">
-
-| Aspect | Scotch Yoke | Slider-Crank |
-|--------|-------------|--------------|
-| **Motion profile** | Perfect sinusoidal | Approximate (harmonic distortion) |
-| **Number of moving parts** | 2 (crank, yoke) | 3 (crank, rod, slider) |
-| **Overall length** | Compact | Longer (rod length) |
-| **Primary wear mode** | Sliding friction | Bearing wear |
-| **Side forces** | Minimal | Significant |
-| **Speed capability** | Low to moderate | High |
-| **Friction** | Higher (sliding) | Lower (pivoting) |
-| **Mathematical simplicity** | Simple (pure sine) | Complex (involved equations) |
-
-</TabItem>
-</Tabs>
-
-### What You've Achieved in This Lesson
-
-<CardGrid>
-  <Card title="Slot-Driven Mechanisms" icon="puzzle">
-    Designed sliding contact geometry with proper clearances
-  </Card>
-
-  <Card title="Formula-Based Parameters" icon="setting">
-    Used spreadsheet formulas for intelligent design automation
-  </Card>
-
-  <Card title="Simple Harmonic Motion" icon="star">
-    Created mechanism generating perfect sinusoidal motion
-  </Card>
-
-  <Card title="Advanced Parametric Control" icon="rocket">
-    Automated clearance calculation and relationship management
-  </Card>
-</CardGrid>
-
-### Complete Mechanism Library
-
-You have now designed eight fundamental mechanisms:
-
-1. **Slider Crank:** rotary to linear conversion
-2. **Four-Bar Linkage:** controlled motion paths
-3. **Scissor Lift:** motion amplification
-4. **Toggle Clamp:** over-center locking
-5. **Pantograph:** motion scaling
-6. **Cam and Follower:** programmed motion
-7. **Geneva Mechanism:** intermittent indexing
-8. **Scotch Yoke:** pure sinusoidal motion
-
-### Skills Mastered
-
-- ✅ Parametric design thinking and strategy
-- ✅ Constraint-based sketching with full definition
-- ✅ Master sketch methodology for complex assemblies
-- ✅ Assembly with motion constraints and testing
-- ✅ Technical drawing generation and documentation
-- ✅ Formula-based parameter relationships
-- ✅ Design verification and testing protocols
-- ✅ Clearance management and tolerance design
-
-### Next Steps
-
-**Apply Your Skills:**
-
-:::tip[Continue Your Journey]
-- **Design your own mechanisms** - Combine concepts from different lessons
-- **Explore complex machines** - Multi-mechanism systems
-- **Advanced FreeCAD features** - FEM analysis, rendering, Python scripting
-- **Join the community** - Share designs, get feedback, collaborate
-
-**Resources:**
-- [FreeCAD Forum](https://forum.freecad.org/) - Active community
-- [FreeCAD Wiki](https://wiki.freecad.org/) - Comprehensive documentation
-- YouTube tutorials - Visual learning resources
-- Mechanism design books - Deepen theoretical knowledge
-:::
-
-The last lesson of the course, [Python Scripting for Advanced CAD](/education/parametric-mechanical-cad-freecad/python-scripting-advanced-cad/), shows how to build such models from code.
-
-
+This was the last machine of the course. In the next lesson, [Python Scripting for Advanced CAD](/education/parametric-mechanical-cad-freecad/python-scripting-advanced-cad/), you let a few lines of code do the clicking.
 
 <InArticleAd />
 <ParametricMechanicalCadFreecadComments />
 <TawkWidget />
 <Copyright />
+
